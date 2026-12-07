@@ -1,5 +1,8 @@
 # antikythera
 
+**The site:** [The Antikythera mechanism, rebuilt from its own instructions](https://craigahobbs.github.io/antikythera/) -
+read the paper, [crank the 3D model](https://craigahobbs.github.io/antikythera/app/), and download the printable parts.
+
 A printable, working reconstruction of the Antikythera mechanism, the Greek astronomical
 calculator recovered from a shipwreck in 1901.
 
