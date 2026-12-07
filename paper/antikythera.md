@@ -1,6 +1,6 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
-**[Working model](app/index.html)** ·
+**[3D working model](app/index.html)** ·
 **[Printable parts](downloads/antikythera-parts-v0.1.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
@@ -19,7 +19,9 @@ The answer so far is yes, on a computer. This page explains the machine, what is
 what this project guessed, and how to try the result yourself. To have the page read to you, open
 the menu at the upper right and choose "Read aloud".
 
-![The working model in a web browser, front view](app-front.png)
+[![The working model in a web browser, front view](app-front.png)](app/index.html)
+
+*A picture of the working model. Click it to open the real one.*
 
 
 ## What Was Found
@@ -215,7 +217,9 @@ from gear ratios, gives 139.1 and 120.6.
   Moon's pin and slot.
 - The instructions and every scenario's explanation have a "Read aloud" button.
 
-![The model pulled apart, with a label on one gear](app-exploded.png)
+[![The model pulled apart, with a label on one gear](app-exploded.png)](app/index.html)
+
+*A picture of the model pulled apart, with a label on one gear. Click it to open the real one.*
 
 
 ## Print It

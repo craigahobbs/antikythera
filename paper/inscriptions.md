@@ -1,6 +1,6 @@
 # The Inscriptions, Restored
 
-[Back to the paper](#url=antikythera.md) · [Reconstruction record](#url=reconstruction.md) · [Working model](app/index.html)
+[Back to the paper](#url=antikythera.md) · [Reconstruction record](#url=reconstruction.md) · [3D working model](app/index.html)
 
 This is every text on the Antikythera mechanism, in American English, with the lost parts
 filled in. It is the starting point of the project: the design follows what these texts say
