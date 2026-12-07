@@ -1,0 +1,106 @@
+:root {
+    color-scheme: dark;
+    --ink: #f3ead8;
+    --soft: #b9c7c0;
+    --panel: rgba(16, 28, 24, 0.9);
+    --edge: #33493f;
+    --bronze: #d9a35a;
+    --accent: #6cc4ae;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #0e1714; color: var(--ink); overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type=date] {
+    background: #1d2f29; border: 1px solid var(--edge); border-radius: 7px; padding: 7px 11px; min-height: 36px; cursor: pointer;
+}
+button:hover, select:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, #crank:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+button.primary { background: var(--bronze); color: #1b1408; border-color: var(--bronze); font-weight: 600; }
+button.read::before { content: "\1F50A\FE0E  "; }
+h1, h2 { margin: 0; font-weight: 600; }
+a { color: var(--accent); }
+
+header {
+    position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
+    justify-content: space-between; padding: 8px 14px; background: linear-gradient(#0e1714, rgba(14, 23, 20, 0));
+}
+header h1 { font: 400 20px Georgia, "Times New Roman", serif; }
+header h1 span { color: var(--soft); font-size: 15px; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+
+aside { position: fixed; top: 58px; width: 292px; max-height: calc(100% - 170px); display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
+#tours { left: 12px; }
+#readout { right: 12px; }
+aside .fold { border: 0; border-radius: 0; text-align: left; font-weight: 600; background: #1d2f29; }
+aside .fold::after { content: "\2013"; float: right; }
+aside.closed .fold::after { content: "+"; }
+aside.closed .body { display: none; }
+aside .body { overflow-y: auto; padding: 8px 10px 12px; }
+aside h2 { font-size: 13px; color: var(--soft); margin: 12px 0 4px; text-transform: none; }
+.hint, .note { color: var(--soft); font-size: 13.5px; margin: 2px 0 8px; }
+.note.alert { color: #1b1408; background: var(--bronze); padding: 5px 8px; border-radius: 6px; font-weight: 600; }
+.date { font: 400 19px Georgia, serif; margin: 2px 0 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 14px; }
+dt { color: var(--soft); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+#backRows { grid-template-columns: 1fr; }
+#backRows dd { text-align: left; margin-bottom: 4px; }
+.legend { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+.surviving { background: #9c6b2c; } .lost { background: #d9b06c; } .model { background: #4fa58c; }
+
+#tourList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#tourList button { width: 100%; text-align: left; display: grid; gap: 1px; padding: 8px 10px; }
+#tourList button.current { border-color: var(--bronze); background: #2a3a2f; }
+#tourList span { color: var(--soft); font-size: 12.5px; }
+#tourList em { font-style: normal; color: var(--accent); font-size: 13px; }
+
+#story h2 { font: 400 21px Georgia, serif; margin-top: 10px; }
+#story .meta { color: var(--accent); font-size: 13.5px; margin: 2px 0 8px; }
+#story p { margin: 0 0 10px; }
+#storyClose { font-size: 13.5px; padding: 4px 10px; min-height: 30px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-end;
+    padding: 10px 14px 12px; background: var(--panel); border-top: 1px solid var(--edge); }
+.group { display: grid; gap: 4px; }
+.group > label, .crankText b { font-size: 12.5px; color: var(--soft); font-weight: 400; }
+.group.wide { flex: 1 1 140px; min-width: 120px; }
+.group.wide input { width: 100%; accent-color: var(--bronze); min-height: 36px; }
+.check { display: flex; align-items: center; gap: 5px; min-height: 36px; font-size: 14px; }
+.crankGroup { grid-template-columns: auto auto; align-items: center; gap: 10px; }
+.crankText { display: grid; font-size: 12.5px; color: var(--soft); }
+.crankText b { color: var(--ink); font-size: 14px; }
+#crank { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--bronze); background: radial-gradient(#2a3a2f, #14211c);
+    cursor: grab; touch-action: none; position: relative; }
+#crank:active { cursor: grabbing; }
+#crankHandle { position: absolute; inset: 0; }
+#crankHandle::after { content: ""; position: absolute; top: 5px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bronze); box-shadow: 0 0 0 2px #14211c; }
+
+#tip { position: fixed; z-index: 5; max-width: 256px; pointer-events: none; background: #f3ead8; color: #1b1408; border-radius: 7px;
+    padding: 7px 10px; font-size: 13.5px; display: grid; gap: 2px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); }
+#tip[hidden], #story[hidden], #tourPick[hidden] { display: none; }
+dialog { background: #14211c; color: var(--ink); border: 1px solid var(--bronze); border-radius: 12px; max-width: min(560px, calc(100% - 24px));
+    padding: 18px 22px; }
+dialog::backdrop { background: rgba(5, 10, 8, 0.7); }
+dialog h2 { font: 400 23px Georgia, serif; }
+dialog li { margin-bottom: 6px; }
+
+@media (max-width: 760px) {
+    header { padding: 6px 8px; gap: 2px 10px; }
+    header h1 { font-size: 17px; }
+    header h1 span { display: none; }
+    header nav { font-size: 13.5px; gap: 4px 10px; }
+    header nav button { min-height: 30px; padding: 3px 9px; }
+    aside { width: 47%; top: 100px; max-height: 36%; }
+    #tours { left: 6px; } #readout { right: 6px; }
+    footer { gap: 4px 10px; padding: 6px 8px 8px; align-items: center; }
+    footer .group:not(.wide) > label, footer .group:nth-of-type(3), .crankText { display: none; }
+    footer button, footer select { padding: 5px 8px; min-height: 34px; }
+    #crank { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

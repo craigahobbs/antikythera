@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Antikythera Mechanism: Working Model</title>
+        <meta charset="utf-8">
+        <meta name="description" content="A working 3D model of a reconstructed Antikythera mechanism: turn the crank, pull it apart, and follow guided scenarios">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="data:,">
+        <link rel="stylesheet" href="app.css">
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "../three/build/three.module.js",
+                    "three/addons/": "../three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <canvas id="view" aria-label="3D model of the mechanism. Drag to turn it, scroll to zoom."></canvas>
+
+        <header>
+            <h1>Antikythera mechanism <span>working model</span></h1>
+            <nav>
+                <a href="../">The paper</a>
+                <a href="../#url=reconstruction.md">Reconstruction record</a>
+                <a href="../downloads/antikythera-parts-v0.1.zip">Printable parts</a>
+                <button type="button" id="helpOpen">How to use</button>
+            </nav>
+        </header>
+
+        <aside id="tours" aria-label="Guided scenarios">
+            <button type="button" class="fold" id="toursFold" aria-expanded="true">Scenarios</button>
+            <div class="body">
+                <div id="tourPick">
+                    <p class="hint">Pick one to see what the machine was for.</p>
+                    <ul id="tourList"></ul>
+                </div>
+                <section id="story" hidden aria-live="polite">
+                    <button type="button" id="storyClose">&lsaquo; All scenarios</button>
+                    <h2 id="storyTitle"></h2>
+                    <p id="storyMeta" class="meta"></p>
+                    <p id="storyText"></p>
+                    <div class="row">
+                        <button type="button" id="storyReplay">Replay</button>
+                        <button type="button" id="storyRead" class="read">Read aloud</button>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <aside id="readout" aria-label="What the dials show">
+            <button type="button" class="fold" id="readoutFold" aria-expanded="true">What the dials show</button>
+            <div class="body">
+                <p id="dateLine" class="date"></p>
+                <h2>Front dial</h2>
+                <dl id="frontRows"></dl>
+                <p id="eclipseLine" class="note"></p>
+                <h2>Back dials</h2>
+                <dl id="backRows"></dl>
+                <h2>Gear colors</h2>
+                <ul class="legend">
+                    <li><i class="surviving"></i>Survives in the wreck</li>
+                    <li><i class="lost"></i>Lost, but needed</li>
+                    <li><i class="model"></i>Proposed for the lost front</li>
+                </ul>
+            </div>
+        </aside>
+
+        <footer>
+            <div class="group crankGroup">
+                <div id="crank" role="slider" tabindex="0" aria-label="Crank: drag around to turn the machine" aria-valuetext="">
+                    <div id="crankHandle"></div>
+                </div>
+                <div class="crankText"><b>Crank</b><span>Drag around.<br>One turn is 79 days.</span></div>
+            </div>
+            <div class="group">
+                <label for="speed">Run</label>
+                <div class="row">
+                    <button type="button" id="stepBack" aria-label="Back one day">&minus;1 day</button>
+                    <button type="button" id="play" class="primary">Play</button>
+                    <button type="button" id="stepOn" aria-label="Forward one day">+1 day</button>
+                    <select id="speed" aria-label="Speed">
+                        <option value="0" hidden>Scenario pace</option>
+                        <option value="1">1 day a second</option>
+                        <option value="7" selected>1 week a second</option>
+                        <option value="30">1 month a second</option>
+                        <option value="365">1 year a second</option>
+                    </select>
+                </div>
+            </div>
+            <div class="group">
+                <label for="setDate">Set the machine to a date</label>
+                <div class="row">
+                    <input type="date" id="setDate">
+                    <button type="button" id="setNow">Today</button>
+                </div>
+            </div>
+            <div class="group wide">
+                <label for="explode">Pull apart</label>
+                <input type="range" id="explode" min="0" max="1" step="0.01" value="0">
+            </div>
+            <div class="group">
+                <label>View</label>
+                <div class="row">
+                    <button type="button" data-view="front">Front</button>
+                    <button type="button" data-view="back">Back</button>
+                    <button type="button" data-view="inside">Inside</button>
+                    <label class="check"><input type="checkbox" id="frame" checked> Plates</label>
+                </div>
+            </div>
+        </footer>
+
+        <div id="tip" hidden></div>
+
+        <dialog id="help">
+            <h2>How to use this model</h2>
+            <div id="helpText">
+                <p>This is a working model of a reconstructed Antikythera mechanism, a Greek machine of about 2,100 years ago that showed the sky and the calendar with bronze gears.</p>
+                <ol>
+                    <li><b>Look around.</b> Drag to turn the machine. Scroll or pinch to zoom. The front shows the sky; the back shows the calendar and eclipses.</li>
+                    <li><b>Turn the crank.</b> Drag the round crank at the bottom left, or press Play. Every gear turns in its true ratio.</li>
+                    <li><b>Pull it apart.</b> Slide &ldquo;Pull apart&rdquo; to separate the layers, then point at any gear to read its name and job.</li>
+                    <li><b>Try a scenario.</b> The list on the left sets a place, a time and a purpose, and tells you what to watch.</li>
+                </ol>
+                <p>The machine&rsquo;s simple circles are only roughly right: the Sun and Moon to a degree or two, the planets sometimes much worse. That is how the original behaved.</p>
+            </div>
+            <div class="row">
+                <button type="button" id="helpClose" class="primary">Start</button>
+                <button type="button" id="helpRead" class="read">Read aloud</button>
+            </div>
+        </dialog>
+
+        <script type="module" src="main.js"></script>
+    </body>
+</html>

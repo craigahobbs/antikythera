@@ -1,0 +1,70 @@
+gear,teeth,arbor,mounted_on,driven_by,mesh,turns_per_year_exact,turns_per_year,period_days,pitch_diameter_mm,center_distance_to_driver_mm,source,function
+b1,223,B,frame,,same arbor,1,1.00000000,365.2422,205.16,,surviving (Table S8),"Main wheel, 1 turn per year; carries Strap and Circular Plate"
+b2,64,B,frame,,same arbor,1,1.00000000,365.2422,58.88,,surviving (Table S8),Drives lunar and back-dial trains
+a1,48,A,frame,b1,gear,-223/48,-4.64583333,78.6172,44.16,124.66,surviving (Table S8),Crank input (contrate gear)
+c1,38,C,frame,b2,gear,-32/19,-1.68421053,216.8626,34.96,46.92,surviving (Table S8),Lunar train
+c2,48,C,frame,,same arbor,-32/19,-1.68421053,216.8626,44.16,,surviving (Table S8),Lunar train
+d1,24,D,frame,c2,gear,64/19,3.36842105,108.4313,22.08,33.12,surviving (Table S8),Lunar train
+d2,127,D,frame,,same arbor,64/19,3.36842105,108.4313,116.84,,surviving (Table S8),Lunar train (127 = half of 254)
+e2,32,E,frame,d2,gear,-254/19,-13.36842105,27.3213,29.44,73.14,surviving (Table S8),"Moon mean sidereal rate, 254 in 19 years"
+e5,50,E,frame,,same arbor,-254/19,-13.36842105,27.3213,46.00,,surviving (Table S8),Drives pin gear on the e3 platform
+l1,38,L,frame,b2,gear,-32/19,-1.68421053,216.8626,34.96,46.92,surviving (Table S8),Back-dial train
+l2,53,L,frame,,same arbor,-32/19,-1.68421053,216.8626,48.76,,surviving (Table S8),Back-dial train
+m1,96,M,frame,l2,gear,53/57,0.92982456,392.8076,88.32,68.54,surviving (Table S8),Back-dial train
+m2,15,M,frame,,same arbor,53/57,0.92982456,392.8076,13.80,,surviving (Table S8),Drives Metonic pointer
+m3,27,M,frame,,same arbor,53/57,0.92982456,392.8076,24.84,,"lost, accepted reconstruction",Drives e3 platform
+e3,223,E3,frame,m3,gear,-477/4237,-0.11257966,3244.3001,205.16,115.00,surviving (Table S8),Platform for the lunar pin-and-slot; turns with the Moon's apsides
+e4,188,E3,frame,,same arbor,-477/4237,-0.11257966,3244.3001,172.96,,surviving (Table S8),Drives Saros train
+k1,50,K1,e3 platform,e5,gear,55688/4237,13.14326174,27.7893,46.00,46.00,surviving (Table S8),Carries pin (lunar anomaly)
+k2,50,K2,e3 platform,k1,pin,55688/4237,13.14326174,27.7893,46.00,eccentric (see pin-and-slot report),surviving (Table S8),"Slotted gear, eccentric to k1"
+e6,50,E6,frame,k2,gear,-254/19,-13.36842105,27.3213,46.00,46.00,surviving (Table S8),Returns varying Moon motion to axis e
+e1,32,E6,frame,,same arbor,-254/19,-13.36842105,27.3213,29.44,,surviving (Table S8),Moon output
+b3,32,B3,frame,e1,gear,254/19,13.36842105,27.3213,29.44,29.44,surviving (Table S8),Moon pointer arbor
+n1,53,N,frame,m2,gear,-5/19,-0.26315789,1387.9203,48.76,31.28,"lost, accepted reconstruction",Metonic pointer: 5 turns in 19 years
+n2,57,N,frame,,same arbor,-5/19,-0.26315789,1387.9203,52.44,,"lost, accepted reconstruction",Drives games dial
+n3,15,N,frame,,same arbor,-5/19,-0.26315789,1387.9203,13.80,,"lost, accepted reconstruction",Drives 76-year train
+o1,60,O,frame,n2,gear,1/4,0.25000000,1460.9688,55.20,53.82,surviving (Table S8),Games (4-year) pointer; Fragment B
+p1,60,Pa,frame,n3,gear,5/76,0.06578947,5551.6813,55.20,34.50,"lost, accepted reconstruction",76-year train
+p2,12,Pa,frame,,same arbor,5/76,0.06578947,5551.6813,11.04,,"lost, accepted reconstruction",76-year train
+q1,60,Q,frame,p2,gear,-1/76,-0.01315789,27758.4064,55.20,33.12,"lost, accepted reconstruction",Callippic (76-year) pointer
+f1,53,F,frame,e4,gear,1692/4237,0.39933916,914.6165,48.76,110.86,surviving (Table S8),Saros train
+f2,30,F,frame,,same arbor,1692/4237,0.39933916,914.6165,27.60,,surviving (Table S8),Saros train
+g1,54,G,frame,f2,gear,-940/4237,-0.22185509,1646.3097,49.68,38.64,surviving (Table S8),Saros pointer: 4 turns in 223 months
+g2,20,G,frame,,same arbor,-940/4237,-0.22185509,1646.3097,18.40,,surviving (Table S8),Exeligmos train
+h1,60,H,frame,g2,gear,940/12711,0.07395170,4938.9292,55.20,36.80,surviving (Table S8),Exeligmos train
+h2,15,H,frame,,same arbor,940/12711,0.07395170,4938.9292,13.80,,surviving (Table S8),Exeligmos train
+i1,60,I,frame,h2,gear,-235/12711,-0.01848792,19755.7169,55.20,34.50,surviving (Table S8),Exeligmos pointer: 1 turn in 3 Saros
+f51,51,FIX,frame (does not turn),,same arbor,0,0.00000000,fixed,46.92,,Freeth et al. 2021 model,Fixed gear shared by Mercury and Venus; on a tube through b1 fixed to the Main Plate
+me2,72,ME1,b1 / Strap / Circular Plate,f51,gear,41/24,1.70833333,213.8003,66.24,56.58,Freeth et al. 2021 model,"Mercury, arbor on spoke A"
+me3,89,ME1,b1 / Strap / Circular Plate,,same arbor,41/24,1.70833333,213.8003,81.88,,Freeth et al. 2021 model,Mercury
+me4,40,MEI,b1 / Strap / Circular Plate,me3,gear,-553/960,-0.57604167,634.0552,36.80,59.34,Freeth et al. 2021 model,"Mercury idler, on the Strap"
+me5,20,ME2,b1 / Strap / Circular Plate,me4,gear,1993/480,4.15208333,87.9660,18.40,27.60,Freeth et al. 2021 model,Mercury epicycle; pin on attached disk; 1513 returns in 480 years
+f49,49,FIX,frame (does not turn),,same arbor,0,0.00000000,fixed,45.08,,Freeth et al. 2021 model,Fixed gear for the nodes (no physical evidence for a node display)
+dr2,62,DRE,b1 / Strap / Circular Plate,f49,gear,111/62,1.79032258,204.0092,57.04,51.06,Freeth et al. 2021 model,"Nodes, arbor on spoke B"
+dr3,64,DRE,b1 / Strap / Circular Plate,,same arbor,111/62,1.79032258,204.0092,58.88,,Freeth et al. 2021 model,Nodes
+dr4,48,DRT,frame,dr3,gear,-5/93,-0.05376344,6793.5047,44.16,51.52,Freeth et al. 2021 model,Dragon hand tube: -5/93 turn per year
+ve2,44,VE1,b1 / Strap / Circular Plate,f51,gear,95/44,2.15909091,169.1648,40.48,43.70,Freeth et al. 2021 model,"Venus, arbor on spoke C"
+ve3,34,VE1,b1 / Strap / Circular Plate,,same arbor,95/44,2.15909091,169.1648,31.28,,Freeth et al. 2021 model,Venus
+ve4,26,VEI,b1 / Strap / Circular Plate,ve3,gear,-295/572,-0.51573427,708.1984,23.92,27.60,Freeth et al. 2021 model,"Venus idler, on the D-plate"
+r1,63,VE2,b1 / Strap / Circular Plate,ve4,gear,751/462,1.62554113,224.6896,57.96,40.94,surviving (Table S8),Venus epicycle with attached disk and pin; Fragment D; 289 returns in 462 years
+b0,20,B,frame,,same arbor,1,1.00000000,365.2422,18.40,,Freeth et al. 2021 model,Mean Sun gear (bar from spoke D) feeding the Moon phase
+mp1,20,PHB,Moon pointer,b0,gear,489/19,25.73684211,14.1914,18.40,18.40,surviving (Table S8),"Moon-phase crown gear, Fragment C (listed as q1 in Table S8)"
+f56,56,FIX,frame (does not turn),,same arbor,0,0.00000000,fixed,51.52,,Freeth et al. 2021 model,Fixed gear for true Sun and outer planets; on a sub-plate behind the Front Plate
+x52,52,X52,b1 / Strap / Circular Plate,f56,gear,27/13,2.07692308,175.8574,47.84,49.68,Freeth et al. 2021 model,Shared by true Sun and Saturn; front of the Circular Plate
+su3,56,SUE,b1 / Strap / Circular Plate,x52,gear,0,0.00000000,fixed,51.52,49.68,Freeth et al. 2021 model,True Sun epicycle: keeps a fixed direction; eccentric pin drives a follower
+x64,64,X64,b1 / Strap / Circular Plate,f56,gear,15/8,1.87500000,194.7958,58.88,55.20,Freeth et al. 2021 model,Shared by Mars and Jupiter; front of the Circular Plate
+ma3,38,X64,b1 / Strap / Circular Plate,,same arbor,15/8,1.87500000,194.7958,34.96,,Freeth et al. 2021 model,Mars
+ma4,40,MAI,b1 / Strap / Circular Plate,ma3,gear,27/160,0.16875000,2164.3982,36.80,35.88,Freeth et al. 2021 model,Mars idler
+ma5,71,MA5,b1 / Strap / Circular Plate,ma4,gear,417/284,1.46830986,248.7501,65.32,51.06,Freeth et al. 2021 model,Mars pin gear: 133 returns in 284 years
+ma6,80,MA6,b1 / Strap / Circular Plate,ma5,pin,417/284,1.46830986,248.7501,73.60,eccentric (see pin-and-slot report),Freeth et al. 2021 model,"Mars slot gear, eccentric to the pin gear"
+ma7,80,MAO,frame,ma6,gear,151/284,0.53169014,686.9456,73.60,73.60,Freeth et al. 2021 model,Mars output tube: 151 circuits in 284 years
+ju3,45,X64,b1 / Strap / Circular Plate,,same arbor,15/8,1.87500000,194.7958,41.40,,Freeth et al. 2021 model,Jupiter
+ju4,40,JUI,b1 / Strap / Circular Plate,ju3,gear,1/64,0.01562500,23375.5002,36.80,39.10,Freeth et al. 2021 model,Jupiter idler
+ju5,43,JU5,b1 / Strap / Circular Plate,ju4,gear,659/344,1.91569767,190.6575,39.56,38.18,Freeth et al. 2021 model,Jupiter pin gear: 315 returns in 344 years
+ju6,65,JU6,b1 / Strap / Circular Plate,ju5,pin,659/344,1.91569767,190.6575,59.80,eccentric (see pin-and-slot report),Freeth et al. 2021 model,Jupiter slot gear
+ju7,65,JUO,frame,ju6,gear,29/344,0.08430233,4332.5280,59.80,59.80,Freeth et al. 2021 model,Jupiter output tube: 29 circuits in 344 years
+sa3,61,X52,b1 / Strap / Circular Plate,,same arbor,27/13,2.07692308,175.8574,56.12,,Freeth et al. 2021 model,Saturn
+sa4,40,SAI,b1 / Strap / Circular Plate,sa3,gear,-167/260,-0.64230769,568.6405,36.80,46.46,Freeth et al. 2021 model,Saturn idler
+sa5,68,SA5,b1 / Strap / Circular Plate,sa4,gear,869/442,1.96606335,185.7734,62.56,49.68,Freeth et al. 2021 model,Saturn pin gear: 427 returns in 442 years
+sa6,86,SA6,b1 / Strap / Circular Plate,sa5,pin,869/442,1.96606335,185.7734,79.12,eccentric (see pin-and-slot report),Freeth et al. 2021 model,Saturn slot gear
+sa7,86,SAO,frame,sa6,gear,15/442,0.03393665,10762.4699,79.12,79.12,Freeth et al. 2021 model,Saturn output tube: 15 circuits in 442 years
