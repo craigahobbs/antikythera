@@ -39,7 +39,7 @@ aside .fold::after { content: "\2013"; float: right; }
 aside.closed .fold::after { content: "+"; }
 aside.closed .body { display: none; }
 aside .body { overflow-y: auto; padding: 8px 10px 12px; }
-aside h2 { font-size: 13px; color: var(--soft); margin: 12px 0 4px; text-transform: none; }
+aside h2 { font-size: 13px; color: var(--soft); margin: 12px 0 4px; }
 .hint, .note { color: var(--soft); font-size: 13.5px; margin: 2px 0 8px; }
 .note.alert { color: #1b1408; background: var(--bronze); padding: 5px 8px; border-radius: 6px; font-weight: 600; }
 .date { font: 400 19px Georgia, serif; margin: 2px 0 0; }
@@ -83,7 +83,7 @@ footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap
 
 #tip { position: fixed; z-index: 5; max-width: 256px; pointer-events: none; background: #f3ead8; color: #1b1408; border-radius: 7px;
     padding: 7px 10px; font-size: 13.5px; display: grid; gap: 2px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); }
-#tip[hidden], #story[hidden], #tourPick[hidden] { display: none; }
+#tip[hidden] { display: none; }
 dialog { background: #14211c; color: var(--ink); border: 1px solid var(--bronze); border-radius: 12px; max-width: min(560px, calc(100% - 24px));
     padding: 18px 22px; }
 dialog::backdrop { background: rgba(5, 10, 8, 0.7); }
@@ -103,4 +103,3 @@ dialog li { margin-bottom: 6px; }
     footer button, footer select { padding: 5px 8px; min-height: 34px; }
     #crank { width: 48px; height: 48px; }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

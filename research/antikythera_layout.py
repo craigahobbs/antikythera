@@ -28,7 +28,6 @@ import antikythera_sim as S
 
 CL = 0.4          # clearance between parts that must not touch, original mm
 SHAFT = 1.25      # arbor radius, original mm
-TAU = 2 * math.pi
 
 # ---- measured pitch radii, Table S8 (original mm)
 R_S8 = {"b1": 64.4, "b2": 15.3, "b3": 8.7, "c1": 9.8, "c2": 10.7, "d1": 5.4, "d2": 31.2, "e1": 9.2,
@@ -399,12 +398,12 @@ def build_front(x):
 
 
 # ---------------------------------------------------------------------------
-def search(build, bounds, iters, seed, x0=None):
+def search(build, bounds, iters, seed):
     rnd = random.Random(seed)
     cost = lambda x: (lambda mm: 1000 * mm.penalty() + mm.soft)(build(x))
     best = None
-    for restart in range(6):
-        x = [rnd.uniform(a, b) for a, b in bounds] if (x0 is None or restart) else list(x0)
+    for _ in range(6):
+        x = [rnd.uniform(a, b) for a, b in bounds]
         fx = cost(x)
         step = [0.25 * (b - a) for a, b in bounds]
         T = 2000.0
@@ -447,7 +446,7 @@ def draw(back, front, k, path):
     cmap = plt.get_cmap("viridis")
     fig, axs = plt.subplots(1, 3, figsize=(19, 9.6), gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0]))
 
-    def parts(ax, m, layers, title, zmin, zmax, label=True):
+    def parts(ax, m, layers, title, zmin, zmax):
         for p in m.parts:
             if not (p["lo"] in layers or (p["k"] == "shaft" and p["lo"] <= max(layers) and p["hi"] >= min(layers))):
                 continue
@@ -455,8 +454,7 @@ def draw(back, front, k, path):
             x, y = p["p"][0] * k, p["p"][1] * k
             if p["k"] == "gear":
                 ax.add_patch(Circle((x, y), p["r"] * k, fc=col, ec="k", lw=0.6, alpha=0.45))
-                if label:
-                    ax.text(x, y, f"{p['n']}\n{Z[p['n']]}", ha="center", va="center", fontsize=6.5)
+                ax.text(x, y, f"{p['n']}\n{Z[p['n']]}", ha="center", va="center", fontsize=6.5)
             elif p["k"] == "shaft":
                 ax.add_patch(Circle((x, y), p["r"] * k, fc="k", ec="k", alpha=0.85))
             elif p["k"] == "zone":

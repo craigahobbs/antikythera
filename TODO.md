@@ -8,6 +8,7 @@
 - T9 (the 51 eclipse marks) was tested against only three surviving cells (13, 26, 131). It should be tested against the full published list in Freeth 2014 and Iversen and Jones 2019.
 - Part II of the back cover text in paper/inscriptions.md was not rechecked line by line against a printed Greek text, as Part I was.
 - The gear_table.csv pitch diameters are at a uniform 0.92 mm module; printed sizes are in print_manifest.csv and layout.csv. Don't mix them up.
+- The layout search in research/antikythera_layout.py does not give the same answer on every machine. Run with the README's arguments on macOS with Python 3.14, it finds a different collision-free arrangement from the committed one. The committed layout.csv, layout_meta.json, lib/layoutData.js, print_manifest.csv and the parts zip all come from the original cloud run. Rerunning the layout replaces the design, so don't do it by accident.
 
 ## Next work, in rough priority
 

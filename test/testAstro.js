@@ -1,4 +1,4 @@
-import {J2000, TROPICAL_YEAR, calendarDate, deltaTDays, julianDay, meanElements, norm180, norm360} from '../lib/astro.js';
+import {J2000, RADIANS, TROPICAL_YEAR, calendarDate, deltaTDays, julianDay, meanElements, norm180, norm360} from '../lib/astro.js';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
 
@@ -14,6 +14,7 @@ test('norm360 and norm180', () => {
     assert.equal(norm180(190), -170);
     assert.equal(norm180(-190), 170);
     assert.equal(TROPICAL_YEAR, 365.24219);
+    assert.equal(RADIANS * 180, Math.PI);
 });
 
 
