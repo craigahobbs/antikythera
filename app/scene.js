@@ -231,7 +231,7 @@ export function createScene(canvas) {
         describe(teeth, `Gear ${gear.id} · ${gear.teeth} teeth`, [
             gear.purpose,
             evidenceText[gear.evidence],
-            rate.num === 0 ? 'Does not turn' : `Turns ${fractionText(rate)} times a year`
+            rate.num === 0 ? 'Does not turn' : `Turns ${rate.num === rate.den ? 'once' : `${fractionText(rate)} times`} a year`
         ]);
     }
 

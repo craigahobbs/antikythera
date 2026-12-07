@@ -1,7 +1,7 @@
 # Reconstruction Record
 
 [Back to the paper](#url=antikythera.md) · [The inscriptions, restored](#url=inscriptions.md) ·
-[Working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.1.zip)
+[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.1.zip)
 
 This page lists every inference and every conjecture in the project, with the evidence for each
 and the way each could be shown wrong. It is written for historians of science and of technology
