@@ -5,7 +5,6 @@
 - The parts zip (downloads/antikythera-parts-v0.1.zip) is the gear set only: 66 of 69 gears, sleeves, spacers, a test board. Not designed: three crown gears, the plates that carry the planet gears, followers, tubes, pointers, dials, case, handle. Nothing has been test-printed.
 - The app was only checked in headless Chrome via screenshots, plus one `make run` by me. Nobody has tested touch dragging or heard the read-aloud on a phone. The phone layout is usable but cramped.
 - The lunar back-plate paragraphs in paper/inscriptions.md are still this project's filler (T10). Only their letter groups follow a rule (research/eclipse_marks.py).
-- Part II of the back cover text in paper/inscriptions.md was not rechecked line by line against a printed Greek text, as Part I was.
 - The gear_table.csv pitch diameters are at a uniform 0.92 mm module; printed sizes are in print_manifest.csv and layout.csv. Don't mix them up.
 - The layout search in research/antikythera_layout.py does not give the same answer on every machine. Run with the README's arguments on macOS with Python 3.14, it finds a different collision-free arrangement from the committed one. The committed layout.csv, layout_meta.json, lib/layoutData.js, print_manifest.csv and the parts zip all come from the original cloud run. Rerunning the layout replaces the design, so don't do it by accident.
 

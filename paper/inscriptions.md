@@ -57,7 +57,7 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
 
 ## Back Cover: The User's Guide
 
-About 55 lines, most broken. Part I describes the front; Part II the back. Planet names follow the Greek descriptive names: Gleamer (Mercury), Lightbearer (Venus), Fiery One (Mars), Blazing One (Jupiter), Shining One (Saturn). Part I was checked line by line against the Greek text and translation printed in Freeth and colleagues' 2021 supplement (Table S1). Nobody knows what the "little shields" of lines 28 to 30 were; one published guess is the catches that held the dial plate, and that is the guess used here. Part II was not rechecked against a printed Greek text.
+About 55 lines, most broken. Part I describes the front; Part II the back. Planet names follow the Greek descriptive names: Gleamer (Mercury), Lightbearer (Venus), Fiery One (Mars), Blazing One (Jupiter), Shining One (Saturn). Part I was checked line by line against the Greek text and translation printed in Freeth and colleagues' 2021 supplement (Table S1). Nobody knows what the "little shields" of lines 28 to 30 were; one published guess is the catches that held the dial plate, and that is the guess used here. Part II was checked the same way against the edition of Bitsakis and Jones (2016), which is also the source of the 2021 table.
 
 ### Part I. The Front
 
@@ -95,30 +95,30 @@ About 55 lines, most broken. Part I describes the front; Part II the back. Plane
 ### Part II. The Back
 
 - **II.1** *On the back are two spirals, one above the other, and three small dials.*
-- **II.2** *The upper spiral is the calendar of nineteen years.*
-- **II.3** The spiral is divided into 235 sections*, one for each month.*
-- **II.4** *In months that carry a number, that day is* omitted*, so the month has 29 days.*
-- **II.5** *On the axle is* a disk with two bearings,
-- **II.6** *and* the pointer-follower passes through the holes in them
-- **II.7** *and rides in the groove of the spiral, so the pointer lengthens as it turns.*
-- **II.8** *Each section shows the name of its month;*
-- **II.9** *the first month of each year also shows the year's number.*
-- **II.10** *The months run in the local order, from Phoinikaios to Apellaios,*
-- **II.11** *and in seven of the nineteen years a month is added.*
-- **II.12** *When the follower reaches the outer end, nineteen years have passed,*
-- **II.13** *and the Sun and Moon stand again where they began.*
-- **II.14** *Then the pointer must be brought back to the start:*
-- **II.15** remove the pin and return the pointer-follower *to the inner end of the spiral.*
-- **II.16** *Inside the spiral are two small dials.*
-- **II.17** *They have* two pointers whose tips travel *around them:*
-- **II.18** one shows the four-year cycle *of the games;* the other, the 76 years *of the longer cycle.*
-- **II.19** *Four turns of* the 19-year period *make the 76 years.*
-- **II.20** *The lower spiral is* divided into 223 parts*, the months of the eclipse cycle.*
-- **II.21** *In the months marked, an eclipse of the Sun or of the Moon may be seen.*
-- **II.22** *Each mark gives the* times *by the hour, and a letter that sends you to the text around the spiral, telling the eclipse's size, color and winds.*
-- **II.23** The tip of the lower pointer travels
-- **II.24** in the same way as the upper one*, and its pin is removed in the same way.*
-- **II.25** *In the small dial inside it, add the hours shown, eight or sixteen, to the hours written in the marks.*
+- **II.2** *The upper spiral is read* from the divisions *that mark off its months.*
+- **II.3** *There are* in the entire spiral 235 sectors*, one for each month of nineteen years.*
+- **II.4** *The months are named in them,* and the omitted days *are numbered inside the spiral.*
+- **II.5** *At the center the axle carries a fitting* having two bearings around a disk,
+- **II.6** *and* the aforesaid bearings *have* perforations*,*
+- **II.7** *which leave the pointer free* to be pulled through the perforations *as it follows the spiral.*
+- **II.8** *It shows the month* similarly to the first(?) *pointers, those on the front.*
+- **II.9** *The bearings are* made to be attached *to the* disk(?)*,*
+- **II.10** and attached *to the axle, so that all turn together.*
+- **II.11** *Between the* bearings *runs the pointer.*
+- **II.12** *A pin under its tip rides in the groove of the spiral,*
+- **II.13** *so the pointer grows longer turn by turn.*
+- **II.14** *After nineteen years it reaches* the opposite *end.*
+- **II.15** *Then lift it, and put back the* pin from where it was pulled out*,*
+- **II.16** *with the tip at* the first space.
+- **II.17** *Inside the spiral are small dials with* two pointers whose tips travel *around them.*
+- **II.18** *Each is divided in* four*;* one of them indicates the \[year of the four-year cycle, and the other\]
+- **II.19** the 19-year period of the 76-year period.
+- **II.20** *The lower spiral is divided* into 223 equal *parts* with four(?) *turns,*
+- **II.21** *so that* the whole has been divided *into the months of the eclipse cycle.*
+- **II.22** *In the marked months are written the* times(?) of eclipses*, with a letter that sends you to the text beside the spiral.*
+- **II.23** *Its pointer works* similarly to the *one* on the *upper spiral:*
+- **II.24** *its* tip travels *along the groove, and its pin is taken out in the same way.*
+- **II.25** *In the small dial inside, add the hours shown, eight or sixteen, to the hours written in the marks.*
 
 
 ## Front Cover: Planet Tables
@@ -383,6 +383,7 @@ The blank sector is this project's reading: a zero needed no number.
 Surviving text and scholars' restorations follow the published editions, rendered here in plain American English. Everything in italics is speculation built to fit the line counts, letter runs, arithmetic and reading order described above; it is not a translation of anything on the bronze.
 
 - [Antikythera Mechanism Research Project, *Inscriptions of the Antikythera Mechanism*, Almagest 7.1 (2016)](https://archive.nyu.edu/handle/2451/71597)
+- [Bitsakis and Jones, "The Back Cover Inscription" (2016)](https://archive.nyu.edu/bitstream/2451/71597/8/IAM%205%20bitsakis-jones-2016-the-back-cover-inscription.pdf), the edition of the back cover text
 - [Iversen and Jones, "The Back Plate Inscription and eclipse scheme of the Antikythera Mechanism revisited" (2019)](https://link.springer.com/article/10.1007/s00407-019-00229-9)
 - [Freeth et al., "A Model of the Cosmos in the ancient Greek Antikythera Mechanism" (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7955085), with its Supplementary Information (Tables S1 and S2 for the back cover text)
 - [Iversen, on the calendar and the Halieia (Hesperia, 2017)](https://ascsa.edu.gr/publications/hesperia/article/86/1/129-203)
