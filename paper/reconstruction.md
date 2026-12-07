@@ -13,7 +13,7 @@ published readings and measurements. Where a statement below disagrees with a pu
 the edition is right and this page has an error.
 
 
-## 1. Grades of evidence
+## 1. Grades of Evidence
 
 Each entry in the register carries one of six grades. The grades are also used in the 3D model
 (gear colors) and on the inscriptions page (plain, bracketed, italic).
@@ -34,7 +34,7 @@ plain-text word in Part II as "reported as surviving" and check it against the 2
 before relying on it.
 
 
-## 2. Sources and what was taken from each
+## 2. Sources and What Was Taken from Each
 
 | Source | Taken from it |
 |---|---|
@@ -80,11 +80,11 @@ The simulator, the layout program, the parts generator and their outputs are in 
 repository.
 
 
-## 4. Register: the text
+## 4. Register: The Text
 
 Line numbers refer to the [inscriptions page](#url=inscriptions.md).
 
-### T1. The text is a planned manual with one reading order (I)
+### T1. The Text Is a Planned Manual with One Reading Order (I)
 
 **Claim.** The back cover is a user's guide in two parts, front then back. The front cover is a
 set of planet tables. Both covers list the bodies in one order: Moon, Mercury, Venus, Sun, Mars,
@@ -97,7 +97,7 @@ letters beside the signs, then to the spirals and their pointers.
 **Could be wrong if.** A fragment places a surviving phrase out of this order. The claim of
 planning, as opposed to order, is a judgment and cannot be tested directly.
 
-### T2. Part I of the guide runs from the center of the dial outward (I)
+### T2. Part I of the Guide Runs from the Center of the Dial Outward (I)
 
 **Claim.** Lines I.9 to I.16 describe the Moon and its black-and-white sphere. Lines I.17 to
 I.25 describe the planets, one or two lines each. Lines I.26 and I.27 describe the zodiac ring
@@ -110,7 +110,7 @@ and its index letters. Lines I.28 to I.30 concern the "little shields".
 edition. An earlier draft of this project put the rings and letters first. That was contradicted
 by lines 26 and 27 and was corrected.
 
-### T3. Part II of the guide reads the back plate from top to bottom (I)
+### T3. Part II of the Guide Reads the Back Plate from Top to Bottom (I)
 
 **Claim.** Lines II.3 to II.15 cover the calendar spiral, II.16 to II.19 the two small dials
 inside it, II.20 to II.24 the eclipse spiral. Line II.25 therefore covered the hour dial at the
@@ -123,7 +123,7 @@ pin, "two pointers whose tips travel", "the 76 years", "the 19-year period", "di
 **Could be wrong if.** Line 25 turns out to hold something else. The content of line 25 is a
 prediction of the method, not a reading.
 
-### T4. The front cover held planet entries only (I)
+### T4. The Front Cover Held Planet Entries Only (I)
 
 **Claim.** About 49 lines, all formula entries for the five planets, with no heading, no closing
 line, and nothing for the Sun or Moon. Lines 1 to 3 are the end of Mercury's entry.
@@ -134,7 +134,7 @@ Five entries of the surviving length fill 49 lines.
 **Could be wrong if.** The line estimate is off by more than a few lines, or an entry for the Sun
 or Moon is identified.
 
-### T5. Saturn's lost day counts (I)
+### T5. Saturn's Lost Day Counts (I)
 
 **Claim.** Saturn's lost intervals were close to 120 days from evening standstill to meeting the
 Sun, 120 from meeting the Sun to morning standstill, and 122 of backward motion between two
@@ -149,7 +149,7 @@ right line.
 Mars's number suggests they may have (see I2). In that case the lost Saturn numbers could differ
 by several days.
 
-### T6. Mercury's lost day counts (C)
+### T6. Mercury's Lost Day Counts (C)
 
 **Claim.** 36, 22, 22 and 36 days, totaling 116.
 
@@ -158,7 +158,7 @@ by several days.
 **Could be wrong if.** Anything at all is read in lines 1 to 3. Mercury is the planet the simple
 model follows worst, so this is the weakest of the planet restorations.
 
-### T7. The star calendar's lost entries (C)
+### T7. The Star Calendar's Lost Entries (C)
 
 **Claim.** The upper plate carried 18 entries (letters Α to Σ) and the lower plate 24 (Α to Λ and
 Μ to Ω). The lost entries are filled with star risings and settings of the kind that survive, in
@@ -171,7 +171,7 @@ approximate for the latitude of Greece around 150 BC.
 **Could be wrong if.** Almost any lost entry is recovered. These lines show what kind of thing
 stood there. They do not claim to be the lost lines.
 
-### T8. Which years of the calendar had thirteen months (I)
+### T8. Which Years of the Calendar Had Thirteen Months (I)
 
 **Claim.** Years 1, 3, 6, 9, 11, 14 and 17.
 
@@ -183,7 +183,7 @@ evenly as possible within those blocks gives the list. The total, 19 × 12 + 7 =
 the surviving labels. The position inside each block is not. The identity of the repeated month
 (shown as a second Apellaios) is grade C.
 
-### T9. The 51 eclipse marks (I for the pattern, C for letters and hours)
+### T9. The 51 Eclipse Marks (I for the pattern, C for letters and hours)
 
 **Claim.** Fifty-one cells of the eclipse spiral were marked, at intervals of five or six months.
 
@@ -197,7 +197,7 @@ would have to be computed for the 205 BC start date and were not.
 and Jones 2019. This project tested its pattern against three cells only. A historian with the
 full list can test it against all of them, and should.
 
-### T10. Back plate text for eclipses of the Moon (C)
+### T10. Back Plate Text for Eclipses of the Moon (C)
 
 **Claim.** The lost areas of the back plate held paragraphs for lunar eclipses in the same form
 as the surviving solar ones: winds, size, color, then index letters.
@@ -207,7 +207,7 @@ carry index letters too, so they pointed somewhere.
 
 **Could be wrong if.** The lunar marks' letters point into the same paragraphs as the solar ones.
 
-### T11. Small items (C)
+### T11. Small Items (C)
 
 - The hour dial's first sector is shown blank, on the reasoning that zero needed no numeral.
 - The 76-year dial is shown with four quarters numbered 1 to 4.
@@ -215,15 +215,15 @@ carry index letters too, so they pointed somewhere.
   published guess among several.
 - The opening lines I.1 to I.8 and II.1 to II.2 are filler in the style of an introduction.
 
-### T12. Left out on purpose
+### T12. Left Out on Purpose
 
 No surviving word supports instructions for the handle, a maker's name, an owner's name, or a
 dedication. The restored text contains none of these.
 
 
-## 5. Register: the mechanism
+## 5. Register: The Mechanism
 
-### M1. Gears behind the main wheel (S and R)
+### M1. Gears Behind the Main Wheel (S and R)
 
 Thirty surviving gears with the tooth counts of the 2021 Supplementary Table S8, and seven lost
 gears that the surviving trains require: m3 (27 teeth), n1 (53), n2 (57), n3 (15), p1 (60),
@@ -232,7 +232,7 @@ p2 (12) and q1 (60). Their counts are fixed by the periods of the dials they dri
 **Could be wrong if.** A tooth count in Table S8 is revised. Several surviving gears have a
 range of possible counts. The design uses the single values adopted in the 2021 study.
 
-### M2. Gears in front of the main wheel (P)
+### M2. Gears in Front of the Main Wheel (P)
 
 The 2021 model, as published: 32 gears.
 
@@ -257,27 +257,27 @@ factors and are part of that proposal.
 different scheme. Earlier reconstructions by Wright, by Evans, Carman and Thorndike, and by
 Freeth and Jones differ from this one and from each other.
 
-### M3. Pin-and-slot dimensions (P)
+### M3. Pin-and-Slot Dimensions (P)
 
 From the 2021 Supplementary Table S9, scaled. For Mercury and Venus the pin sits at 0.390 and
 0.720 of the distance from the center to the small circle's axle. For Mars, Jupiter and Saturn
 the pin distance is 1.52, 5.20 and 9.58 times the offset between the two axles.
 
-### M4. The followers of the outer planets ride on the main wheel (I)
+### M4. The Followers of the Outer Planets Ride on the Main Wheel (I)
 
 An earlier draft of this project held that Mars, Jupiter and Saturn each needed a separate
 rotating carrier. That was wrong. With the published trains, each planet's slotted follower
 pivots on the plate fixed to the main wheel, and the output is taken to the center through an
 equal pair of gears (80 ~ 80, 65 ~ 65, 86 ~ 86). The simulator confirms the rates and directions.
 
-### M5. Moon and Sun settings (I and E)
+### M5. Moon and Sun Settings (I and E)
 
 The Moon's pin-and-slot is set so the offset between the two axles is 0.11 of the pin's
 distance, from the offset of roughly 1.1 mm reported for the original. The true-Sun display uses an
 eccentricity of 1/24, the value Ptolemy attributes to Hipparchus. Neither number is read on the
 fragments.
 
-### M6. Calendar and eclipse dial starting points (R, with one I)
+### M6. Calendar and Eclipse Dial Starting Points (R, with one I)
 
 The calendar spiral starts at the new moon of 23 August 205 BC, and the eclipse spiral four
 lunar months earlier, at the new moon of 28 April 205 BC. The dates follow the published epoch
@@ -288,14 +288,14 @@ that they are four lunations apart.
 been discussed, and at least one recent study argues for a start in 178 BC. Changing the epoch
 changes which cell a pointer shows on a given date. It does not change any gear.
 
-### M7. The ring for the days of the year (R, disputed)
+### M7. The Ring for the Days of the Year (R, disputed)
 
 The model draws a 365-day Egyptian calendar ring, the reading of the main editions. Budiselic
 and others (2020) and Woan and Bayley (2024) argue from the spacing of the holes under the ring
 for 354 days, a lunar calendar. This project takes no position. The ring is a hand-set scale and
 no gear depends on it.
 
-### M8. Engineering choices (E)
+### M8. Engineering Choices (E)
 
 None of the following is a historical claim.
 
@@ -314,12 +314,12 @@ Release 0.1 of the printable parts is the gear set and a test board. The plates,
 followers, tubes, pointers, dials, case and handle are not designed. Nothing has been printed.
 
 
-## 6. Register: inferences from comparing text and gears
+## 6. Register: Inferences from Comparing Text and Gears
 
 These came from asking what a user would read off the proposed machine and comparing that with
 the numbers on the front cover. They are the part of the project most worth a specialist's time.
 
-### I1. Jupiter's day counts are what a one-circle model gives
+### I1. Jupiter's Day Counts Are What a One-Circle Model Gives
 
 The surviving text gives 139 days from standstill to meeting the Sun, and 8 + 104 + 8 = 120 days
 from standstill to standstill. A single circle on a circle with the ratio used in the model
@@ -331,7 +331,7 @@ turns.
 If the 104 alone were the whole backward motion, the ratio would have to be about 7.1, which no
 ancient or modern value supports. So the reading "120 days between turning points" is preferred.
 
-### I2. Mars's 82 days cannot be read off this kind of gearing
+### I2. Mars's 82 Days Cannot Be Read off This Kind of Gearing
 
 The surviving text gives 82 days of backward motion for Mars. With 133 returns in 284 years, no
 single circle on a circle gives more than about 77 days, whatever its size. The model's ratio
@@ -344,14 +344,14 @@ long end of what is seen.
 
 This matters for T5 and T6, where lost numbers are restored by computing from the model.
 
-### I3. Venus's day counts imply a slightly larger circle than the model's
+### I3. Venus's Day Counts Imply a Slightly Larger Circle Than the Model's
 
 The surviving 224 days from meeting the Sun to greatest evening distance implies a greatest
 distance from the Sun of about 48 degrees, a ratio of 0.744. The model's 0.720 gives 221 days.
 The uncertain reading of 49 days from morning standstill to greatest morning distance implies
 0.728. The model gives 49.8.
 
-### I4. Saturn's "15 circuits"
+### I4. Saturn's "15 Circuits"
 
 For a planet outside the Sun, the years in a period relation equal the returns plus the circuits
 of the zodiac. So 442 years and 427 returns mean 15 circuits. In the model, the mean rate of
@@ -364,7 +364,7 @@ into small numbers (3 × 5 over 2 × 13 × 17), so Saturn's mean motion alone co
 in two meshes, for example 15 ~ 51 and 12 ~ 104. Mars (151/284) and Jupiter (29/344) have no
 such short train. The design does not use this.
 
-### I5. Summary of day counts
+### I5. Summary of Day Counts
 
 | Planet | Interval | Model (days) | Front cover (days) |
 |---|---|---|---|
@@ -381,9 +381,9 @@ such short train. The design does not use this.
 | Mercury | Greatest evening distance to meeting the Sun | 21.6 | lost |
 
 
-## 7. Test results
+## 7. Test Results
 
-### Output rates
+### Output Rates
 
 Each output's exact rate in turns per year, against its target. All nineteen match, in rate and
 in direction of turning.
@@ -412,7 +412,7 @@ The remaining two checks are directions: the Moon's turntable turns the same way
 and the true-Sun gear holds a fixed direction. The turntable goes around once in 8.88 years,
 against 8.85 for the real Moon.
 
-### Pointer error against the modern sky
+### Pointer Error Against the Modern Sky
 
 Positions from PyEphem, 6 January 2000 to 3 January 2036, every two days.
 
@@ -445,7 +445,7 @@ async function skyErrorCharts():
     endif
     data = dataParseCSV(text)
     dataLineChart(data, { \
-        'title': 'Sun and Moon pointer error (degrees)', \
+        'title': 'Sun and Moon Pointer Error (Degrees)', \
         'width': 900, \
         'height': 300, \
         'x': 'date', \
@@ -453,7 +453,7 @@ async function skyErrorCharts():
         'datetime': 'year' \
     })
     dataLineChart(data, { \
-        'title': 'Planet pointer error (degrees)', \
+        'title': 'Planet Pointer Error (Degrees)', \
         'width': 900, \
         'height': 380, \
         'x': 'date', \
@@ -465,21 +465,21 @@ endfunction
 skyErrorCharts()
 ~~~
 
-### Eclipse seasons
+### Eclipse Seasons
 
 At each new and full moon in the same 36 years, the simulator asks whether the model's Moon is
 close enough to the model's node hand for an eclipse to be possible. Of 81 solar eclipses in the
 span it flags 80, with 5 false alarms. Of 54 lunar eclipses it flags 46, with 7 false alarms.
 The thresholds are the simulator's own and are stated in its source.
 
-### Fit in space
+### Fit in Space
 
 The layout program finds no collision among the 69 gears, their axles, the eight pillars and the
 swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 306 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference.
 
-### The browser model
+### The Browser Model
 
 The JavaScript library repeats the kinematics without sharing code with the simulator. Its tests
 compare its pointers with PyEphem positions at five dates from 205 BC to the present, check the
@@ -487,7 +487,7 @@ back dials at the epoch, crank the model from 1 March to 8 April 2024 and find t
 and find Mars's backward motion lasting about 73 days.
 
 
-## 8. The gear table
+## 8. The Gear Table
 
 All 69 gears, from the [simulator's output](research/gear_table.csv). "Mounted on" is "frame" for
 a fixed axle. Otherwise it names the wheel that carries the axle around. A negative rate means
@@ -528,7 +528,7 @@ Positions, layers and printed sizes are in [layout.csv](research/layout.csv) and
 [print_manifest.csv](research/print_manifest.csv).
 
 
-## 9. Corrections made along the way
+## 9. Corrections Made Along the Way
 
 A record that hides its mistakes cannot be trusted with its claims. These were found and fixed
 during the project.
@@ -550,7 +550,7 @@ during the project.
    calendar pointer started one cell off. Both were caught by the tests against modern positions.
 
 
-## 10. How to dispute this record
+## 10. How to Dispute This Record
 
 The quickest ways to show that something here is wrong:
 

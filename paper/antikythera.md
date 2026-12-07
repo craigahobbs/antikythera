@@ -21,7 +21,7 @@ the menu at the upper right and choose "Read aloud".
 ![The working model in a web browser, front view](app-front.png)
 
 
-## What was found
+## What Was Found
 
 In 1900, sponge divers sheltering from a storm found a shipwreck off the small Greek island of
 Antikythera. The ship had gone down around 60 BC, carrying bronze and marble statues, glassware
@@ -39,7 +39,7 @@ letters and count gear teeth inside the metal. Most of what follows comes from t
 studies built on it.
 
 
-## What it did
+## What It Did
 
 The machine had a front, a back, and a handle on the side. One turn of the handle moved the
 machine forward about 78 days.
@@ -71,7 +71,7 @@ in about nine years, as the Moon's fast point really does. These gears survive. 
 [watch them work](app/index.html) in the model.
 
 
-## What is known, and what is not
+## What Is Known, and What Is Not
 
 It helps to sort the machine into three parts by how sure anyone can be.
 
@@ -94,7 +94,7 @@ That design is the base of this project. It is a proposal, not a discovery: its 
 and so do we.
 
 
-## The idea behind this project
+## The Idea Behind This Project
 
 This machine was not a first attempt. Devices like it had been made for generations. By the time
 this one was built, someone had thought hard about how an owner would use it and how to explain
@@ -119,7 +119,7 @@ The full text, with surviving words, scholars' restorations and this project's g
 visibly apart, is on the [inscriptions page](#url=inscriptions.md).
 
 
-## What the text gave the design
+## What the Text Gave the Design
 
 Some of the text fixes things that gears alone cannot.
 
@@ -142,7 +142,7 @@ Just as useful is what the text does not say. Nothing that survives describes th
 maker, or an owner, so the restored text leaves those out.
 
 
-## How the machine works
+## How the Machine Works
 
 Everything is driven from one large wheel with 223 teeth, the main wheel. It turns once a year.
 
@@ -175,7 +175,7 @@ In the 3D model these are colored dark bronze, light bronze and green, so you ca
 is evidence and what is proposal.
 
 
-## Does it work?
+## Does It Work?
 
 The design was tested in three ways. The details and the numbers are in the
 [reconstruction record](#url=reconstruction.md).
@@ -200,7 +200,7 @@ meeting the Sun, and 8 + 104 + 8 = 120 days from one standstill to the next. The
 from gear ratios, gives 139.1 and 120.6.
 
 
-## Try it
+## Try It
 
 **[Open the working model.](app/index.html)** It runs in a web browser, with nothing to install.
 
@@ -217,7 +217,7 @@ from gear ratios, gives 139.1 and 120.6.
 ![The model pulled apart, with a label on one gear](app-exploded.png)
 
 
-## Print it
+## Print It
 
 **[Download the parts, release 0.1 (zip, about 5 MB).](downloads/antikythera-parts-v0.1.zip)**
 
@@ -237,7 +237,7 @@ Please read this before you print. **Release 0.1 is the gear set, not yet the wh
 ![A few of the parts: the main wheel, a spoked gear, two slotted gears, a joined pair and a board tile](parts.png)
 
 
-## How earlier research was used
+## How Earlier Research Was Used
 
 This project does no new work on the fragments. It rests on published measurements and readings,
 and adds reasoning on top of them.
@@ -260,7 +260,7 @@ model. Every one of those additions is listed, with its evidence and its weak po
 check each step and disagree with it.
 
 
-## What is still open
+## What Is Still Open
 
 - The design has not been printed and turned by hand. Friction and loose teeth may force changes.
 - The frame, pointers and case are not designed.
