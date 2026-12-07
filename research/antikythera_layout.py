@@ -1,0 +1,569 @@
+#!/usr/bin/env python3
+"""
+Antikythera mechanism: gear layout, layer stack and collision check.
+
+Works at the original scale (mm) and multiplies by --scale for the printed size.
+Gear data come from antikythera_sim.py. Sizes and positions use:
+  * measured pitch radii of the surviving gears (Freeth et al. 2021, Table S8),
+    averaged within each set of meshing gears so that a set shares one module
+    (needed for modern involute teeth);
+  * the published architecture in front of b1: fixed gears 51 and 49 on a tube
+    through b1, arbors on spokes A, B, C, the Strap and Circular Plate (CP),
+    nine layers between b1 and the Strap, five between the Strap and the CP,
+    one in front of the CP; epicycle distances and pin offsets from Table S9.
+Arbor positions that the paper does not give (most of the back gearing, idlers,
+angles on the CP) are found here by search, subject to: exact mesh distances,
+no two gears overlapping in a layer, no arbor passing through another gear,
+both back dials on the vertical centre line, and the published stack order.
+
+Outputs: layout.csv, layout.png / layout.svg, and a printed report.
+Usage:  python3 antikythera_layout.py [--scale 2.0] [--iters 40000]
+"""
+import argparse
+import csv
+import math
+import random
+
+import antikythera_sim as S
+
+CL = 0.4          # clearance between parts that must not touch, original mm
+SHAFT = 1.25      # arbor radius, original mm
+TAU = 2 * math.pi
+
+# ---- measured pitch radii, Table S8 (original mm)
+R_S8 = {"b1": 64.4, "b2": 15.3, "b3": 8.7, "c1": 9.8, "c2": 10.7, "d1": 5.4, "d2": 31.2, "e1": 9.2,
+        "e2": 7.4, "e3": 51.9, "e4": 49.5, "e5": 12.6, "e6": 13.4, "f1": 13.2, "f2": 7.8, "g1": 13.9,
+        "g2": 4.5, "h1": 13.4, "h2": 3.4, "i1": 12.9, "k1": 13.0, "k2": 13.5, "l1": 8.6, "l2": 12.9,
+        "m1": 24.1, "m2": 3.9, "o1": 12.5, "r1": 16.4}
+# modules for sets with no measured gear, or where the paper states one
+MOD_SET = {"f51": 0.52, "me3": 0.50, "f49": 0.486, "dr3": 0.486 * 111 / 112, "ve3": 0.521, "f56": 0.50,
+           "ma3": 0.50, "ma6": 0.50, "ju3": 0.50, "ju6": 0.50, "sa3": 0.50, "sa6": 0.50,
+           "n3": 0.45, "p2": 0.45, "b0": 0.50, "b1": 0.578}
+
+Z = {g[0]: g[1] for g in S.GEARS}
+MESH = {(g[0], g[3]) for g in S.GEARS if g[4] == "gear"}
+MESH |= {(b, a) for a, b in MESH}
+# pairs that are meant to touch: a follower and the pin it tracks, a bar and its block
+TOUCH = {("Mercury follower", "Mercury pin path "), ("Venus follower", "Venus pin path"),
+         ("true Sun follower", "arbor SUE"), ("mean Sun bar", "mean Sun block")}
+TOUCH |= {(b, a) for a, b in TOUCH}
+
+
+def mesh_sets():
+    parent = {g: g for g in Z}
+
+    def find(a):
+        while parent[a] != a:
+            a = parent[a]
+        return a
+    for a, b in MESH:
+        parent[find(a)] = find(b)
+    sets = {}
+    for g in Z:
+        sets.setdefault(find(g), []).append(g)
+    return list(sets.values())
+
+
+MOD = {}
+
+
+def set_modules(floor=0.0):
+    """One module per set of meshing gears, from the measured radii; never below
+    `floor` (original mm), so that the smallest teeth stay printable."""
+    for grp in mesh_sets():
+        meas = [g for g in grp if g in R_S8]
+        fixed = [MOD_SET[g] for g in grp if g in MOD_SET]
+        if fixed:
+            m = fixed[0]
+        elif meas:
+            m = 2 * sum(R_S8[g] for g in meas) / sum(Z[g] for g in meas)
+        else:
+            m = 0.495
+        for g in grp:
+            MOD[g] = max(m, floor)
+    # the 64~48 node pair must close on the arbor set by the 49~62 pair
+    MOD["dr3"] = MOD["dr4"] = MOD["f49"] * (Z["f49"] + Z["dr2"]) / (Z["dr3"] + Z["dr4"])
+
+
+set_modules()
+
+
+def rp(g):
+    return Z[g] * MOD[g] / 2
+
+
+def rt(g):
+    return rp(g) + MOD[g]
+
+
+def cd(a, b):
+    return rp(a) + rp(b)
+
+
+# ---- small geometry helpers
+def pol(r, deg):
+    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
+
+
+def add(p, q):
+    return (p[0] + q[0], p[1] + q[1])
+
+
+def dist(p, q):
+    return math.hypot(p[0] - q[0], p[1] - q[1])
+
+
+def meet(p1, r1, p2, r2, branch):
+    """Intersection of two circles; returns (point, violation in mm)."""
+    d = dist(p1, p2) or 1e-9
+    ux, uy = (p2[0] - p1[0]) / d, (p2[1] - p1[1]) / d
+    viol = max(0.0, d - (r1 + r2), abs(r1 - r2) - d)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+    h2 = r1 * r1 - a * a
+    h = math.sqrt(h2) if h2 > 0 else 0.0
+    s = 1 if branch > 0 else -1
+    return (p1[0] + a * ux - s * h * uy, p1[1] + a * uy + s * h * ux), viol
+
+
+SPOKE = {"A": 60.0, "B": -30.0, "C": -120.0, "D": 150.0}   # degrees, seen from the front
+
+
+class Model:
+    """A set of parts placed in layers; computes collision penalties."""
+
+    def __init__(self):
+        self.parts = []
+        self.pen_extra = 0.0
+        self.soft = 0.0
+
+    def gear(self, g, pos, layer, axis):
+        self.parts.append(dict(n=g, p=pos, r=rt(g), lo=layer, hi=layer, ax=axis, k="gear"))
+
+    def disk(self, name, pos, r, layer, axis, kind="zone"):
+        self.parts.append(dict(n=name, p=pos, r=r, lo=layer, hi=layer, ax=axis, k=kind))
+
+    def shaft(self, name, pos, lo, hi, axis, r=None):
+        self.parts.append(dict(n=name, p=pos, r=SHAFT if r is None else r, lo=min(lo, hi), hi=max(lo, hi), ax=axis, k="shaft"))
+
+    def sector(self, name, layer, direction, half, rmax, axis):
+        self.parts.append(dict(n=name, p=(0, 0), r=rmax, lo=layer, hi=layer, ax=axis, k="sector",
+                               dir=direction, half=half))
+
+    def collisions(self):
+        out = []
+        P = self.parts
+        for i in range(len(P)):
+            a = P[i]
+            for j in range(i + 1, len(P)):
+                b = P[j]
+                if a["hi"] < b["lo"] or b["hi"] < a["lo"] or a["ax"] == b["ax"]:
+                    continue
+                if a["k"] == "shaft" and b["k"] == "shaft":
+                    continue
+                if (a["n"], b["n"]) in MESH or (a["n"], b["n"]) in TOUCH:
+                    continue
+                if a["k"] == "sector" or b["k"] == "sector":
+                    s, o = (a, b) if a["k"] == "sector" else (b, a)
+                    if o["k"] == "sector":
+                        continue
+                    rho = math.hypot(*o["p"])
+                    if rho - o["r"] > s["r"] or rho < 1e-6:
+                        continue
+                    ang = abs((math.degrees(math.atan2(o["p"][1], o["p"][0])) - s["dir"] + 180) % 360 - 180)
+                    need = s["half"] + math.degrees(math.asin(min(1.0, (o["r"] + CL + 1.0) / rho)))
+                    over = (need - ang) * math.radians(1) * rho
+                else:
+                    over = a["r"] + b["r"] + CL - dist(a["p"], b["p"])
+                if over > 1e-6:
+                    out.append((over, a["n"], b["n"], max(a["lo"], b["lo"])))
+        return out
+
+    def penalty(self):
+        return sum(c[0] for c in self.collisions()) + self.pen_extra
+
+
+# ---------------------------------------------------------------------------
+# Back module: everything behind b1. Layers: F1, F2 in front of the Main
+# Plate (F1 next to b1), B1..B7 behind it (B1 next to the plate).
+# ---------------------------------------------------------------------------
+BACK_VARS = ["thE", "yN", "yG", "sM", "sL", "thC", "sD", "sF", "thO", "thP", "thQ", "thH", "thI", "zHI"]
+BACK_BOUNDS = [(-180, 180), (55, 79), (60, 100), (-1, 1), (-1, 1), (-180, 180), (-1, 1), (-1, 1),
+               (-180, 180), (-180, 180), (-180, 180), (-180, 180), (-180, 180), (-1, 1)]
+LZ = {"b1": 3, "F1": 2, "F2": 1, "B1": -1, "B2": -2, "B3": -3, "B4": -4, "B5": -5, "B6": -6, "B7": -7}
+BACKPLATE = -8
+
+
+def build_back(x):
+    v = dict(zip(BACK_VARS, x))
+    m = Model()
+    B = (0.0, 0.0)
+    N, Gp = (0.0, v["yN"]), (0.0, -v["yG"])
+    E = pol(cd("e1", "b3"), v["thE"])
+    Mp, e1 = meet(E, cd("m3", "e3"), N, cd("m2", "n1"), v["sM"])
+    L, e2 = meet(B, cd("b2", "l1"), Mp, cd("l2", "m1"), v["sL"])
+    C = pol(cd("b2", "c1"), v["thC"])
+    Dp, e3 = meet(C, cd("c2", "d1"), E, cd("d2", "e2"), v["sD"])
+    F, e4 = meet(E, cd("e4", "f1"), Gp, cd("f2", "g1"), v["sF"])
+    O = add(N, pol(cd("n2", "o1"), v["thO"]))
+    Pa = add(N, pol(cd("n3", "p1"), v["thP"]))
+    Q = add(Pa, pol(cd("p2", "q1"), v["thQ"]))
+    Hh = add(Gp, pol(cd("g2", "h1"), v["thH"]))
+    I = add(Hh, pol(cd("h2", "i1"), v["thI"]))
+    m.pen_extra = 20 * (e1 + e2 + e3 + e4)
+    zhi = "B1" if v["zHI"] < 0 else "B7"
+    lay = {"b1": "b1", "b2": "F1", "c1": "F1", "l1": "F1", "c2": "F2", "d1": "F2", "l2": "F2", "m1": "F2",
+           "e1": "B1", "b3": "B1", "m2": "B1", "n1": "B1", "e2": "B2", "d2": "B2", "n2": "B2", "o1": "B2",
+           "e4": "B3", "f1": "B3", "n3": "B3", "p1": "B3", "e3": "B4", "m3": "B4", "p2": "B4", "q1": "B4",
+           "e5": "B5", "f2": "B5", "g1": "B5", "e6": "B6", "g2": "B6", "h1": "B6", "h2": zhi, "i1": zhi}
+    pos = {"B": B, "C": C, "D": Dp, "E": E, "E3": E, "E6": E, "B3": B, "L": L, "M": Mp, "N": N, "O": O,
+           "Pa": Pa, "Q": Q, "F": F, "G": Gp, "H": Hh, "I": I}
+    axis = {"E3": "e", "E6": "e", "E": "e", "B3": "b", "B": "b"}
+    span = {}
+    for g, la in lay.items():
+        arb = S.G[g]["arbor"]
+        ax = axis.get(arb, arb)
+        m.gear(g, pos[arb], LZ[la], ax)
+        lo, hi = span.get(ax, (99, -99))
+        span[ax] = (min(lo, LZ[la]), max(hi, LZ[la]))
+    for ax in ("N", "O", "Q", "G", "I"):            # pointer arbors run to the back dial
+        span[ax] = (BACKPLATE, span[ax][1])
+    span["b"] = (LZ["B1"], 4)                      # Moon arbor: from b3 forward to the front dial
+    for ax, (lo, hi) in span.items():
+        m.shaft("arbor " + ax, pos["B" if ax == "b" else "E" if ax == "e" else ax], lo, hi, ax,
+                r=2.5 * SHAFT / 1.25 if ax in ("b", "e") else SHAFT)
+    # lunar pin-and-slot gears sweep an annulus around axis e in B5 and B6
+    sweep = cd("e5", "k1") + rt("k2")
+    m.disk("k1 sweep", E, sweep, LZ["B5"], "e")
+    m.disk("k2 sweep", E, sweep, LZ["B6"], "e")
+    # dial geometry
+    rsub = 9.0
+    rin_m = max(dist(N, O), dist(N, Q)) + rsub + 2
+    rout_m = rin_m + 5 * 7.4
+    rin_s = dist(Gp, I) + rsub + 2
+    rout_s = rin_s + 4 * 8.5
+    gap = v["yN"] + v["yG"] - rout_m - rout_s - 4
+    m.soft = (max(0, -gap) * 5                                  # dials must not overlap
+              + 0.3 * dist(Q, (2 * N[0] - O[0], O[1]))          # games and 76-year dials side by side
+              + 0.5 * abs(O[1] - N[1])
+              + 0.3 * abs(dist(Gp, I) - 20)
+              + 0.02 * (rout_m + rout_s)
+              + 0.05 * max(abs(p[0]) for p in pos.values())
+              + (0 if zhi == "B1" else 2))
+    m.info = dict(pos=pos, lay=lay, rin_m=rin_m, rout_m=rout_m, rin_s=rin_s, rout_s=rout_s, gap=gap,
+                  sweep=sweep, layers_behind=7 if zhi == "B7" else 6)
+    return m
+
+
+# ---------------------------------------------------------------------------
+# Front module: on b1 (frame turning with b1). Layers s1..s9 between b1 and
+# the Strap, c1..c5 between the Strap and the CP (c1 next to the Strap), p1 in
+# front of the CP.
+# ---------------------------------------------------------------------------
+FRONT_VARS = ["thME", "sMEI", "thVE", "sVEI", "strap", "th52", "th64", "sSU", "aSA", "sSAI", "aJU", "sJUI",
+              "aMA", "sMAI", "zMA", "zJU", "zSA"]
+FRONT_BOUNDS = [(-180, 180), (-1, 1), (-180, 180), (-1, 1), (-1, 1), (-180, 180), (-180, 180), (-1, 1),
+                (-180, 180), (-1, 1), (-180, 180), (-1, 1), (-180, 180), (-1, 1), (-1, 1), (-1, 1), (-1, 1)]
+FZ = {f"s{i}": i for i in range(1, 10)}
+FZ.update({"strap": 10, "c1": 11, "c2": 12, "c3": 13, "c4": 14, "c5": 15, "cp": 16, "p1": 17})
+S9 = S.S9_INNER
+S9o = S.S9_OUTER
+R_B1, R_PILLAR, R_CP = 65.0, 60.0, 65.5
+STRAP_HALF = 12.65
+
+
+def tube_r(n):                 # nested tubes at the central axis, original mm
+    return 2.0 + 0.5 * n
+
+
+def build_front(x):
+    v = dict(zip(FRONT_VARS, x))
+    m = Model()
+    c = (0.0, 0.0)
+    extra = 0.0
+    # --- b1 to Strap
+    ME1 = pol(cd("f51", "me2"), SPOKE["A"])
+    VE1 = pol(cd("f51", "ve2"), SPOKE["C"])
+    DRE = pol(cd("f49", "dr2"), SPOKE["B"])
+    ME2 = pol(S9["Mercury"][0], v["thME"])
+    VE2 = pol(S9["Venus"][0], v["thVE"])
+    MEI, e = meet(ME1, cd("me3", "me4"), ME2, cd("me4", "me5"), v["sMEI"]); extra += e
+    VEI, e = meet(VE1, cd("ve3", "ve4"), VE2, cd("ve4", "r1"), v["sVEI"]); extra += e
+    sdir = SPOKE["B"] + (11 if v["strap"] > 0 else -11)
+    for g, p, la, ax in (("f51", c, "s1", "b"), ("me2", ME1, "s1", "ME1"), ("ve2", VE1, "s1", "VE1"),
+                         ("f49", c, "s2", "b"), ("dr2", DRE, "s2", "DRE"),
+                         ("dr3", DRE, "s4", "DRE"), ("dr4", c, "s4", "b"),
+                         ("me3", ME1, "s8", "ME1"), ("me4", MEI, "s8", "MEI"), ("me5", ME2, "s8", "ME2"),
+                         ("ve3", VE1, "s8", "VE1"), ("ve4", VEI, "s8", "VEI"), ("r1", VE2, "s8", "VE2")):
+        m.gear(g, p, FZ[la], ax)
+    m.shaft("arbor ME1", ME1, FZ["s1"], FZ["s8"], "ME1")
+    m.shaft("arbor VE1", VE1, FZ["s1"], FZ["s8"], "VE1")
+    m.shaft("arbor DRE", DRE, FZ["s1"], FZ["s4"], "DRE")
+    for n_, p in (("MEI", MEI), ("ME2", ME2), ("VEI", VEI), ("VE2", VE2)):
+        m.shaft("arbor " + n_, p, FZ["s7"] if n_ in ("ME2", "VE2") else FZ["s8"], FZ["strap"], n_)
+    Dblock = pol(31.8, SPOKE["D"])
+    m.shaft("mean Sun block", Dblock, FZ["s1"], FZ["s3"], "sunbar", r=2.8)
+    m.sector("mean Sun bar", FZ["s3"], SPOKE["D"], 3.0, 34.0, "b")
+    dM, dV = S9["Mercury"][1], S9["Venus"][1]
+    m.disk("Mercury disk", ME2, dM + 1.5, FZ["s7"], "ME2")
+    m.disk("Venus disk", VE2, 21.5, FZ["s7"], "VE2")
+    m.disk("Mercury pin path", ME2, dM + 1.0, FZ["s6"], "ME2")
+    m.disk("Mercury pin path ", ME2, dM + 1.0, FZ["s5"], "ME2")
+    m.disk("Venus pin path", VE2, dV + 1.0, FZ["s6"], "VE2")
+    m.sector("Mercury follower", FZ["s5"], v["thME"], math.degrees(math.asin(dM / S9["Mercury"][0])) + 2,
+             S9["Mercury"][0] + dM + 1.5, "b")
+    m.sector("Venus follower", FZ["s6"], v["thVE"], math.degrees(math.asin(dV / S9["Venus"][0])) + 2,
+             S9["Venus"][0] + dV + 1.5, "b")
+    # parts hung from the Strap must sit under it
+    for n_, p, w in (("ME2", ME2, STRAP_HALF), ("MEI", MEI, STRAP_HALF), ("VE2", VE2, STRAP_HALF), ("VEI", VEI, 20.0)):
+        off = abs(-p[0] * math.sin(math.radians(sdir)) + p[1] * math.cos(math.radians(sdir)))
+        extra += max(0.0, off - (w - 2.0))
+    # short pillars at the Strap's corners, long pillars between the spokes
+    pill = []
+    for sx in (1, -1):
+        for sy in (1, -1):
+            a = math.radians(sdir)
+            lx, ly = sx * 57.0, sy * (STRAP_HALF - 2.5)
+            pill.append(("short pillar", (lx * math.cos(a) - ly * math.sin(a), lx * math.sin(a) + ly * math.cos(a)),
+                         FZ["s1"], FZ["s9"]))
+    for sp in SPOKE.values():
+        pill.append(("long pillar", pol(R_PILLAR, sp + 45), FZ["s1"], FZ["c5"]))
+    for i, (n_, p, lo, hi) in enumerate(pill):
+        m.shaft(f"{n_} {i+1}", p, lo, hi, f"pillar{i}", r=2.0)
+    # --- Circular Plate
+    X52 = pol(cd("f56", "x52"), v["th52"])
+    X64 = pol(cd("f56", "x64"), v["th64"])
+    ua = pol(1.0, SPOKE["D"])                       # true Sun epicycle on the spoke-D line
+    r52 = cd("x52", "su3")
+    b_ = X52[0] * ua[0] + X52[1] * ua[1]
+    disc = b_ * b_ - (X52[0] ** 2 + X52[1] ** 2 - r52 ** 2)
+    if disc < 0:
+        extra += math.sqrt(-disc); disc = 0
+    tsu = b_ + (1 if v["sSU"] > 0 else -1) * math.sqrt(disc)
+    if tsu < 20:
+        extra += 20 - tsu
+    SUE = (tsu * ua[0], tsu * ua[1])
+    out = {}
+    for pl, spoke, g3, g4, g5, g6, g7, carrier, avar, svar in (
+            ("Saturn", "A", "sa3", "sa4", "sa5", "sa6", "sa7", X52, "aSA", "sSAI"),
+            ("Jupiter", "B", "ju3", "ju4", "ju5", "ju6", "ju7", X64, "aJU", "sJUI"),
+            ("Mars", "C", "ma3", "ma4", "ma5", "ma6", "ma7", X64, "aMA", "sMAI")):
+        P6 = pol(cd(g6, g7), SPOKE[spoke])
+        P5 = add(P6, pol(S9o[pl][0], v[avar]))
+        PI, e = meet(carrier, cd(g3, g4), P5, cd(g4, g5), v[svar]); extra += e
+        out[pl] = (P5, P6, PI)
+    zout = {"Mars": "c2", "Jupiter": "c3", "Saturn": "c4"}
+    # A pin gear need not sit next to its slot gear: its pin can pass through a layer in between.
+    ztrain = {"Mars": "c1" if v["zMA"] < 0 else "c3", "Jupiter": "c1" if v["zJU"] < 0 else "c5",
+              "Saturn": "c5" if v["zSA"] < 0 else "c1"}
+    for g, p, ax in (("f56", c, "b"), ("x52", X52, "X52"), ("su3", SUE, "SUE"), ("x64", X64, "X64")):
+        m.gear(g, p, FZ["p1"], ax)
+    lo52 = lo64 = FZ["p1"]
+    for pl, pre in (("Saturn", "sa"), ("Jupiter", "ju"), ("Mars", "ma")):
+        P5, P6, PI = out[pl]
+        zt, zo = FZ[ztrain[pl]], FZ[zout[pl]]
+        car = "X52" if pl == "Saturn" else "X64"
+        m.gear(pre + "3", X52 if pl == "Saturn" else X64, zt, car)
+        m.gear(pre + "4", PI, zt, pre + "I")
+        m.gear(pre + "5", P5, zt, pre + "5")
+        m.gear(pre + "6", P6, zo, pre + "5")          # same stepped stud as the pin gear
+        m.gear(pre + "7", c, zo, "b")
+        m.shaft("stud " + pl, P5, min(zt, zo), FZ["cp"], pre + "5", r=SHAFT + S9o[pl][0] / 2)
+        for zz in range(min(zt, zo) + 1, max(zt, zo)):
+            m.disk(pl + " pin path", P5, S9o[pl][1] + 1.0, zz, pre + "5")
+        m.shaft("arbor " + pre + "I", PI, zt, FZ["cp"], pre + "I")
+        if pl == "Saturn":
+            lo52 = min(lo52, zt)
+        else:
+            lo64 = min(lo64, zt)
+    m.shaft("arbor X52", X52, lo52, FZ["p1"], "X52")
+    m.shaft("arbor X64", X64, lo64, FZ["p1"], "X64")
+    m.shaft("arbor SUE", SUE, FZ["c1"], FZ["p1"], "SUE")
+    m.sector("true Sun follower", FZ["c1"], SPOKE["D"], 6.0, tsu + 3.0, "b")
+    # central tube stack: nothing off-axis may come too close to the axis
+    ntube = {**{k: 1 for k in ("s1", "s2")}, "s3": 2, "s4": 3, "s5": 4, "s6": 5, "s7": 5, "s8": 5, "s9": 5,
+             "c1": 6, "c2": 7, "c3": 8, "c4": 9, "c5": 9, "p1": 10}
+    for la, n_ in ntube.items():
+        m.disk("tubes", c, tube_r(n_), FZ[la], "b", kind="tube")
+    for p_ in m.parts:                               # everything stays inside b1 / the CP
+        if p_["k"] in ("gear", "zone") and p_["ax"] != "b":
+            lim = R_B1 if p_["lo"] <= FZ["s9"] else R_CP
+            extra += max(0.0, math.hypot(*p_["p"]) + p_["r"] - lim)
+    m.pen_extra = 20 * extra
+    ang = lambda a_, b_: abs((a_ - b_ + 180) % 360 - 180)
+    m.soft = 0.02 * (ang(v["thME"], SPOKE["B"]) + ang(v["thVE"], SPOKE["D"]))   # as in the paper's figures
+    m.info = dict(pos=dict(ME1=ME1, MEI=MEI, ME2=ME2, VE1=VE1, VEI=VEI, VE2=VE2, DRE=DRE, X52=X52, X64=X64,
+                           SUE=SUE, **{f"{k}5": o[0] for k, o in out.items()},
+                           **{f"{k}6": o[1] for k, o in out.items()}, **{f"{k}I": o[2] for k, o in out.items()}),
+                  ztrain=ztrain, zout=zout, sdir=sdir, sun_i=tsu, pillars=pill)
+    return m
+
+
+# ---------------------------------------------------------------------------
+def search(build, bounds, iters, seed, x0=None):
+    rnd = random.Random(seed)
+    cost = lambda x: (lambda mm: 1000 * mm.penalty() + mm.soft)(build(x))
+    best = None
+    for restart in range(6):
+        x = [rnd.uniform(a, b) for a, b in bounds] if (x0 is None or restart) else list(x0)
+        fx = cost(x)
+        step = [0.25 * (b - a) for a, b in bounds]
+        T = 2000.0
+        n = iters // 6
+        for it in range(n):
+            i = rnd.randrange(len(x))
+            y = list(x)
+            a, b = bounds[i]
+            if (a, b) == (-1, 1):
+                y[i] = -y[i] if y[i] else 1
+            else:
+                y[i] = y[i] + rnd.gauss(0, step[i] * (1 - 0.95 * it / n))
+                if (a, b) == (-180, 180):
+                    y[i] = (y[i] + 180) % 360 - 180
+                else:
+                    y[i] = min(b, max(a, y[i]))
+            fy = cost(y)
+            if fy < fx or rnd.random() < math.exp(-(fy - fx) / max(T, 1e-9)):
+                x, fx = y, fy
+            T *= 0.9993
+        if best is None or fx < best[0]:
+            best = (fx, x)
+    return best[1]
+
+
+def report(name, m, k):
+    col = m.collisions()
+    print(f"\n=== {name} ===")
+    print(f"parts checked: {len(m.parts)}; collisions: {len(col)}; closure or boundary error: {m.pen_extra/20:.3f} mm")
+    for over, a, b, z in sorted(col, reverse=True)[:8]:
+        print(f"   overlap {over:5.2f} mm ({over*k:5.2f} printed): {a} / {b}")
+    return len(col), m.pen_extra
+
+
+def draw(back, front, k, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Circle, Wedge, Rectangle
+    cmap = plt.get_cmap("viridis")
+    fig, axs = plt.subplots(1, 3, figsize=(19, 9.6), gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0]))
+
+    def parts(ax, m, layers, title, zmin, zmax, label=True):
+        for p in m.parts:
+            if not (p["lo"] in layers or (p["k"] == "shaft" and p["lo"] <= max(layers) and p["hi"] >= min(layers))):
+                continue
+            col = cmap((p["lo"] - zmin) / max(1, zmax - zmin))
+            x, y = p["p"][0] * k, p["p"][1] * k
+            if p["k"] == "gear":
+                ax.add_patch(Circle((x, y), p["r"] * k, fc=col, ec="k", lw=0.6, alpha=0.45))
+                if label:
+                    ax.text(x, y, f"{p['n']}\n{Z[p['n']]}", ha="center", va="center", fontsize=6.5)
+            elif p["k"] == "shaft":
+                ax.add_patch(Circle((x, y), p["r"] * k, fc="k", ec="k", alpha=0.85))
+            elif p["k"] == "zone":
+                ax.add_patch(Circle((x, y), p["r"] * k, fc="none", ec=col, lw=1.2, ls="--"))
+            elif p["k"] == "sector":
+                ax.add_patch(Wedge((0, 0), p["r"] * k, p["dir"] - p["half"], p["dir"] + p["half"], fc=col, ec="k",
+                                   lw=0.5, alpha=0.25))
+        ax.set_aspect("equal"); ax.set_title(title, fontsize=11); ax.tick_params(labelsize=7)
+
+    bi = back.info
+    ax = axs[0]
+    N, Gp = bi["pos"]["N"], bi["pos"]["G"]
+    for cen, rin, rout in ((N, bi["rin_m"], bi["rout_m"]), (Gp, bi["rin_s"], bi["rout_s"])):
+        for r in (rin, rout):
+            ax.add_patch(Circle((cen[0] * k, cen[1] * k), r * k, fc="none", ec="tab:red", lw=1.0, ls=":"))
+    for nm in ("O", "Q", "I"):
+        ax.add_patch(Circle((bi["pos"][nm][0] * k, bi["pos"][nm][1] * k), 9 * k, fc="none", ec="tab:red", lw=0.8, ls=":"))
+    parts(ax, back, set(range(BACKPLATE, 4)), "Behind b1, seen from the front (dotted red: back dials)", -7, 3)
+    W = max(bi["rout_m"], bi["rout_s"]) + 6
+    top, bot = N[1] + bi["rout_m"] + 6, Gp[1] - bi["rout_s"] - 6
+    ax.add_patch(Rectangle((-W * k, bot * k), 2 * W * k, (top - bot) * k, fc="none", ec="gray", lw=1.2))
+    ax.set_xlim(-W * k - 15, W * k + 15); ax.set_ylim(bot * k - 15, top * k + 15)
+    for ax, layers, title in ((axs[1], set(range(1, 10)), "On b1, up to the Strap (Moon, nodes, Mercury, Venus)"),
+                              (axs[2], set(range(11, 18)), "On the Circular Plate (Sun, Mars, Jupiter, Saturn)")):
+        ax.add_patch(Circle((0, 0), R_B1 * k, fc="none", ec="gray", lw=1.2))
+        for s_, a_ in SPOKE.items():
+            ax.plot([0, R_B1 * k * math.cos(math.radians(a_))], [0, R_B1 * k * math.sin(math.radians(a_))],
+                    color="gray", lw=0.5)
+            ax.text(*pol((R_B1 + 4) * k, a_), s_, fontsize=10, ha="center", va="center", color="gray")
+        parts(ax, front, layers, title, min(layers), max(layers))
+        ax.set_xlim(-(R_B1 + 9) * k, (R_B1 + 9) * k); ax.set_ylim(-(R_B1 + 9) * k, (R_B1 + 9) * k)
+    fig.suptitle(f"Gear layout at {k:g}x original size (mm). Colour = layer; black dots = arbors and pillars; "
+                 f"wedges = follower sweeps", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path + ".png", dpi=110)
+    fig.savefig(path + ".svg")
+
+
+def write_csv(back, front, k, path):
+    names = {v_: n for n, v_ in list(LZ.items())}
+    fn = {v_: n for n, v_ in FZ.items()}
+    rows = []
+    for mdl, zone, lz in ((back, "behind b1", names), (front, "on b1", fn)):
+        for p in mdl.parts:
+            if p["k"] != "gear":
+                continue
+            g = p["n"]
+            rows.append(dict(gear=g, teeth=Z[g], zone=zone, layer=lz[p["lo"]], arbor=S.G[g]["arbor"],
+                             module_original_mm=f"{MOD[g]:.4f}", module_printed_mm=f"{MOD[g]*k:.4f}",
+                             pitch_radius_printed_mm=f"{rp(g)*k:.3f}", tip_radius_printed_mm=f"{rt(g)*k:.3f}",
+                             x_printed_mm=f"{p['p'][0]*k:.3f}", y_printed_mm=f"{p['p'][1]*k:.3f}",
+                             source=S.G[g]["src"]))
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader(); w.writerows(rows)
+    return len(rows)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scale", type=float, default=1.85, help="printed size / original size (default 1.85)")
+    ap.add_argument("--min-module", type=float, default=0.92, help="smallest printed tooth module, mm (default 0.92)")
+    ap.add_argument("--hub", type=float, default=3.6, help="printed radius of an arbor with its sleeve, mm")
+    ap.add_argument("--bed", type=float, default=250.0, help="usable print bed, mm (square)")
+    ap.add_argument("--iters", type=int, default=40000)
+    ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--layer", type=float, default=5.0, help="printed layer pitch in mm (gear + spacer)")
+    a = ap.parse_args()
+    k = a.scale
+    set_modules(a.min_module / k)
+    SHAFT = a.hub / k
+    CL = 0.75 / k
+    xb = search(build_back, BACK_BOUNDS, a.iters, a.seed)
+    xf = search(build_front, FRONT_BOUNDS, a.iters, a.seed)
+    back, front = build_back(xb), build_front(xf)
+    nb, eb = report("Behind b1 (lunar train, back dials)", back, k)
+    nf, ef = report("In front of b1 (Cosmos gearing)", front, k)
+    bi, fi = back.info, front.info
+    print("\n=== Result ===")
+    print("back variables: ", {n: round(v, 1) for n, v in zip(BACK_VARS, xb)})
+    print("front variables:", {n: round(v, 1) for n, v in zip(FRONT_VARS, xf)})
+    print(f"Metonic dial centre {bi['pos']['N'][1]:.1f} mm above b, Saros centre {-bi['pos']['G'][1]:.1f} mm below (original scale)")
+    print(f"Metonic spiral radius {bi['rin_m']:.1f}-{bi['rout_m']:.1f}, Saros {bi['rin_s']:.1f}-{bi['rout_s']:.1f}; gap between dials {bi['gap']+4:.1f}")
+    W = 2 * (max(bi["rout_m"], bi["rout_s"]) + 6)
+    Hh = bi["pos"]["N"][1] + bi["rout_m"] - bi["pos"]["G"][1] + bi["rout_s"] + 12
+    print(f"Back plate {W:.0f} x {Hh:.0f} mm original (surviving plate about 171 x 316) -> {W*k:.0f} x {Hh*k:.0f} mm printed")
+    print(f"Pin-train layers on the CP: {fi['ztrain']}; true Sun epicycle {fi['sun_i']:.1f} mm from centre")
+    nl = bi["layers_behind"] + 2 + 1 + 9 + 5 + 1
+    depth = nl * a.layer + 4 * 4 + 2 * 3
+    print(f"Layers: {bi['layers_behind']} behind the Main Plate, 2 + b1 in front of it, 9 to the Strap, 5 to the CP, 1 in front = {nl}")
+    print(f"Printed depth at {a.layer:g} mm per layer plus plates: about {depth:.0f} mm; largest gear b1 {2*rt('b1')*k:.0f} mm across")
+    import json
+    meta = dict(scale=k, min_module=a.min_module, hub=a.hub, bed=a.bed, layer_pitch=a.layer,
+                back={n_: [p[0] * k, p[1] * k] for n_, p in bi["pos"].items()},
+                front={n_: [p[0] * k, p[1] * k] for n_, p in fi["pos"].items()},
+                back_layers=bi["lay"], dials=dict(metonic=[bi["rin_m"] * k, bi["rout_m"] * k],
+                                                  saros=[bi["rin_s"] * k, bi["rout_s"] * k]),
+                cp_train_layers=fi["ztrain"], strap_direction_deg=fi["sdir"],
+                pillars=[[n_, p[0] * k, p[1] * k] for n_, p, _, _ in fi["pillars"]],
+                spokes_deg=SPOKE, k_axis_radius=cd("e5", "k1") * k)
+    json.dump(meta, open("layout_meta.json", "w"), indent=1)
+    n = write_csv(back, front, k, "layout.csv")
+    draw(back, front, k, "layout")
+    print(f"Wrote layout.csv ({n} gears placed), layout.png, layout.svg")
+    mods = sorted(set(round(MOD[g] * k, 3) for g in Z))
+    big = sorted(((2 * rt(g) * k, g) for g in Z), reverse=True)[:3]
+    print(f"Printed tooth modules {mods[0]:.2f} to {mods[-1]:.2f} mm; largest gears: "
+          + ", ".join(f"{g} {d:.0f} mm" for d, g in big) + f"; bed {a.bed:.0f} mm: "
+          + ("all gears fit" if big[0][0] <= a.bed - 5 else "LARGEST GEAR DOES NOT FIT"))
+    print("RESULT:", "no collisions" if nb + nf == 0 and eb + ef < 1e-6 else "UNRESOLVED CONFLICTS")

@@ -1,0 +1,87 @@
+part,file,kind,qty,teeth,module_mm,profile_shift,layer,arbor,size_x_mm,size_y_mm,height_mm,volume_cm3,closed_mesh,fits_bed,nozzle_mm,note
+gear_b1_223t,gear_b1_223t.stl,gear,1,223,1.069,+0.00,b1,B,240.5,240.5,4.8,85.15,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; pin holes for the spoke arbors and 8 pillars"
+gear_b2_64t,gear_b2_64t.stl,gear,1,64,0.920,+0.00,F1,B,60.6,60.6,4.8,6.94,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_c1_38t,gear_c1_38t.stl,gear,1,38,0.920,+0.00,F1,C,36.7,36.6,4.8,3.71,yes,yes,0.2,
+gear_c2_48t,gear_c2_48t.stl,gear,1,48,0.920,+0.00,F2,C,45.9,45.9,4.8,5.99,yes,yes,0.2,
+gear_d1_24t,gear_d1_24t.stl,gear,1,24,0.920,+0.00,F2,D,23.8,23.8,4.8,1.43,yes,yes,0.2,
+gear_d2_127t,gear_d2_127t.stl,gear,1,127,0.920,+0.00,B2,D,118.6,118.6,4.8,15.03,yes,yes,0.2,
+gear_e2_32t,gear_e2_32t.stl,gear,1,32,0.920,+0.00,B2,E,31.2,31.2,4.8,2.72,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_e5_50t,gear_e5_50t.stl,gear,1,50,0.947,+0.00,B5,E,49.2,49.1,4.8,7.02,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_l1_38t,gear_l1_38t.stl,gear,1,38,0.920,+0.00,F1,L,36.7,36.6,4.8,3.71,yes,yes,0.2,
+gear_l2_53t,gear_l2_53t.stl,gear,1,53,0.920,+0.00,F2,L,50.5,50.5,4.8,7.32,yes,yes,0.2,
+gear_m1_96t,gear_m1_96t.stl,gear,1,96,0.920,+0.00,F2,M,90.1,90.1,4.8,10.99,yes,yes,0.2,
+gear_m2_15t,gear_m2_15t.stl,gear,1,15,0.962,+0.12,B1,M,16.4,16.4,4.8,0.56,yes,yes,0.2,
+gear_m3_27t,gear_m3_27t.stl,gear,1,27,0.920,+0.00,B4,M,26.5,26.6,4.8,1.83,yes,yes,0.2,
+gear_e3_223t,gear_e3_223t.stl,gear,1,223,0.920,+0.00,B4,E3,206.9,206.9,4.8,131.90,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; pin hole for the k1/k2 stud"
+gear_e4_188t,gear_e4_188t.stl,gear,1,188,0.963,+0.00,B3,E3,182.8,182.8,4.8,24.35,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_k1_50t,gear_k1_50t.stl,gear,1,50,0.947,+0.00,on e3,K1,49.2,49.1,4.0,6.91,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; 2 mm pin hole at 18.50 mm"
+gear_k2_50t,gear_k2_50t.stl,gear,1,50,0.995,+0.00,on e3,K2,51.7,51.6,4.0,7.58,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; slot 15.7 to 21.3 mm"
+gear_e6_50t,gear_e6_50t.stl,gear,1,50,0.995,+0.00,B6,E6,51.7,51.6,4.8,7.74,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_e1_32t,gear_e1_32t.stl,gear,1,32,1.035,+0.00,B1,E6,35.1,35.1,4.8,3.43,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_b3_32t,gear_b3_32t.stl,gear,1,32,1.035,+0.00,B1,B3,35.1,35.1,4.8,3.43,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_n1_53t,gear_n1_53t.stl,gear,1,53,0.962,-0.12,B1,N,52.6,52.6,4.8,5.68,yes,yes,0.2,
+gear_n2_57t,gear_n2_57t.stl,gear,1,57,0.920,+0.00,B2,N,54.2,54.2,4.8,5.91,yes,yes,0.2,
+gear_n3_15t,gear_n3_15t.stl,gear,1,15,0.920,+0.12,B3,N,15.6,15.7,4.8,0.50,yes,yes,0.2,
+gear_o1_60t,gear_o1_60t.stl,gear,1,60,0.920,+0.00,B2,O,56.9,56.9,4.8,6.30,yes,yes,0.2,
+gear_q1_60t,gear_q1_60t.stl,gear,1,60,0.920,-0.29,B4,Q,56.4,56.4,4.8,6.21,yes,yes,0.2,
+gear_f1_53t,gear_f1_53t.stl,gear,1,53,0.963,+0.00,B3,F,52.8,52.8,4.8,5.72,yes,yes,0.2,
+gear_f2_30t,gear_f2_30t.stl,gear,1,30,0.956,+0.00,B5,F,30.5,30.4,4.8,2.46,yes,yes,0.2,
+gear_g1_54t,gear_g1_54t.stl,gear,1,54,0.956,+0.00,B5,G,53.4,53.4,4.8,5.81,yes,yes,0.2,
+gear_g2_20t,gear_g2_20t.stl,gear,1,20,0.920,+0.00,B6,G,20.1,20.1,4.8,0.96,yes,yes,0.2,
+gear_h1_60t,gear_h1_60t.stl,gear,1,60,0.920,+0.00,B6,H,56.9,56.9,4.8,6.30,yes,yes,0.2,
+gear_h2_15t,gear_h2_15t.stl,gear,1,15,0.920,+0.12,B1,H,15.6,15.7,4.8,0.50,yes,yes,0.2,
+gear_i1_60t,gear_i1_60t.stl,gear,1,60,0.920,-0.12,B1,I,56.7,56.7,4.8,6.27,yes,yes,0.2,
+gear_f51_51t,gear_f51_51t.stl,gear,1,51,0.962,+0.00,s1,FIX,50.9,50.9,4.8,7.53,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_me2_72t,gear_me2_72t.stl,gear,1,72,0.962,+0.00,s1,ME1,71.1,71.1,4.8,8.32,yes,yes,0.2,
+gear_me3_89t,gear_me3_89t.stl,gear,1,89,0.925,+0.00,s8,ME1,84.1,84.1,4.8,10.15,yes,yes,0.2,
+gear_me4_40t,gear_me4_40t.stl,gear,1,40,0.925,+0.00,s8,MEI,38.8,38.8,4.8,4.17,yes,yes,0.2,
+gear_me5_20t,gear_me5_20t.stl,gear,1,20,0.925,+0.00,s8,ME2,20.2,20.2,4.8,1.09,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_f49_49t,gear_f49_49t.stl,gear,1,49,0.920,+0.00,s2,FIX,46.8,46.8,4.8,6.36,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_dr2_62t,gear_dr2_62t.stl,gear,1,62,0.920,+0.00,s2,DRE,58.8,58.7,4.8,6.56,yes,yes,0.2,
+gear_dr3_64t,gear_dr3_64t.stl,gear,1,64,0.912,+0.00,s4,DRE,60.1,60.1,4.8,6.74,yes,yes,0.2,
+gear_dr4_48t,gear_dr4_48t.stl,gear,1,48,0.912,+0.00,s4,DRT,45.5,45.5,4.8,6.00,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_ve2_44t,gear_ve2_44t.stl,gear,1,44,0.962,+0.00,s1,VE1,44.2,44.2,4.8,5.49,yes,yes,0.2,
+gear_ve3_34t,gear_ve3_34t.stl,gear,1,34,0.964,+0.00,s8,VE1,34.6,34.5,4.8,3.25,yes,yes,0.2,
+gear_ve4_26t,gear_ve4_26t.stl,gear,1,26,0.964,+0.00,s8,VEI,26.9,26.8,4.8,1.86,yes,yes,0.2,
+gear_r1_63t,gear_r1_63t.stl,gear,1,63,0.964,+0.00,s8,VE2,62.5,62.5,4.8,7.22,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_f56_56t,gear_f56_56t.stl,gear,1,56,0.925,+0.00,p1,FIX,53.6,53.6,4.8,5.94,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_x52_52t,gear_x52_52t.stl,gear,1,52,0.925,+0.00,p1,X52,49.9,49.9,4.8,7.12,yes,yes,0.2,
+gear_su3_56t,gear_su3_56t.stl,gear,1,56,0.925,+0.00,p1,SUE,53.6,53.6,4.8,5.94,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_x64_64t,gear_x64_64t.stl,gear,1,64,0.925,+0.00,p1,X64,61.0,61.0,4.8,6.87,yes,yes,0.2,
+gear_ma3_38t,gear_ma3_38t.stl,gear,1,38,0.925,+0.00,c3,X64,36.9,36.8,4.8,3.75,yes,yes,0.2,
+gear_ma4_40t,gear_ma4_40t.stl,gear,1,40,0.925,+0.00,c3,MAI,38.8,38.8,4.8,4.17,yes,yes,0.2,
+gear_ma5_71t,gear_ma5_71t.stl,gear,1,71,0.925,+0.00,c3,MA5,67.4,67.4,4.0,13.38,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; 2 mm pin hole at 18.50 mm"
+gear_ma6_80t,gear_ma6_80t.stl,gear,1,80,0.925,+0.00,c2,MA6,75.8,75.8,4.0,16.78,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; slot 5.5 to 31.5 mm"
+gear_ma7_80t,gear_ma7_80t.stl,gear,1,80,0.925,+0.00,c2,MAO,75.8,75.8,4.8,9.09,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_ju3_45t,gear_ju3_45t.stl,gear,1,45,0.925,+0.00,c5,X64,43.3,43.4,4.8,5.31,yes,yes,0.2,
+gear_ju4_40t,gear_ju4_40t.stl,gear,1,40,0.925,+0.00,c5,JUI,38.8,38.8,4.8,4.17,yes,yes,0.2,
+gear_ju5_43t,gear_ju5_43t.stl,gear,1,43,0.925,+0.00,c5,JU5,41.5,41.5,4.0,4.84,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; 2 mm pin hole at 15.21 mm"
+gear_ju6_65t,gear_ju6_65t.stl,gear,1,65,0.925,+0.00,c3,JU6,61.9,61.9,4.0,11.12,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; slot 11.5 to 18.9 mm"
+gear_ju7_65t,gear_ju7_65t.stl,gear,1,65,0.925,+0.00,c3,JUO,61.9,61.9,4.8,7.12,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_sa3_61t,gear_sa3_61t.stl,gear,1,61,0.925,+0.00,c5,X52,58.2,58.2,4.8,6.48,yes,yes,0.2,
+gear_sa4_40t,gear_sa4_40t.stl,gear,1,40,0.925,+0.00,c5,SAI,38.8,38.8,4.8,4.17,yes,yes,0.2,
+gear_sa5_68t,gear_sa5_68t.stl,gear,1,68,0.925,+0.00,c5,SA5,64.7,64.7,4.0,12.26,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; 2 mm pin hole at 26.58 mm"
+gear_sa6_86t,gear_sa6_86t.stl,gear,1,86,0.925,+0.00,c4,SA6,81.3,81.3,4.0,19.62,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet; slot 23.0 to 30.2 mm"
+gear_sa7_86t,gear_sa7_86t.stl,gear,1,86,0.925,+0.00,c4,SAO,81.3,81.3,4.8,9.87,yes,yes,0.2,"pilot bore 3.3 mm, final bore not designed yet"
+gear_p1_p2_compound,gear_p1_p2_compound.stl,gear,1,60+12,0.920,+0.29 on p2,B3+B4,Pa,56.7,56.7,9.0,6.70,yes,yes,0.2,turns directly on a 3 mm pin
+disk_mercury,disk_mercury.stl,pin disk,1,,,,,,57.9,57.9,2.0,5.25,yes,yes,0.4,2 mm pin at 25.97 mm; fix to gear me5; pilot bore
+disk_venus,disk_venus.stl,pin disk,1,,,,,,80.0,80.0,2.0,10.03,yes,yes,0.4,2 mm pin at 37.02 mm; fix to gear r1; pilot bore
+sleeve_4p8mm,sleeve_4p8mm.stl,sleeve,8,,,,,,6.0,6.9,4.8,0.11,yes,yes,0.4,arbors I JUI MAI MEI O Q SAI VEI; print lying down
+sleeve_9p8mm,sleeve_9p8mm.stl,sleeve,3,,,,,,6.0,6.9,9.8,0.22,yes,yes,0.4,arbors C G L; print lying down
+sleeve_14p8mm,sleeve_14p8mm.stl,sleeve,4,,,,,,6.0,6.9,14.8,0.34,yes,yes,0.4,"arbors DRE F N X52*; * crosses a plate, which adds its thickness; print lying down"
+sleeve_19p8mm,sleeve_19p8mm.stl,sleeve,1,,,,,,6.0,6.9,19.8,0.45,yes,yes,0.4,"arbors D*; * crosses a plate, which adds its thickness; print lying down"
+sleeve_24p8mm,sleeve_24p8mm.stl,sleeve,1,,,,,,6.0,6.9,24.8,0.56,yes,yes,0.4,"arbors X64*; * crosses a plate, which adds its thickness; print lying down"
+sleeve_29p8mm,sleeve_29p8mm.stl,sleeve,2,,,,,,6.0,6.9,29.8,0.67,yes,yes,0.4,"arbors H M*; * crosses a plate, which adds its thickness; print lying down"
+sleeve_39p8mm,sleeve_39p8mm.stl,sleeve,2,,,,,,6.0,6.9,39.8,0.90,yes,yes,0.4,arbors ME1 VE1; print lying down
+spacer_5mm,spacer_5mm.stl,spacer,6,,,,,,9.6,9.6,5.0,0.19,yes,yes,0.4,arbors DRE F M X52 X64 X64
+spacer_10mm,spacer_10mm.stl,spacer,2,,,,,,9.6,9.6,10.0,0.39,yes,yes,0.4,arbors D M
+spacer_20mm,spacer_20mm.stl,spacer,1,,,,,,9.6,9.6,20.0,0.78,yes,yes,0.4,arbors H
+spacer_30mm,spacer_30mm.stl,spacer,2,,,,,,9.6,9.6,30.0,1.17,yes,yes,0.4,arbors ME1 VE1
+board_tile_r1_c1,board_tile_r1_c1.stl,test board,1,,,,,,166.0,199.2,5.0,164.91,yes,yes,0.4,4 arbor pin holes; provisional main plate
+board_tile_r2_c1,board_tile_r2_c1.stl,test board,1,,,,,,166.0,160.7,5.0,132.87,yes,yes,0.4,4 arbor pin holes; provisional main plate
+board_tile_r3_c1,board_tile_r3_c1.stl,test board,1,,,,,,166.0,206.2,5.0,170.75,yes,yes,0.4,3 arbor pin holes; provisional main plate
+board_tile_r1_c2,board_tile_r1_c2.stl,test board,1,,,,,,142.0,199.2,5.0,141.14,yes,yes,0.4,0 arbor pin holes; provisional main plate
+board_tile_r2_c2,board_tile_r2_c2.stl,test board,1,,,,,,142.0,160.7,5.0,113.64,yes,yes,0.4,1 arbor pin holes; provisional main plate
+board_tile_r3_c2,board_tile_r3_c2.stl,test board,1,,,,,,142.0,206.2,5.0,146.09,yes,yes,0.4,2 arbor pin holes; provisional main plate
+board_strap,board_strap.stl,test board,20,,,,,,16.0,28.0,3.0,1.29,yes,yes,0.4,joins tiles with M3 screws
+coupon_m2_n1,coupon_m2_n1.stl,coupon,1,,,,,,52.7,20.0,5.0,5.05,yes,yes,0.4,pins 32.71 mm apart for gears m2 and n1; four trial holes 2.9-3.2 mm

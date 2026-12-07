@@ -1,0 +1,43 @@
+{
+    "type": "module",
+    "name": "antikythera",
+    "version": "0.1.0",
+    "private": true,
+    "description": "A printable, working reconstruction of the Antikythera mechanism: papers, 3D model and parts",
+    "keywords": [
+        "antikythera",
+        "antikythera-mechanism",
+        "astronomy",
+        "gears",
+        "history-of-science"
+    ],
+    "homepage": "https://github.com/craigahobbs/antikythera#readme",
+    "bugs": "https://github.com/craigahobbs/antikythera/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/craigahobbs/antikythera.git"
+    },
+    "license": "MIT",
+    "author": {
+        "name": "Craig A. Hobbs",
+        "email": "craigahobbs@gmail.com",
+        "url": "https://github.com/craigahobbs"
+    },
+    "files": [
+        "lib/**/*"
+    ],
+    "scripts": {
+        "test": "node --test test/"
+    },
+    "dependencies": {
+        "picovox": "~2.0",
+        "three": "~0.187.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "~10.0",
+        "c8": "~12.0",
+        "eslint": "~10.14",
+        "globals": "~17.14",
+        "jsdoc": "~4.0"
+    }
+}
