@@ -3,7 +3,8 @@
 **[Open the working 3D model](app/index.html)** ·
 **[Download the printable parts (zip)](downloads/antikythera-parts-v0.1.zip)** ·
 **[Reconstruction record, for historians](#url=reconstruction.md)** ·
-**[The inscriptions, restored](#url=inscriptions.md)**
+**[The inscriptions, restored](#url=inscriptions.md)** ·
+**[Source code on GitHub](https://github.com/craigahobbs/antikythera)**
 
 About 2,100 years ago, someone in the Greek world built a box of bronze gears that showed where
 the Sun, the Moon and the planets stood in the sky on any day you chose. You turned a handle, and
