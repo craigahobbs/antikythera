@@ -19,7 +19,7 @@ the plain text only. The reasoning behind each conjecture is in the
 [reconstruction record](#url=reconstruction.md).
 
 
-## The table of contents, as the owner met it
+## The Table of Contents, as the Owner Met It
 
 If the text was planned as carefully as the gearing, it reads like a manual: a guide on the back cover, reference tables on the front cover, and labels on the faces themselves, each in the order your eye travels across the bronze.
 
@@ -42,7 +42,7 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
     - Eclipse descriptions: solar (lower right) and lunar (lost areas)
 
 
-## How the outline holds up
+## How the Outline Holds Up
 
 - **One order everywhere.** The back cover and the front cover both list the planets from the Earth outward: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn. Front-cover lines 1 to 3, which come before Venus at line 4, have to be the end of Mercury's section; about six more Mercury lines are lost above them.
 - **Part I runs from the center outward.** Scraps survive in lines 2 to 14 ("one should understand", "below the", "at the tip", "black"), so the Moon and its black-and-white sphere fill roughly lines 9 to 16. The planets follow in 17 to 25. Line 26 has "the cosmos lies" and line 27 has "letters lying beside", so the signs and their index letters come after the planets. An earlier draft of this reconstruction ignored those scraps and put the rings and letters first. That was wrong and has been corrected.
@@ -55,11 +55,11 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
 - **Left blank on purpose.** The hours in conjectured eclipse marks (they would need eclipses recomputed for the 205 BC start date), the Sun and Moon on the front cover (probably never there), any maker's or owner's name, and instructions for the crank, which no surviving word supports.
 
 
-## Back cover: the user's guide
+## Back Cover: The User's Guide
 
 About 55 lines, most broken. Part I describes the front; Part II the back. Planet names follow the Greek descriptive names: Gleamer (Mercury), Lightbearer (Venus), Fiery One (Mars), Blazing One (Jupiter), Shining One (Saturn). Part I was checked line by line against the Greek text and translation printed in Freeth and colleagues' 2021 supplement (Table S1). Nobody knows what the "little shields" of lines 28 to 30 were; one published guess is the catches that held the dial plate, and that is the guess used here. Part II was not rechecked against a printed Greek text.
 
-### Part I. The front
+### Part I. The Front
 
 - **I.1** *How the heavens are set out on the front.*
 - **I.2** *The display is arranged in* this *way.*
@@ -92,7 +92,7 @@ About 55 lines, most broken. Part I describes the front; Part II the back. Plane
 - **I.29** *To lift away* the aforesaid *parts, turn the shields aside;*
 - **I.30** *then put each* \[little shield\] *back.*
 
-### Part II. The back
+### Part II. The Back
 
 - **II.1** *On the back are two spirals, one above the other, and three small dials.*
 - **II.2** *The upper spiral is the calendar of nineteen years.*
@@ -121,7 +121,7 @@ About 55 lines, most broken. Part I describes the front; Part II the back. Plane
 - **II.25** *In the small dial inside it, add the hours shown, eight or sixteen, to the hours written in the marks.*
 
 
-## Front cover: planet tables
+## Front Cover: Planet Tables
 
 About 43 lines are partly preserved of an estimated 49; the whole text likely ran 500 to 1,000 words. It was all formula entries: no heading, and nothing on the Sun or Moon. Each planet gets a period relation, its cycle in days, then the days between its stations. "Meets the Sun" means conjunction; "stops" means a stationary point. Directions are given in the modern sense.
 
@@ -150,11 +150,11 @@ Lightbearer: in 462 years, \[289 returns and 462 circuits of the zodiac\]. Each 
 The bracketed period relations for Mercury, Mars and Jupiter are the ones Freeth and colleagues derived in 2021 to fit the gearing (confirmed against their supplementary tables); the 289 and 427 are their inferences from the surviving 462 and 442. Saturn's lost intervals are computed from the same one-epicycle gear model that reproduces Jupiter's surviving ones (139, then 8 + 104 + 8), and follow Jupiter's line order, which puts the surviving evening pause on the right line. The Venus 49 is an uncertain reading.
 
 
-## The star calendar (parapegma)
+## The Star Calendar (Parapegma)
 
 Each line begins with the index letter written on the zodiac ring. When the Sun's pointer reaches that letter, the event happens. Day numbers count degrees into the sign; dates of conjectured entries are approximate for Greece around 150 BC.
 
-### Upper plate, column i: winter
+### Upper Plate, Column i: Winter
 
 | Letter | Sun at | Event |
 |---|---|---|
@@ -167,7 +167,7 @@ Each line begins with the index letter written on the zodiac ring. When the Sun'
 | *Η* | *Pisces 3* | *Arcturus rises in the evening.* |
 | *Θ* | *Pisces 24* | *Spica rises in the evening.* |
 
-### Upper plate, column ii: spring
+### Upper Plate, Column ii: Spring
 
 | Letter | Sun at | Event |
 |---|---|---|
@@ -182,7 +182,7 @@ Each line begins with the index letter written on the zodiac ring. When the Sun'
 | *Ρ* | *Gemini 5* | *The Hyades rise in the morning.* |
 | Σ | Gemini 10 | Arcturus sets in the morning. |
 
-### Lower plate, column iii: autumn
+### Lower Plate, Column iii: Autumn
 
 | Letter | Sun at | Event |
 |---|---|---|
@@ -198,7 +198,7 @@ Each line begins with the index letter written on the zodiac ring. When the Sun'
 | *Κ* | *Sagittarius 9* | *Orion sets in the morning.* |
 | *Λ* | *Sagittarius 20* | *Sirius sets in the morning.* |
 
-### Lower plate, column iv: summer
+### Lower Plate, Column iv: Summer
 
 | Letter | Sun at | Event |
 |---|---|---|
@@ -217,21 +217,21 @@ Each line begins with the index letter written on the zodiac ring. When the Sun'
 | \[Ω\] | \[Virgo 22\] | \[Arcturus rises in the morning.\] |
 
 
-## Zodiac ring
+## Zodiac Ring
 
 Greek names, translated, with the modern name after.
 
 *Ram* (Aries) · *Bull* (Taurus) · *Twins* (Gemini) · *Crab* (Cancer) · *Lion* (Leo) · \[Maiden\] (Virgo) · Claws (Libra) · Scorpion (Scorpio) · Archer (Sagittarius) · *Goat-horned* (Capricorn) · *Water-pourer* (Aquarius) · *Fishes* (Pisces)
 
 
-## Egyptian calendar ring
+## Egyptian Calendar Ring
 
 Twelve 30-day months plus five added days. This is the conventional reading. Two recent studies of the holes under the ring argue for a 354-day lunar calendar instead; see the [reconstruction record](#url=reconstruction.md).
 
 *Thoth* · *Phaophi* · *Hathyr* · *Choiak* · *Tybi* · *Mecheir* · *Phamenoth* · *Pharmouthi* · Pachon · Payni · Epeiph · *Mesore* · *the added days*
 
 
-## Calendar spiral: 235 months in 19 years
+## Calendar Spiral: 235 Months in 19 Years
 
 Every year uses the same twelve months in this order: Phoinikaios, Kraneios, Lanotropios, Machaneus, Dodekateus, Eukleios, Artemisios, Psydreus, Gameilios, Agrianios, Panamos, Apellaios. Seven years add a thirteenth. Surviving year labels are plain; the rest, and which month repeats, are this project's conjecture. Along the inner rim, 47 small numbers named the day to skip in about one month in five.
 
@@ -258,7 +258,7 @@ Every year uses the same twelve months in this order: Phoinikaios, Kraneios, Lan
 | *Year 19* | 224 | 12 | — |
 
 
-## Games dial
+## Games Dial
 
 A four-year dial inside the calendar spiral. It survives almost whole.
 
@@ -270,14 +270,14 @@ A four-year dial inside the calendar spiral. It survives almost whole.
 | 4 | Nemea; \[Halieia (at Rhodes)\] |
 
 
-## 76-year dial
+## 76-Year Dial
 
 Described in the guide (II.18) but lost from the plate. CT scans show it was divided into quarters.
 
 *Four quarters, labeled 1, 2, 3 and 4: one for each run of 19 years.*
 
 
-## Eclipse spiral: 223 months, 51 marked
+## Eclipse Spiral: 223 Months, 51 Marked
 
 The three surviving marks read:
 
@@ -287,7 +287,7 @@ The three surviving marks read:
 
 The other 48 marks follow the eclipse-season pattern, every fifth or sixth month. Their letters are assigned here, running twice through the alphabet (the second run overlined) and three letters into a third. Their hours are shown as "?" because they would have to be recomputed for the 205 BC start date.
 
-### All 51 marks
+### All 51 Marks
 
 | Cell | Mark | Letter |
 |---|---|---|
@@ -344,7 +344,7 @@ The other 48 marks follow the eclipse-season pattern, every fifth or sixth month
 | 220 | *Moon, hour ?* | *Γ̿* |
 
 
-## Eclipse descriptions on the back plate
+## Eclipse Descriptions on the Back Plate
 
 Each paragraph gives the winds, then the size, then the color, followed by the letters of the eclipse marks it applies to. Only the solar paragraphs at the lower right survive; the lunar ones are reconstructed in the lost areas.
 
@@ -375,14 +375,14 @@ From the north, veering toward the west. Medium. Color: black. *Α Ν Α̅ Μ̅ 
 *From the Thracian wind, veering toward the east. Medium. Color: uncertain.* *Κ Τ Ζ̅ Ο̅ Β̿*
 
 
-## Hour dial (exeligmos)
+## Hour Dial (Exeligmos)
 
 Three sectors around a small pointer inside the eclipse spiral: *\[blank\]*, 8, 16. *On the first run of the eclipse cycle, read the hours as written; on the second, add 8; on the third, add 16.*
 
 The blank sector is this project's reading: a zero needed no number.
 
 
-## Sources and method
+## Sources and Method
 
 Surviving text and scholars' restorations follow the published editions, rendered here in plain American English. Everything in italics is speculation built to fit the line counts, letter runs, arithmetic and reading order described above; it is not a translation of anything on the bronze.
 
