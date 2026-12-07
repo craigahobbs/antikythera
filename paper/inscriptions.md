@@ -37,9 +37,9 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
 6. **Back face**
     - Calendar spiral: month names, year numbers, skip-day numbers
     - Games dial and 76-year dial
-    - Eclipse spiral: 51 marked months
+    - Eclipse spiral: 49 marked months
     - Hour dial: blank, 8, 16
-    - Eclipse descriptions: solar (lower right) and lunar (lost areas)
+    - Eclipse descriptions: solar (right side) and lunar (lost areas)
 
 
 ## How the Outline Holds Up
@@ -51,8 +51,8 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
 - **The star calendar has fixed slots.** The upper plate runs Α to Σ (18 entries), the lower Α to Λ and Μ to Ω (24): 42 in all, three of them sign entries per column. This reconstruction fills exactly those slots, in season order around the surviving lines.
 - **The calendar arithmetic is forced.** Year labels survive at cells 1, 39, 88, 138, 175 and 187. That fixes how many 13-month years fall in each block (2, 1, 2, 1, 0, 1). Spaced evenly, the leap years are 1, 3, 6, 9, 11, 14 and 17: 19 × 12 + 7 = 235 months.
 - **The planet arithmetic closes.** Each set of intervals must add up to the planet's cycle: Venus 224 + 68 + 68 + 224 = 584; Mars 349 + 82 + 349 = 780; Jupiter 139 + 8 + 104 + 8 + 139 = 398; Saturn 120 + 8 + 122 + 8 + 120 = 378; Mercury 36 + 22 + 22 + 36 = 116.
-- **Eclipses fill the empty corners.** The surviving back-plate paragraphs are all solar and sit at the lower right, so the lunar ones must have been in the lost areas. The eclipse-season pattern used here (one every 5 or 6 months) reproduces the three surviving marked cells, 13, 26 and 131, and gives 51 cells, the number scholars estimate.
-- **Left blank on purpose.** The hours in conjectured eclipse marks (they would need eclipses recomputed for the 205 BC start date), the Sun and Moon on the front cover (probably never there), any maker's or owner's name, and instructions for the crank, which no surviving word supports.
+- **Eclipses fill the empty corners.** The surviving back-plate paragraphs are all solar and run down the right side, so the lunar ones must have been in the lost areas. Which months were marked, and with which letters, follows the published scheme of 49 marks. It fits all twenty surviving marks and the letter lists of the five surviving paragraphs.
+- **Left blank on purpose.** The hours of the lost eclipse marks (no edition restores them), the Sun and Moon on the front cover (probably never there), any maker's or owner's name, and instructions for the crank, which no surviving word supports.
 
 
 ## Back Cover: The User's Guide
@@ -277,102 +277,98 @@ Described in the guide (II.18) but lost from the plate. CT scans show it was div
 *Four quarters, labeled 1, 2, 3 and 4: one for each run of 19 years.*
 
 
-## Eclipse Spiral: 223 Months, 51 Marked
+## Eclipse Spiral: 223 Months, 49 Marked
 
-The three surviving marks read:
+Twenty marks survive in whole or in part. They and the 29 lost ones are given here as in the edition of Iversen and Jones (2019), which works out which months were marked from the surviving marks and from the letter lists on the back plate. Each mark names the Moon, the Sun or both, gives an hour, and carries an index letter. The letters run twice through the alphabet (the second run overlined). One last mark carries an alpha with a different stroke above it, shown here as Â.
 
-- Cell 13: Sun, hour 1
-- Cell 26: Moon, hour 7 of the day
-- Cell 131: Moon, hour 2; Sun, hour 9 of the night
+Nobody has restored the hours of the lost marks, and none are invented here.
 
-The other 48 marks follow the eclipse-season pattern, every fifth or sixth month. Their letters are assigned here, running twice through the alphabet (the second run overlined) and three letters into a third. Their hours are shown as "?" because they would have to be recomputed for the 205 BC start date.
-
-### All 51 Marks
+### All 49 Marks
 
 | Cell | Mark | Letter |
 |---|---|---|
-| 1 | *Sun, hour ?* | *Α* |
-| 2 | *Moon, hour ?* | *Β* |
-| 8 | *Moon, hour ?* | *Γ* |
-| 13 | Sun, hour 1 | *Δ* |
-| 19 | *Sun, hour ?* | *Ε* |
-| 20 | *Moon, hour ?* | *Ζ* |
-| 26 | Moon, hour 7 of the day | *Η* |
-| 31 | *Sun, hour ?* | *Θ* |
-| 37 | *Sun, hour ?* | *Ι* |
-| 38 | *Moon, hour ?* | *Κ* |
-| 43 | *Moon, hour ?* | *Λ* |
-| 48 | *Sun, hour ?* | *Μ* |
-| 54 | *Sun, hour ?* | *Ν* |
-| 55 | *Moon, hour ?* | *Ξ* |
-| 61 | *Moon, hour ?* | *Ο* |
-| 66 | *Sun, hour ?* | *Π* |
-| 72 | *Sun, hour ?* | *Ρ* |
-| 73 | *Moon, hour ?* | *Σ* |
-| 79 | *Moon, hour ?* | *Τ* |
-| 84 | *Sun, hour ?* | *Υ* |
-| 89 | *Sun, hour ?* | *Φ* |
-| 90 | *Moon, hour ?* | *Χ* |
-| 96 | *Moon, hour ?* | *Ψ* |
-| 101 | *Sun, hour ?* | *Ω* |
-| 107 | *Sun, hour ?* | *Α̅* |
-| 108 | *Moon, hour ?* | *Β̅* |
-| 114 | *Moon, hour ?* | *Γ̅* |
-| 119 | *Sun, hour ?* | *Δ̅* |
-| 125 | *Sun, hour ?* | *Ε̅* |
-| 126 | *Moon, hour ?* | *Ζ̅* |
-| 131 | Moon, hour 2; Sun, hour 9 of the night | *Η̅* |
-| 136 | *Sun, hour ?* | *Θ̅* |
-| 142 | *Sun, hour ?* | *Ι̅* |
-| 143 | *Moon, hour ?* | *Κ̅* |
-| 149 | *Moon, hour ?* | *Λ̅* |
-| 154 | *Sun, hour ?* | *Μ̅* |
-| 160 | *Sun, hour ?* | *Ν̅* |
-| 161 | *Moon, hour ?* | *Ξ̅* |
-| 167 | *Moon, hour ?* | *Ο̅* |
-| 172 | *Sun, hour ?* | *Π̅* |
-| 177 | *Sun, hour ?* | *Ρ̅* |
-| 178 | *Moon, hour ?* | *Σ̅* |
-| 184 | *Moon, hour ?* | *Τ̅* |
-| 189 | *Sun, hour ?* | *Υ̅* |
-| 195 | *Sun, hour ?* | *Φ̅* |
-| 196 | *Moon, hour ?* | *Χ̅* |
-| 202 | *Moon, hour ?* | *Ψ̅* |
-| 207 | *Sun, hour ?* | *Ω̅* |
-| 213 | *Sun, hour ?* | *Α̿* |
-| 214 | *Moon, hour ?* | *Β̿* |
-| 220 | *Moon, hour ?* | *Γ̿* |
+| 2 | \[Moon\] | \[Α\] |
+| 8 | Moon, hour 2 of the day; Sun, hour 1 | Β |
+| 13 | Sun, hour 1 | Γ |
+| 14 | \[Moon\] | \[Δ\] |
+| 20 | Moon, hour 6 | Ε |
+| 25 | Sun, hour 6 | Ζ |
+| 26 | Moon, hour 7 of the day | Η |
+| 31 | \[Sun\] | \[Θ\] |
+| 32 | \[Moon\] | \[Ι\] |
+| 37 | \[Moon; Sun\] | \[Κ\] |
+| 43 | \[Moon; Sun\] | \[Λ\] |
+| 49 | \[Moon\] | \[Μ\] |
+| 55 | \[Moon; Sun\] | \[Ν\] |
+| 60 | \[Sun\] | \[Ξ\] |
+| 61 | Moon, \[hour lost\] | \[Ο\] |
+| 67 | Moon, hour 8 of the night | Π |
+| 72 | Sun, hour 2 of the night | Ρ |
+| 73 | \[Moon\] | \[Σ\] |
+| 78 | Sun, hour 1 | Τ |
+| 79 | Moon, hour 10 of the day | Υ |
+| 84 | \[Moon; Sun\] | \[Φ\] |
+| 90 | \[Moon; Sun\] | \[Χ\] |
+| 96 | \[Moon\] | \[Ψ\] |
+| 102 | \[Moon; Sun\] | \[Ω\] |
+| 107 | \[Sun\] | \[Α̅\] |
+| 108 | \[Moon\] | \[Β̅\] |
+| 114 | Moon, hour 12 of the day | Γ̅ |
+| 119 | Sun, hour 12 of the night | Δ̅ |
+| 120 | Moon, hour 12(?) of the day | Ε̅ |
+| 125 | Moon, hour 8 of the day; Sun, hour 3 | Ζ̅ |
+| 131 | Moon, hour 2; Sun, hour 9 of the night | Η̅ |
+| 137 | Moon, hour 5 of the day; Sun, hour 12 | Θ̅ |
+| 143 | \[Moon\] | \[Ι̅\] |
+| 149 | \[Moon; Sun\] | \[Κ̅\] |
+| 154 | \[Sun\] | \[Λ̅\] |
+| 155 | \[Moon\] | \[Μ̅\] |
+| 161 | \[Moon\] | \[Ν̅\] |
+| 166 | \[Sun\] | \[Ξ̅\] |
+| 167 | \[Moon\] | \[Ο̅\] |
+| 172 | Moon, hour 6; Sun, hour 12 | Π̅ |
+| 178 | Moon, hour 9; Sun, hour 9 | Ρ̅ |
+| 184 | Moon, hour 4 of the day; Sun, hour 1 | Σ̅ |
+| 190 | Moon, hour 9 of the day | Τ̅ |
+| 196 | \[Moon; Sun?\] | \[Υ̅\] |
+| 201 | \[Sun\] | \[Φ̅\] |
+| 202 | \[Moon\] | \[Χ̅\] |
+| 208 | \[Moon\] | \[Ψ̅\] |
+| 213 | \[Moon; Sun\] | \[Ω̅\] |
+| 219 | \[Moon; Sun\] | \[Â\] |
+
+In cell 125 the edition's Greek gives the Moon's hour as 8; its English translation prints 9. An earlier scheme (Freeth 2014) has 51 marks. It differs from this one only near the end of the spiral, in cells 196, 207, 213 and 214.
 
 
 ## Eclipse Descriptions on the Back Plate
 
-Each paragraph gives the winds, then the size, then the color, followed by the letters of the eclipse marks it applies to. Only the solar paragraphs at the lower right survive; the lunar ones are reconstructed in the lost areas.
+Each paragraph gives the winds, then the size, then the color, followed by the letters of the eclipse marks it applies to. Five paragraphs survive in whole or in part, down the right side of the plate, and all five are about eclipses of the Sun. Their letters are not in alphabetical order: they run from the eclipses where the Moon passes farthest north to those where it passes farthest south. The text follows the edition of Iversen and Jones (2019). The paragraphs for eclipses of the Moon are lost, and the ones below are this project's.
 
 ### Eclipses of the Sun *(heading conjectured)*
 
-From the north, veering toward the west. Medium. Color: black. *Α Ν Α̅ Μ̅ Ω̅*
+\[From the east they swing round and\] die down \[toward …\]. Small. \[Color:\] dark. \[Υ̅ Γ Κ̅ Ξ\] Ω
 
-*From the south, veering toward the east. Small. Color: uncertain.* *Δ Π Δ̅ Ν̅ Α̿*
+From the north\[east\] they swing round and die down toward the southwest. Medium. Color: black. Α̅ Ν Λ̅ Β Φ̅
 
-*From the west, veering toward the north. Large. Color: black.* *Ε Ρ Ε̅ Π̅*
+From the northwest they swing round and die down toward the east. Large. Color: fiery red. Ζ Θ̅ Σ̅ Ρ Χ Δ̅ \[Λ Ξ̅\]
 
-*From the east, veering toward the south. Small. Color: fiery red.* *Θ Υ Η̅ Ρ̅*
+From the west they swing round \[toward\] the south and die down toward the east. Medium. Color: black. Ω̅ Â Π̅ Κ Ζ̅ Φ
 
-*From the southwest, veering toward the north. Medium. Color: uncertain.* *Ι Φ Θ̅ Υ̅*
-
-*From the north, veering toward the east. Large. Color: fiery red.* *Μ Ω Ι̅ Φ̅*
+From the south they swing round and die down toward the east. Small. Color: black. Τ Η̅ Θ Ρ̅
 
 ### Eclipses of the Moon *(heading conjectured)*
 
-*From the east, veering toward the north. Large. Color: fiery red.* *Β Λ Χ Η̅ Σ̅ Γ̿*
+*From the east they swing round and die down toward the north. Large. Color: fiery red.* *Ζ̅ Π̅ Â Ο̅ Λ Ε̅*
 
-*From the north, veering toward the west. Small. Color: black.* *Γ Ξ Ψ Κ̅ Τ̅*
+*From the north they swing round and die down toward the west. Small. Color: black.* *Χ Σ Θ̅ Η Σ̅ Χ̅ Β Μ̅*
 
-*From the south, veering toward the west. Medium. Color: fiery red.* *Ζ Ο Β̅ Λ̅ Χ̅*
+*From the south they swing round and die down toward the west. Medium. Color: fiery red.* *Ν Β̅ Ω Ο Κ̅ Δ Υ̅ Τ̅ Ε*
 
-*From the west, veering toward the south. Large. Color: black.* *Η Σ Γ̅ Ξ̅ Ψ̅*
+*From the west they swing round and die down toward the south. Large. Color: black.* *Ι̅ Π Ψ Γ̅ Μ Ν̅ Α Ψ̅*
 
-*From the Thracian wind, veering toward the east. Medium. Color: uncertain.* *Κ Τ Ζ̅ Ο̅ Β̿*
+*From the northwest they swing round and die down toward the east. Medium. Color: dark.* *Ρ̅ Ι Η̅ Υ Φ Κ Ω̅*
+
+*The letters of the Moon's marks are sorted here the way the Sun's are, from north to south, into five equal bands.*
 
 
 ## Hour Dial (Exeligmos)
@@ -390,4 +386,5 @@ Surviving text and scholars' restorations follow the published editions, rendere
 - [Iversen and Jones, "The Back Plate Inscription and eclipse scheme of the Antikythera Mechanism revisited" (2019)](https://link.springer.com/article/10.1007/s00407-019-00229-9)
 - [Freeth et al., "A Model of the Cosmos in the ancient Greek Antikythera Mechanism" (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7955085), with its Supplementary Information (Tables S1 and S2 for the back cover text)
 - [Iversen, on the calendar and the Halieia (Hesperia, 2017)](https://ascsa.edu.gr/publications/hesperia/article/86/1/129-203)
-- [Jones, "Epoch dates of the Antikythera Mechanism" (ISAW Papers 17)](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17)
+- [Jones, "The Epoch Dates of the Antikythera Mechanism" (ISAW Papers 17, 2020)](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17)
+- [Freeth, "Eclipse prediction on the ancient Greek astronomical calculating machine known as the Antikythera Mechanism" (PLoS ONE, 2014)](https://doi.org/10.1371/journal.pone.0103275), for the earlier scheme of 51 eclipse marks

@@ -4,8 +4,7 @@
 
 - The parts zip (downloads/antikythera-parts-v0.1.zip) is the gear set only: 66 of 69 gears, sleeves, spacers, a test board. Not designed: three crown gears, the plates that carry the planet gears, followers, tubes, pointers, dials, case, handle. Nothing has been test-printed.
 - The app was only checked in headless Chrome via screenshots, plus one `make run` by me. Nobody has tested touch dragging or heard the read-aloud on a phone. The phone layout is usable but cramped.
-- These references in paper/reconstruction.md were cited from memory, without links, and need verifying (authors, titles, year, venue): Budiselic et al. 2020; Woan and Bayley 2024; Carman and Evans 2014; Evans, Carman and Thorndike 2010; Freeth and Jones 2012; and the sentence in M6 about a study arguing for a 178 BC epoch.
-- T9 (the 51 eclipse marks) was tested against only three surviving cells (13, 26, 131). It should be tested against the full published list in Freeth 2014 and Iversen and Jones 2019.
+- The lunar back-plate paragraphs in paper/inscriptions.md are still this project's filler (T10). Only their letter groups follow a rule (research/eclipse_marks.py).
 - Part II of the back cover text in paper/inscriptions.md was not rechecked line by line against a printed Greek text, as Part I was.
 - The gear_table.csv pitch diameters are at a uniform 0.92 mm module; printed sizes are in print_manifest.csv and layout.csv. Don't mix them up.
 - The layout search in research/antikythera_layout.py does not give the same answer on every machine. Run with the README's arguments on macOS with Python 3.14, it finds a different collision-free arrangement from the committed one. The committed layout.csv, layout_meta.json, lib/layoutData.js, print_manifest.csv and the parts zip all come from the original cloud run. Rerunning the layout replaces the design, so don't do it by accident.
@@ -13,10 +12,8 @@
 ## Next work, in rough priority
 
 1. Print the test coupon and the back gear trains on the test board; record what binds. Friction is the main open risk for the whole design.
-2. Verify the references above and fix any that are wrong.
-3. Run the T9 eclipse-mark test against the full list and update the record with the result, whatever it is.
-4. Design the remaining parts (frame, planet plates, followers, pointers, dials, case, handle) in research/antikythera_parts.py and cut a v0.2 zip.
-5. Real-browser pass on the app: touch dragging, phone layout, read-aloud voices.
+2. Design the remaining parts (frame, planet plates, followers, pointers, dials, case, handle) in research/antikythera_parts.py and cut a v0.2 zip.
+3. Real-browser pass on the app: touch dragging, phone layout, read-aloud voices.
 
 ## Rules for this repo
 

@@ -43,7 +43,7 @@ before relying on it.
 | Carman and Evans 2014; Freeth 2014 (*PLoS ONE* 9) | Eclipse dial structure; start of the eclipse cycle in 205 BC |
 | Antikythera Mechanism Research Project 2016 (*Almagest* 7.1) | All inscription readings and published restorations; the numbers 462 and 442; front-cover day counts |
 | Iversen 2017 (*Hesperia* 86) | Calendar family, month order, start of year, the Halieia on the games dial |
-| Iversen and Jones 2019 (*Arch. Hist. Exact Sci.* 73) | Back plate text; layout of eclipse marks and index letters |
+| Iversen and Jones 2019 (*Arch. Hist. Exact Sci.* 73) | Back plate text; the 49 eclipse marks, with their hours and index letters |
 | Jones, *ISAW Papers* 17 | Epoch dates of the calendar and eclipse dials |
 | Freeth and others 2021 (*Scientific Reports* 11) and its Supplementary Information | Tooth counts of surviving gears (Table S8); back cover text, Part I (Table S1); period relations for all five planets; the complete front gearing, 32 gears (Figs. S21, S23); pin-and-slot dimensions (Table S9); layer structure between main wheel, Strap and Circular Plate |
 | Meeus, *Astronomical Algorithms* | Mean elements of Sun, Moon and planets, used to set the model's dials to a date |
@@ -183,27 +183,34 @@ evenly as possible within those blocks gives the list. The total, 19 × 12 + 7 =
 the surviving labels. The position inside each block is not. The identity of the repeated month
 (shown as a second Apellaios) is grade C.
 
-### T9. The 51 Eclipse Marks (I for the pattern, C for letters and hours)
+### T9. The 49 Eclipse Marks (S for 20 marks, R for the rest)
 
-**Claim.** Fifty-one cells of the eclipse spiral were marked, at intervals of five or six months.
+**Claim.** Forty-nine cells of the eclipse spiral were marked: 38 for eclipses of the Moon and 28
+for eclipses of the Sun, with 17 cells carrying both.
 
-**Basis.** A regular eclipse-season pattern reproduces the three best-preserved marked cells
-(13, 26 and 131) and gives a total of 51, the number estimated in the literature. The index
-letters assigned to the lost marks, and the grouping of letters under each paragraph of the back
-plate text, are conjecture. Hours for the lost marks are left as question marks, because they
-would have to be computed for the 205 BC start date and were not.
+**Basis.** The cells, hours and index letters are those of Iversen and Jones 2019: their section
+2.4 for the twenty marks that survive in whole or in part, and their Table 5 for the full list.
+The scheme fits every surviving mark and the letter lists of the five surviving back-plate
+paragraphs, which are also given here from that edition. This project rebuilt the paper's rule
+for the Moon's latitude and confirmed that it puts the 28 solar letters in the order the paper
+lists them; the check is [research/eclipse_marks.py](research/eclipse_marks.py). Hours for the
+lost marks are not restored there or here.
 
-**Could be wrong if.** Compared with the full list of surviving marks in Freeth 2014 and Iversen
-and Jones 2019. This project tested its pattern against three cells only. A historian with the
-full list can test it against all of them, and should.
+**Could be wrong if.** Another scheme fits the same evidence. Freeth 2014 has 51 marks and
+differs in cells 196, 207, 213 and 214, all in a lost part of the spiral. The edition itself
+calls the Sun's mark in cell 196 likely, not certain.
+
+This entry replaces an earlier one that failed its own test. See section 9, item 8.
 
 ### T10. Back Plate Text for Eclipses of the Moon (C)
 
 **Claim.** The lost areas of the back plate held paragraphs for lunar eclipses in the same form
 as the surviving solar ones: winds, size, color, then index letters.
 
-**Basis.** The surviving paragraphs at the lower right are solar. The lunar marks on the spiral
-carry index letters too, so they pointed somewhere.
+**Basis.** The five surviving paragraphs, down the right side, are all solar. The lunar marks on
+the spiral carry index letters too, so they pointed somewhere. The wording, sizes and colors of
+the lunar paragraphs are filler. Their letters are sorted the way the edition found the solar
+ones to be, by how far north the Moon passes, here into five equal bands.
 
 **Could be wrong if.** The lunar marks' letters point into the same paragraphs as the solar ones.
 
@@ -285,14 +292,15 @@ studies. This project confirmed with modern ephemerides that new moons fall on b
 that they are four lunations apart.
 
 **Could be wrong if.** The epoch is different. Dates one eclipse cycle earlier or later have
-been discussed, and at least one recent study argues for a start in 178 BC. Changing the epoch
+been discussed, and Voulgaris, Mouratidis and Vossinakis (2023) argue for a start in December
+178 BC. Changing the epoch
 changes which cell a pointer shows on a given date. It does not change any gear.
 
 ### M7. The Ring for the Days of the Year (R, disputed)
 
 The model draws a 365-day Egyptian calendar ring, the reading of the main editions. Budiselic
 and others (2020) and Woan and Bayley (2024) argue from the spacing of the holes under the ring
-for 354 days, a lunar calendar. This project takes no position. The ring is a hand-set scale and
+for 354 days (Woan and Bayley: 354 or 355), a lunar calendar. This project takes no position. The ring is a hand-set scale and
 no gear depends on it.
 
 ### M8. Engineering Choices (E)
@@ -548,6 +556,15 @@ during the project.
    moons were rechecked afterward.
 7. **Browser model.** The Moon's fast-and-slow correction first had the wrong sign, and the
    calendar pointer started one cell off. Both were caught by the tests against modern positions.
+8. **Eclipse marks.** The first version used a pattern of its own with 51 marks and said that
+   only three marks survive. Twenty do. Tested against the published edition, the pattern missed
+   six of them (cells 25, 67, 78, 120, 137 and 190) and gave five more the wrong mix of Sun and
+   Moon. Its index letters disagreed with the surviving ones, and four of the five surviving
+   back-plate paragraphs were missing or shown as conjecture. The table and the solar paragraphs
+   were replaced with the edition of Iversen and Jones 2019 (T9).
+9. **References.** Six citations first written from memory were checked against their
+   publishers. Two titles were corrected, and the study behind the 178 BC start date in M6 was
+   named.
 
 
 ## 10. How to Dispute This Record
@@ -561,7 +578,8 @@ The quickest ways to show that something here is wrong:
   T2 or T3.
 - **Calendar.** Test the thirteen-month years of T8 against any further year label or month
   name.
-- **Eclipse marks.** Test the pattern of T9 against the full published list of marked cells.
+- **Eclipse marks.** Compare the 49 marks on the inscriptions page with section 2.4 and Table 5
+  of Iversen and Jones 2019, or argue for another scheme.
 - **Day counts.** Recompute section 6 with other readings of the front cover numbers. The
   program is [research/antikythera_sim.py](research/antikythera_sim.py).
 - **Gears.** Check any tooth count in section 8 against Table S8 and Figures S21 and S23 of the
@@ -586,18 +604,19 @@ the project repository.
 ## 11. References
 
 - Antikythera Mechanism Research Project, [*The Inscriptions of the Antikythera Mechanism*](https://archive.nyu.edu/handle/2451/71597), *Almagest* 7.1 (2016). A set of papers by Anastasiou, Bitsakis, Jones, Steele, Zafeiropoulou and colleagues.
-- Budiselic, Thoeni, Dubno and Ramsey, "Antikythera Mechanism: Evidence of a Lunar Calendar", *Horological Journal* (2020).
-- Carman and Evans, "On the epoch of the Antikythera mechanism and its eclipse predictor", *Archive for History of Exact Sciences* 68 (2014).
+- Budiselic, Thoeni, Dubno and Ramsey, ["The Antikythera Mechanism: Evidence of a Lunar Calendar", parts 1 and 2](https://bhi.co.uk/wp-content/uploads/2020/12/BHI-Antikythera-Mechanism-Evidence-of-a-Lunar-Calendar.pdf), British Horological Institute (2020).
+- Carman and Evans, ["On the epoch of the Antikythera mechanism and its eclipse predictor"](https://doi.org/10.1007/s00407-014-0145-5), *Archive for History of Exact Sciences* 68 (2014).
 - Freeth, Bitsakis, Moussas, Seiradakis, Tselikas, Mangou, Zafeiropoulou, Hadland, Bate, Ramsey, Allen, Crawley, Hockley, Malzbender, Gelb, Ambrisco and Edmunds, ["Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism"](https://doi.org/10.1038/nature05357), *Nature* 444 (2006).
 - Freeth, Jones, Steele and Bitsakis, ["Calendars with Olympiad display and eclipse prediction on the Antikythera Mechanism"](https://doi.org/10.1038/nature07130), *Nature* 454 (2008).
 - Freeth, ["Eclipse prediction on the ancient Greek astronomical calculating machine known as the Antikythera Mechanism"](https://doi.org/10.1371/journal.pone.0103275), *PLoS ONE* 9 (2014).
-- Evans, Carman and Thorndike, "Solar anomaly and planetary displays in the Antikythera Mechanism", *Journal for the History of Astronomy* 41 (2010).
-- Freeth and Jones, "The Cosmos in the Antikythera Mechanism", *ISAW Papers* 4 (2012).
+- Evans, Carman and Thorndike, ["Solar Anomaly and Planetary Displays in the Antikythera Mechanism"](https://doi.org/10.1177/002182861004100101), *Journal for the History of Astronomy* 41 (2010).
+- Freeth and Jones, ["The Cosmos in the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/4/), *ISAW Papers* 4 (2012).
 - Freeth, Higgon, Dacanalis, MacDonald, Georgakopoulou and Wojcik, ["A Model of the Cosmos in the ancient Greek Antikythera Mechanism"](https://doi.org/10.1038/s41598-021-84310-w), *Scientific Reports* 11 (2021), with Supplementary Information.
 - Iversen, ["The calendar on the Antikythera Mechanism and the Corinthian family of calendars"](https://ascsa.edu.gr/publications/hesperia/article/86/1/129-203), *Hesperia* 86 (2017).
 - Iversen and Jones, ["The Back Plate Inscription and eclipse scheme of the Antikythera Mechanism revisited"](https://link.springer.com/article/10.1007/s00407-019-00229-9), *Archive for History of Exact Sciences* 73 (2019).
-- Jones, ["The Epoch Dates of the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17), *ISAW Papers* 17.
+- Jones, ["The Epoch Dates of the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17), *ISAW Papers* 17 (2020).
 - Meeus, *Astronomical Algorithms*, 2nd edition (1998).
 - Price, *Gears from the Greeks: The Antikythera Mechanism, a Calendar Computer from ca. 80 B.C.* (1974).
-- Woan and Bayley, "An improved calendar ring hole-count for the Antikythera mechanism", *Horological Journal* (2024).
+- Voulgaris, Mouratidis and Vossinakis, ["The Initial Calibration Date of the Antikythera Mechanism after the Saros spiral mechanical Apokatastasis"](https://arxiv.org/abs/2203.15045), *Almagest* 14.1 (2023).
+- Woan and Bayley, ["An Improved Calendar Ring Hole-Count for the Antikythera Mechanism: A Fresh Analysis"](https://arxiv.org/abs/2403.00040), *Horological Journal* (2024).
 - Wright, "A planetarium display for the Antikythera mechanism", *Horological Journal* 144 (2002).
