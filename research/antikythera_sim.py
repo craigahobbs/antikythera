@@ -282,6 +282,7 @@ PLANETS = {
 # Sun: Hipparchus's eccentricity. Moon: axis offset 1.1 mm over a pin distance of 10 mm, which
 # gives the Moon's true swing of about 6.3 degrees (the pin distance is this project's choice).
 E_SUN, E_MOON, INCL = 1 / 24, 0.11, 5.145
+MOON_OFFSET = 1.1          # axis offset of the lunar pin-and-slot, original mm
 
 
 def anomaly_rate(name):
@@ -379,7 +380,7 @@ def pin_report(module):
     for name, (o, d) in S9_OUTER.items():
         print(f"{name:8} eccentric gear pair:      axis offset {o:5.2f} mm, pin at {d:5.2f} mm "
               f"(ratio {d/o:.2f}) -> {o*k:5.2f} and {d*k:5.1f} mm")
-    print(f"Moon     eccentric gear pair k1/k2: offset about 1.1 mm originally -> {1.1*k:.1f} mm")
+    print(f"Moon     eccentric gear pair k1/k2: offset about {MOON_OFFSET} mm originally -> {MOON_OFFSET*k:.1f} mm")
 
 
 FCI = {  # front-cover day counts (Anastasiou et al. 2016); None = lost

@@ -6,12 +6,11 @@
 
 import * as THREE from 'three';
 import {
-    arborRates, fractionText, gearPlace, gears, gearsById, geometry, layerDepth, layers, layoutInfo, zodiacSigns
+    RADIANS, arborRates, fractionText, gearPlace, gears, gearsById, geometry, layerDepth, layers, layoutInfo, zodiacSigns
 } from '../lib/index.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 
-const RADIANS = Math.PI / 180;
 const THICK = 3.6;
 const colors = {'surviving': 0x9c6b2c, 'lost': 0xd9b06c, 'model': 0x4fa58c};
 const evidenceText = {
@@ -19,16 +18,17 @@ const evidenceText = {
     'lost': 'Lost, but needed by the surviving gears',
     'model': 'Proposed (Freeth and colleagues, 2021)'
 };
-const bodies = [
-    ['moon', 'Moon', 0xdfe6ea, 34],
-    ['node', 'Dragon hand (Moon’s nodes)', 0x8b6fc4, 44],
-    ['mercury', 'Mercury', 0x35c7c0, 54],
-    ['venus', 'Venus', 0x3d68d8, 64],
-    ['sun', 'Sun', 0xf2c230, 75],
-    ['mars', 'Mars', 0xd0442c, 86],
-    ['jupiter', 'Jupiter', 0xf2efe6, 97],
-    ['saturn', 'Saturn', 0x30343a, 108]
-];
+// The front dial's bodies, from the center outward: name, color, radius of its ring
+const bodies = {
+    'moon': ['Moon', 0xdfe6ea, 34],
+    'node': ['Dragon hand (Moon’s nodes)', 0x8b6fc4, 44],
+    'mercury': ['Mercury', 0x35c7c0, 54],
+    'venus': ['Venus', 0x3d68d8, 64],
+    'sun': ['Sun', 0xf2c230, 75],
+    'mars': ['Mars', 0xd0442c, 86],
+    'jupiter': ['Jupiter', 0xf2efe6, 97],
+    'saturn': ['Saturn', 0x30343a, 108]
+};
 const ZODIAC_INNER = 116;
 const ZODIAC_OUTER = 138;
 
@@ -38,20 +38,14 @@ function toothedShape(teeth, module, holeRadius) {
     const tip = pitch + module;
     const root = pitch - 1.25 * module;
     const step = 2 * Math.PI / teeth;
-    const shape = new THREE.Shape();
+    const points = [];
     for (let tooth = 0; tooth < teeth; tooth++) {
-        const center = tooth * step;
-        const corners = [[root, -0.26], [tip, -0.11], [tip, 0.11], [root, 0.26]];
-        corners.forEach(([radius, part], index) => {
-            const angle = center + part * step;
-            if (tooth === 0 && index === 0) {
-                shape.moveTo(radius * Math.cos(angle), radius * Math.sin(angle));
-            } else {
-                shape.lineTo(radius * Math.cos(angle), radius * Math.sin(angle));
-            }
-        });
+        for (const [radius, part] of [[root, -0.26], [tip, -0.11], [tip, 0.11], [root, 0.26]]) {
+            const angle = (tooth + part) * step;
+            points.push(new THREE.Vector2(radius * Math.cos(angle), radius * Math.sin(angle)));
+        }
     }
-    shape.closePath();
+    const shape = new THREE.Shape(points);
     const bore = new THREE.Path();
     bore.absarc(0, 0, holeRadius, 0, 2 * Math.PI, true);
     shape.holes.push(bore);
@@ -88,10 +82,11 @@ function gearMesh(gear, place, material) {
 }
 
 
-function textTexture(draw, size = 1024) {
+function textTexture(height, draw) {
+    const size = 1024;
     const canvas = document.createElement('canvas');
     canvas.width = size;
-    canvas.height = size;
+    canvas.height = height;
     draw(canvas.getContext('2d'), size);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -101,24 +96,25 @@ function textTexture(draw, size = 1024) {
 
 
 function label(text, height) {
-    const texture = textTexture((context, size) => {
+    const texture = textTexture(256, (context, size) => {
         context.font = '600 96px system-ui, sans-serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
         context.lineWidth = 14;
         context.strokeStyle = 'rgba(10, 18, 15, 0.9)';
-        context.strokeText(text, size / 2, size / 2);
+        context.strokeText(text, size / 2, 128);
         context.fillStyle = '#f3ead8';
-        context.fillText(text, size / 2, size / 2);
+        context.fillText(text, size / 2, 128);
     });
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({'map': texture, 'transparent': true}));
-    sprite.scale.set(height * 8, height * 8, 1);
+    // The clear part of a label must not hide what lies behind it
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({'map': texture, 'transparent': true, 'depthWrite': false}));
+    sprite.scale.set(height * 8, height * 2, 1);
     return sprite;
 }
 
 
 function zodiacTexture() {
-    return textTexture((context, size) => {
+    return textTexture(1024, (context, size) => {
         const half = size / 2;
         const scale = half / (ZODIAC_OUTER + 14);
         context.translate(half, half);
@@ -191,12 +187,12 @@ export function createScene(canvas) {
     scene.add(device);
     const layered = [];
     const pickable = [];
+    // The materials that can be lit up, by gear name or display part name
     const materials = {};
-    const arborGroups = {};
-    const teethMeshes = {};
-    const highlightable = {};
+    // Each gear's turning body, its teeth and the arbor that carries it round
+    const gearParts = {};
     const carriers = {'B': new THREE.Group(), 'E3': new THREE.Group(), 'B3': new THREE.Group()};
-    const [e3X, e3Y] = [gearPlace('e3').x, gearPlace('e3').y];
+    const {'x': e3X, 'y': e3Y} = gearPlace('e3');
     carriers.E3.position.set(e3X, e3Y, 0);
     Object.values(carriers).forEach((group) => device.add(group));
 
@@ -230,9 +226,7 @@ export function createScene(canvas) {
             body.position.set(0, 0, 0);
         }
         (place.carrier === null ? device : carriers[place.carrier]).add(atLayer(holder, place.layer));
-        arborGroups[gear.id] = body;
-        teethMeshes[gear.id] = teeth;
-        highlightable[gear.id] = [material];
+        gearParts[gear.id] = {body, teeth, 'carrier': place.carrier};
         const rate = arborRates[gear.arbor];
         describe(teeth, `Gear ${gear.id} · ${gear.teeth} teeth`, [
             gear.purpose,
@@ -248,27 +242,28 @@ export function createScene(canvas) {
         const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, THICK * 2.6, 16), steel);
         pin.rotation.x = Math.PI / 2;
         pin.position.set(radius, 0, -THICK);
-        arborGroups[gearId].add(pin);
+        gearParts[gearId].body.add(pin);
         describe(pin, title, ['A pin that slides in a slot, turning steady rotation into the uneven motion seen in the sky']);
     }
     function addSlot(gearId, from, to) {
         const slot = new THREE.Mesh(new THREE.BoxGeometry(to - from, 3.6, THICK + 0.6), dark);
         slot.position.set((from + to) / 2, 0, 0);
-        arborGroups[gearId].add(slot);
+        gearParts[gearId].body.add(slot);
     }
     addPin('k1', geometry.moon.pin, 'Moon pin');
     addSlot('k2', geometry.moon.pin - geometry.moon.offset - 2, geometry.moon.pin + geometry.moon.offset + 2);
     for (const [planet, prefix] of [['mars', 'ma'], ['jupiter', 'ju'], ['saturn', 'sa']]) {
         const {pin, offset} = geometry[planet];
-        addPin(`${prefix}5`, pin, `${planet[0].toUpperCase()}${planet.slice(1)} pin`);
+        addPin(`${prefix}5`, pin, `${bodies[planet][0]} pin`);
         addSlot(`${prefix}6`, pin - offset.radius - 2, pin + offset.radius + 2);
     }
 
     // The epicycles of the Sun, Mercury and Venus: pin disks, and slotted followers on the central axis
     const followers = {};
-    for (const [body, gearId, arbor, layer, tint] of [
-        ['mercury', 'me5', 'MEF', 's5', 0x35c7c0], ['venus', 'r1', 'VEF', 's6', 0x3d68d8], ['sun', 'su3', 'SUF', 'c1', 0xf2c230]
+    for (const [body, gearId, arbor, layer] of [
+        ['mercury', 'me5', 'MEF', 's5'], ['venus', 'r1', 'VEF', 's6'], ['sun', 'su3', 'SUF', 'c1']
     ]) {
+        const [name, tint] = bodies[body];
         const {center, pin} = geometry[body];
         const reach = layerDepth(layer) - layerDepth(gearPlace(gearId).layer);
         const disk = new THREE.Mesh(
@@ -277,15 +272,15 @@ export function createScene(canvas) {
         );
         disk.rotation.x = Math.PI / 2;
         disk.position.z = Math.sign(reach) * (THICK / 2 + 1);
-        arborGroups[gearId].add(disk);
-        addPin(gearId, pin, `${body[0].toUpperCase()}${body.slice(1)} pin`);
+        gearParts[gearId].body.add(disk);
+        addPin(gearId, pin, `${name} pin`);
         const arm = new THREE.Mesh(new THREE.BoxGeometry(center.radius + pin + 6, 4, 1.6), new THREE.MeshStandardMaterial({'color': tint}));
         arm.position.x = (center.radius + pin + 6) / 2;
         const follower = new THREE.Group();
         follower.add(arm);
         device.add(atLayer(follower, layer));
         followers[arbor] = follower;
-        describe(arm, `${body[0].toUpperCase()}${body.slice(1)} follower`, [
+        describe(arm, `${name} follower`, [
             'A slotted arm on the central axis. It tracks the pin and carries its direction to the front dial.'
         ]);
     }
@@ -302,13 +297,10 @@ export function createScene(canvas) {
     const plateTop = centers.N.y + metonicOuter + 11;
     const plateBottom = centers.G.y - sarosOuter - 11;
     const backMaterial = new THREE.MeshStandardMaterial({'color': 0x6f5730, 'transparent': true, 'opacity': 0.86, 'roughness': 0.8});
-    for (const layer of ['backdial', 'plate']) {
-        const plate = new THREE.Mesh(
-            new THREE.BoxGeometry(plateWidth, plateTop - plateBottom, 2),
-            layer === 'backdial' ? backMaterial : plateMaterial
-        );
+    for (const [layer, material, offset] of [['backdial', backMaterial, -2], ['plate', plateMaterial, 0]]) {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(plateWidth, plateTop - plateBottom, 2), material);
         plate.position.y = (plateTop + plateBottom) / 2;
-        device.add(atLayer(plate, layer, layer === 'backdial' ? -2 : 0));
+        device.add(atLayer(plate, layer, offset));
         frameParts.push(plate);
     }
     const [backPlate] = frameParts;
@@ -347,7 +339,7 @@ export function createScene(canvas) {
         'Outer ring: the 365 days of the Egyptian year.'
     ]);
     const pointers = {};
-    for (const [key, name, tint, radius] of bodies) {
+    for (const [key, [name, tint, radius]] of Object.entries(bodies)) {
         const material = new THREE.MeshStandardMaterial({'color': tint, 'metalness': 0.3, 'roughness': 0.35});
         const turner = new THREE.Group();
         const ring = new THREE.Mesh(
@@ -373,7 +365,7 @@ export function createScene(canvas) {
         }
         front.add(turner);
         pointers[key] = turner;
-        highlightable[key] = [material];
+        materials[key] = material;
         describe(bead, name, [`Shows where ${key === 'node' ? 'the Moon crosses the Sun’s path' : `${name} stands`} in the zodiac`]);
     }
     const dateHand = new THREE.Mesh(new THREE.BoxGeometry(20, 2.4, 1), new THREE.MeshStandardMaterial({'color': 0xf3ead8}));
@@ -427,15 +419,16 @@ export function createScene(canvas) {
         }
         back.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks), new THREE.LineBasicMaterial({'color': 0x8c7a55})));
     }
-    function addHand(key, center, length, name, lines) {
+    // A hand that turns "sense" times its output; on a spiral of several loops its tip slides from "inner" to "outer"
+    function addHand(key, center, [inner, outer], loops, sense, name, lines) {
         const material = new THREE.MeshStandardMaterial({'color': 0xf3ead8, 'emissive': 0x332b1c});
         const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 2.6, 1.4), material);
         const turner = new THREE.Group();
         turner.position.set(center.x, center.y, -1);
         turner.add(bar);
         back.add(turner);
-        hands[key] = {turner, bar, length};
-        highlightable[key] = [material];
+        hands[key] = {turner, bar, inner, outer, loops, sense};
+        materials[key] = material;
         describe(bar, name, lines);
     }
     function smallDial(center, parts) {
@@ -456,18 +449,18 @@ export function createScene(canvas) {
     }
     spiral(centers.N, layoutInfo.metonicDial[0], metonicOuter, 5, 235);
     spiral(centers.G, layoutInfo.sarosDial[0], sarosOuter, 4, 223);
-    addHand('metonic', centers.N, metonicOuter, 'Calendar pointer', [
+    addHand('metonic', centers.N, layoutInfo.metonicDial, 5, 1, 'Calendar pointer', [
         'Moves one cell a month along a spiral of 235 months (19 years). A pin in the groove slides it outward.'
     ]);
-    addHand('saros', centers.G, sarosOuter, 'Eclipse pointer', [
+    addHand('saros', centers.G, layoutInfo.sarosDial, 4, 1, 'Eclipse pointer', [
         'Moves along a spiral of 223 months. Marked cells are months when an eclipse is possible.'
     ]);
     smallDial(centers.O, 4);
     smallDial(centers.Q, 4);
     smallDial(centers.I, 3);
-    addHand('games', centers.O, 16, 'Games pointer', ['One turn in four years: which athletic festivals fall this year']);
-    addHand('callippic', centers.Q, 16, '76-year pointer', ['One turn in 76 years: four runs of the 19-year calendar']);
-    addHand('exeligmos', centers.I, 16, 'Eclipse-hour pointer', [
+    addHand('games', centers.O, [16, 16], 1, -1, 'Games pointer', ['One turn in four years: which athletic festivals fall this year']);
+    addHand('callippic', centers.Q, [16, 16], 1, 1, '76-year pointer', ['One turn in 76 years: four runs of the 19-year calendar']);
+    addHand('exeligmos', centers.I, [16, 16], 1, 1, 'Eclipse-hour pointer', [
         'One turn in three eclipse cycles: add 0, 8 or 16 hours to eclipse times'
     ]);
     for (const [text, center, lift] of [
@@ -481,7 +474,10 @@ export function createScene(canvas) {
     // The control surface
     let explode = 0;
     let viewGoal = null;
+    // True when the picture is out of date. Nothing is drawn while the machine and the camera are at rest.
+    let stale = true;
     function layOut() {
+        stale = true;
         for (const [object, layer, offset] of layered) {
             object.position.z = layerDepth(layer, explode) + offset;
         }
@@ -507,15 +503,23 @@ export function createScene(canvas) {
 
     const raycaster = new THREE.Raycaster();
     let lit = [];
+    function showFrame() {
+        for (const part of frameParts) {
+            part.visible = frameVisible;
+        }
+        // The close view of the Moon's gears looks in from behind, so the back dial steps aside
+        backPlate.visible = backShown && frameVisible;
+        stale = true;
+    }
 
     return {
         'update': (state, clocking) => {
             const {angles, outputs} = state;
             for (const gear of gears) {
-                const {carrier} = gearPlace(gear.id);
+                const {body, teeth, carrier} = gearParts[gear.id];
                 const turn = angles[gear.arbor] - (carrier === null ? 0 : angles[carrier]);
-                arborGroups[gear.id].rotation.z = -turn * RADIANS;
-                teethMeshes[gear.id].rotation.z = -clocking[gear.id] * RADIANS;
+                body.rotation.z = -turn * RADIANS;
+                teeth.rotation.z = -clocking[gear.id] * RADIANS;
             }
             for (const [name, group] of Object.entries(carriers)) {
                 group.rotation.z = -angles[name] * RADIANS;
@@ -523,25 +527,17 @@ export function createScene(canvas) {
             for (const [name, follower] of Object.entries(followers)) {
                 follower.rotation.z = -angles[name] * RADIANS;
             }
-            for (const [key] of bodies) {
-                pointers[key].rotation.z = (90 - outputs[key]) * RADIANS;
+            for (const [key, pointer] of Object.entries(pointers)) {
+                pointer.rotation.z = (90 - outputs[key]) * RADIANS;
             }
-            pointers.date.rotation.z = (90 - outputs.date) * RADIANS;
             phaseBall.rotation.x = (180 - outputs.elongation) * RADIANS;
-            for (const [key, loops] of [['metonic', 5], ['saros', 4]]) {
-                const {turner, bar, length} = hands[key];
-                const [inner] = key === 'metonic' ? layoutInfo.metonicDial : layoutInfo.sarosDial;
-                const reach = inner + (length - inner) * outputs[key] / loops;
+            for (const [key, {turner, bar, inner, outer, loops, sense}] of Object.entries(hands)) {
+                const reach = inner + (outer - inner) * outputs[key] / loops;
                 bar.scale.x = reach;
                 bar.position.x = reach / 2;
-                turner.rotation.z = outputs[key] * 2 * Math.PI;
-            }
-            for (const [key, sense] of [['games', -1], ['callippic', 1], ['exeligmos', 1]]) {
-                const {turner, bar, length} = hands[key];
-                bar.scale.x = length;
-                bar.position.x = length / 2;
                 turner.rotation.z = sense * outputs[key] * 2 * Math.PI;
             }
+            stale = true;
         },
 
         'setExplode': (value) => {
@@ -550,26 +546,22 @@ export function createScene(canvas) {
         },
 
         'setView': (name) => {
-            // The close view of the Moon's gears looks in from behind, so the back dial steps aside
             backShown = name !== 'lunar';
-            backPlate.visible = backShown && frameVisible;
+            showFrame();
             const [position, target] = views[name]();
             viewGoal = {'position': new THREE.Vector3(...position), 'target': new THREE.Vector3(...target)};
         },
 
         'setFrameVisible': (visible) => {
             frameVisible = visible;
-            for (const part of frameParts) {
-                part.visible = visible;
-            }
-            backPlate.visible = backShown && visible;
+            showFrame();
         },
 
         'setHighlight': (names) => {
             for (const material of lit) {
-                material.emissive.setHex(material.userData.rest ?? 0x000000);
+                material.emissive.setHex(material.userData.rest);
             }
-            lit = names.flatMap((name) => highlightable[name] ?? []);
+            lit = names.map((name) => materials[name]);
             for (const material of lit) {
                 material.userData.rest ??= material.emissive.getHex();
                 material.emissive.setHex(0x5a3d08);
@@ -581,6 +573,7 @@ export function createScene(canvas) {
                 materials[gear.id].transparent = named.length > 0 && !named.includes(gear.id) && !carrying.has(gear.arbor);
                 materials[gear.id].opacity = materials[gear.id].transparent ? 0.28 : 1;
             }
+            stale = true;
         },
 
         'pick': (clientX, clientY) => {
@@ -603,9 +596,8 @@ export function createScene(canvas) {
                 camera.aspect = width / height;
                 camera.fov = width < height ? 52 : 36;
                 camera.updateProjectionMatrix();
+                stale = true;
             }
-            // The back plate is solid bronze: its engraving does not show through from the front of the closed machine
-            back.visible = backShown && (explode > 0.02 || camera.position.z < 0);
             if (viewGoal !== null) {
                 camera.position.lerp(viewGoal.position, 0.12);
                 controls.target.lerp(viewGoal.target, 0.12);
@@ -613,8 +605,13 @@ export function createScene(canvas) {
                     viewGoal = null;
                 }
             }
-            controls.update();
-            renderer.render(scene, camera);
+            // The controls report whether the camera has moved
+            if (controls.update() || stale) {
+                // The back plate is solid bronze: its engraving does not show through from the front of the closed machine
+                back.visible = backShown && (explode > 0.02 || camera.position.z < 0);
+                renderer.render(scene, camera);
+                stale = false;
+            }
         },
 
         'cancelView': () => {

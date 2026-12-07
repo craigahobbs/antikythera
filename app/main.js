@@ -45,6 +45,12 @@ function setPlaying(playing) {
 }
 
 
+function stepDays(days) {
+    setPlaying(false);
+    machine.turns += days / TROPICAL_YEAR;
+}
+
+
 // Readouts
 function rows(listId, entries) {
     const list = byId(listId);
@@ -179,14 +185,8 @@ byId('play').addEventListener('click', () => {
 byId('speed').addEventListener('change', () => {
     machine.stopAt = null;
 });
-byId('stepBack').addEventListener('click', () => {
-    setPlaying(false);
-    machine.turns -= 1 / TROPICAL_YEAR;
-});
-byId('stepOn').addEventListener('click', () => {
-    setPlaying(false);
-    machine.turns += 1 / TROPICAL_YEAR;
-});
+byId('stepBack').addEventListener('click', () => stepDays(-1));
+byId('stepOn').addEventListener('click', () => stepDays(1));
 byId('setNow').addEventListener('click', () => {
     setPlaying(false);
     setMachine(todayJulianDay());
@@ -230,8 +230,7 @@ crank.addEventListener('keydown', (event) => {
     const step = {'ArrowRight': 1, 'ArrowUp': 1, 'ArrowLeft': -1, 'ArrowDown': -1}[event.key];
     if (step) {
         event.preventDefault();
-        setPlaying(false);
-        machine.turns += step / TROPICAL_YEAR;
+        stepDays(step);
     }
 });
 
@@ -298,11 +297,15 @@ if (!seenHelp) {
 }
 
 
-// The loop
+// The loop. The machine is worked only when its setting or its turns have changed, and the readout
+// follows at most eight times a second.
 setMachine(todayJulianDay());
 scene.setView('front');
 let lastTime = null;
 let lastReadout = 0;
+let shownSetting = null;
+let shownTurns = null;
+let unread = null;
 function frame(time) {
     const elapsed = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, 0.1);
     lastTime = time;
@@ -315,11 +318,16 @@ function frame(time) {
             byId('speed').value = '7';
         }
     }
-    const state = mechanismState(machine.setting, machine.turns);
-    scene.update(state, machine.clocking);
-    if (time - lastReadout > 120) {
+    if (machine.setting !== shownSetting || machine.turns !== shownTurns) {
+        shownSetting = machine.setting;
+        shownTurns = machine.turns;
+        unread = mechanismState(machine.setting, machine.turns);
+        scene.update(unread, machine.clocking);
+    }
+    if (unread !== null && time - lastReadout > 120) {
         lastReadout = time;
-        showReadout(state);
+        showReadout(unread);
+        unread = null;
     }
     scene.render();
     window.requestAnimationFrame(frame);

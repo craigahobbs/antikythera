@@ -43,7 +43,7 @@ import antikythera_layout as L
 import antikythera_sim as S
 
 ALPHA = math.radians(20)
-PIN, PIN_FREE, PIN_PRESS = 3.0, 3.3, 3.0       # steel pin, running bore, press-fit hole (mm)
+PIN_FREE, PIN_PRESS = 3.3, 3.0                 # running bore and press-fit hole for the 3 mm steel pins (mm)
 HEX_AF, HEX_BORE_AF = 6.0, 6.2                 # sleeve across flats, gear bore across flats
 SMALL_PIN = 2.0                                # pin for pin-and-slot pairs
 
@@ -88,9 +88,8 @@ def circle(r, c=(0, 0), n=48):
     return Point(c).buffer(r, quad_segs=n // 4)
 
 
-def slot(r1, r2, w, ang=0.0):
-    sh = unary_union([box(r1, -w / 2, r2, w / 2), circle(w / 2, (r1, 0)), circle(w / 2, (r2, 0))])
-    return affinity.rotate(sh, math.degrees(ang), origin=(0, 0))
+def slot(r1, r2, w):
+    return unary_union([box(r1, -w / 2, r2, w / 2), circle(w / 2, (r1, 0)), circle(w / 2, (r2, 0))])
 
 
 def extrude(poly, h, z0=0.0):
@@ -136,7 +135,7 @@ def main():
     for pre, pl in (("ma", "Mars"), ("ju", "Jupiter"), ("sa", "Saturn")):
         o, d = S9o[pl][0] * k, S9o[pl][1] * k
         pin_feat[pre + "6"] = ("slot", d - o - 0.8, d + o + 0.8)
-    moon_offset = 1.1 * k                       # axis offset of the lunar pin-and-slot, 1.1 mm originally
+    moon_offset = S.MOON_OFFSET * k
     rk = moon_offset / S.E_MOON
     pin_feat["k1"] = ("pin", rk)
     pin_feat["k2"] = ("slot", rk - moon_offset - 0.8, rk + moon_offset + 0.8)
@@ -211,7 +210,6 @@ def main():
         br = min(hub_r, info["rf"] - 0.3)
         if boss_h > 0 and br > (HEX_BORE_AF / math.sqrt(3) + 1.0) and g not in pin_feat and not compound:
             meshes.append(extrude(circle(br).difference(bore), boss_h + 0.01, T - 0.01))
-        profiles[g] = (poly, info)
         if compound:
             profiles[g] = (poly, info, body2d)
             continue
@@ -344,12 +342,11 @@ def main():
           f"{len(holes)} pin holes, {len(screws)} screw holes")
     print(f"Tooth sweep on {len(worst)} meshing pairs: worst overlap {worst[0][0]:.4f} mm2 ({worst[0][1]}~{worst[0][2]})")
     tl = sorted((profiles[g][1]["tip_land"], g) for g in profiles)
-    print(f"Thinnest tooth tips: " + ", ".join(f"{g} {t_:.2f} mm" for t_, g in tl[:4]))
-    print(f"Profile-shifted pinions: " + ", ".join(f"{g} ({L.Z[g]}t, {shift[g]:+.2f})" for g in shift if shift[g] > 0))
+    print("Thinnest tooth tips: " + ", ".join(f"{g} {t_:.2f} mm" for t_, g in tl[:4]))
+    print("Profile-shifted pinions: " + ", ".join(f"{g} ({L.Z[g]}t, {shift[g]:+.2f})" for g in shift if shift[g] > 0))
     print("PROBLEMS: " + ("none" if not problems else ""))
     for p in problems:
         print("  -", p)
-    return profiles, meta
 
 
 if __name__ == "__main__":

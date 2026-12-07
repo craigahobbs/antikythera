@@ -28,7 +28,7 @@
         <article>
             <pre class="prettyprint source linenums"><code>/** @module lib/dials */
 
-import {calendarDate, norm180, norm360} from './astro.js';
+import {RADIANS, calendarDate, norm180, norm360} from './astro.js';
 
 
 /** The signs of the zodiac, from the spring equinox */
@@ -148,7 +148,7 @@ export function moonPhase(elongation) {
     const names = ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
         'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
     const name = names[Math.floor(norm360(wrapped + 22.5) / 45)];
-    const lit = (1 - Math.cos(wrapped * Math.PI / 180)) / 2;
+    const lit = (1 - Math.cos(wrapped * RADIANS)) / 2;
     return {name, lit, 'text': `${name} (${Math.round(lit * 100)}% lit)`};
 }
 
@@ -163,7 +163,7 @@ export function moonPhase(elongation) {
  *     Moon's distance from the Sun's path in degrees
  */
 export function eclipseCheck(outputs) {
-    const latitude = MOON_TILT * Math.sin((outputs.moon - outputs.node) * Math.PI / 180);
+    const latitude = MOON_TILT * Math.sin((outputs.moon - outputs.node) * RADIANS);
     const fromNew = Math.abs(norm180(outputs.moon - outputs.sun));
     const fromFull = 180 - fromNew;
     let kind = null;
