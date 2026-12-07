@@ -233,9 +233,12 @@ original. The main wheel comes out 240 mm across, and the back plate about 31 by
 Please read this before you print. **Release 0.1 is the gear set, not yet the whole machine.**
 
 - It contains 66 of the 69 gears, the sleeves and spacers that join them, and a test board with a
-  hole for every axle behind the main wheel, so the back gear trains can be stacked and turned.
+  hole for every axle behind the main wheel, so those gears can be stacked and turned by hand as a
+  test. Only the calendar's gears are complete; the Moon and eclipse gears stop where parts are
+  still missing.
 - Not designed yet: the three crown gears, the plates that carry the planet gears, the pointers,
-  dials, case and handle.
+  dials, case and handle. So a print of this release cannot be operated: there is no handle to
+  turn it and nothing to read.
 - Nothing has been test-printed. The shapes were checked by computer only. The zip includes a
   small test piece to print first, and a parts list.
 
