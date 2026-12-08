@@ -3,7 +3,7 @@
     "name": "antikythera",
     "version": "0.1.0",
     "private": true,
-    "description": "A printable, working reconstruction of the Antikythera mechanism: papers, 3D model and parts",
+    "description": "The Antikythera mechanism, rebuilt from the published research: a working browser model, 3D-printable parts, and papers that grade every claim",
     "keywords": [
         "antikythera",
         "antikythera-mechanism",
