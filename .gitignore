@@ -5,3 +5,9 @@
 /jsdoc.json
 /package-lock.json
 __pycache__/
+/research/.coverage
+/research/Makefile.base
+/research/build/
+/research/dist/
+/research/pylintrc
+/research/src/*.egg-info/

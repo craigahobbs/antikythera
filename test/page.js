@@ -1,5 +1,5 @@
 // A page and a renderer for testing the application without a browser. jsdom supplies the page of
-// app/index.html. What jsdom lacks is added here, each as plainly as the tests allow: canvas text
+// static/app/index.html. What jsdom lacks is added here, each as plainly as the tests allow: canvas text
 // is recorded and not drawn, the size of the view is set by the test, and animation frames run
 // when the test asks for them.
 
@@ -51,7 +51,7 @@ export function testRenderer(canvas) {
  *     and "frame", a function that runs the next animation frame at a time in milliseconds
  */
 export function testPage({url = 'https://craigahobbs.github.io/antikythera/app/', narrow = false} = {}) {
-    const {window} = new JSDOM(readFileSync(new URL('../app/index.html', import.meta.url), 'utf-8'), {url});
+    const {window} = new JSDOM(readFileSync(new URL('../static/app/index.html', import.meta.url), 'utf-8'), {url});
     const {document} = window;
     const view = document.getElementById('view');
     const frames = [];

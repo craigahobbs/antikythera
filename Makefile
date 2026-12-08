@@ -1,6 +1,6 @@
-# The published site (make gh-pages): the papers at the root, the 3D application at /app/, the
-# package's API documentation at /doc/, the research scripts and data at /research/, and the
-# printable parts at /downloads/
+# The published site (make gh-pages): the papers (static/paper/) at the root, the 3D application
+# (static/app/) at /app/, the package's API documentation at /doc/, the research programs and data
+# at /research/, and the printable parts (static/downloads/) at /downloads/
 GHPAGES_SRC := build/site/
 
 
@@ -28,37 +28,43 @@ include Makefile.base
 
 clean:
 	rm -rf Makefile.base jsdoc.json eslint.config.js
+	$(MAKE) -C research clean
 
 
 help:
-	@echo '            [parts|run|site]'
+	@echo '            [parts|research|run|site]'
 
 
-# The design checks: the gear trains against their published periods (the simulator), then every printable part built
-# into build/parts/ and tested (the parts generator). It fails if a check fails, and "make commit" runs it.
-# PARTS_ARGS adds arguments, for example PARTS_ARGS='--zip ../downloads/antikythera-parts-v0.3.zip'.
-build/venv.build: research/requirements.txt
-	python3 -m venv build/venv
-	build/venv/bin/pip install -q -r research/requirements.txt
-	touch $@
+# The Python programs in research/ are a python-build package of their own. Its "make commit" runs its tests, lint and
+# 100% coverage; the tests build every printable part and run the design checks, and fail if a check fails.
+.PHONY: research
+commit: research
+research:
+	$(MAKE) -C research commit
 
+superclean:
+	$(MAKE) -C research superclean
+
+
+# Build the printable parts into build/parts/ with the design checks. PARTS_ARGS adds arguments, for example
+# PARTS_ARGS='--zip ../static/downloads/antikythera-parts-v0.3.zip' to pack a release.
 .PHONY: parts
-commit: parts
-parts: build/venv.build
-	cd research && ../build/venv/bin/python antikythera_sim.py --module 0.92 > ../build/sim.txt || (cat ../build/sim.txt; false)
-	cd research && ../build/venv/bin/python antikythera_parts.py$(if $(PARTS_ARGS), $(PARTS_ARGS))
+parts:
+	$(MAKE) -C research build/venv/system.build
+	cd research && build/venv/system/bin/python3 -m antikythera.parts$(if $(PARTS_ARGS), $(PARTS_ARGS))
 
 
 # The site: the papers, the application with the package and its two runtime dependencies beside
-# it, the API documentation, the research files and the printable parts
+# it, the API documentation, the research programs and data, and the printable parts
 .PHONY: site
 commit: site
 _gh-pages: site
 site: doc
 	rm -rf build/site
-	mkdir -p build/site/doc build/site/three/build build/site/three/examples/jsm/controls build/site/picovox
-	cp -R paper/* app lib research downloads build/site/
-	rm -rf build/site/research/__pycache__
+	mkdir -p build/site/doc build/site/research build/site/three/build build/site/three/examples/jsm/controls build/site/picovox
+	cp -R static/paper/* static/app static/downloads lib build/site/
+	cp -R research/Makefile research/pyproject.toml research/*.csv research/*.json research/*.md research/src build/site/research/
+	find build/site/research \( -name __pycache__ -o -name '*.egg-info' \) -prune -exec rm -rf {} +
 	cp -R build/doc/* build/site/doc/
 	cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js build/site/three/build/
 	cp node_modules/three/examples/jsm/controls/OrbitControls.js build/site/three/examples/jsm/controls/

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antikythera-research"
+version = "0.3.0"
+description = "The research programs behind a printable reconstruction of the Antikythera mechanism"
+license = "MIT"
+authors = [
+    {name = "Craig A. Hobbs"}
+]
+dependencies = [
+    "ephem == 4.2.1",
+    "manifold3d == 3.5.5",
+    "mapbox_earcut == 2.1.0",
+    "numpy == 2.5.5",
+    "shapely == 2.2.0",
+    "trimesh == 5.2.2"
+]
+
+[project.urls]
+Homepage = "https://github.com/craigahobbs/antikythera"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["antikythera"]
+
+[tool.setuptools.package-data]
+antikythera = ["LICENSE_DEJAVU", "dejavu_sans_bold.json"]

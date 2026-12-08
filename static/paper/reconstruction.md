@@ -192,7 +192,7 @@ for eclipses of the Sun, with 17 cells carrying both.
 The scheme fits every surviving mark and the letter lists of the five surviving back-plate
 paragraphs, which are also given here from that edition. This project rebuilt the paper's rule
 for the Moon's latitude and confirmed that it puts the 28 solar letters in the order the paper
-lists them; the check is [research/eclipse_marks.py](research/eclipse_marks.py). Hours for the
+lists them; the check is [eclipse_marks.py](research/src/antikythera/eclipse_marks.py). Hours for the
 lost marks are not restored there or here.
 
 **Could be wrong if.** Another scheme fits the same evidence. Freeth 2014 has 51 marks and
@@ -501,7 +501,8 @@ The thresholds are the simulator's own and are stated in its source.
 The layout program finds no collision among the 69 gears, their axles, the eight pillars and the
 swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 309 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
-finds no interference.
+finds no interference, and confirms that the axles of each pair stand the distance apart that
+their teeth need.
 
 Since release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
 48 steel pins, and puts them together as a machine that moves the way the gear trains require,
@@ -509,7 +510,9 @@ each gear turned to the exact angle its teeth demand. It moves that machine to 1
 spread over 76 years and, in every one, tests each piece against every piece that moves
 against it, looking for two that occupy the same space. It finds none.
 The test was itself tested: a gear turned half a tooth out of place, and posts put where a
-wheel passes, were both reported. The generator also confirms that every axle of the assembled
+wheel passes, were both reported. Since then the checks are tested every time the programs
+change: faults are planted in a copy of the design (an axle moved, teeth too fat or too thin, a
+hole too wide, a wrong gear ratio, a print bed too small) and each must be reported. The generator also confirms that every axle of the assembled
 machine turns at the rate in the gear table, and that every gear is stopped from sliding along
 its axle, apart from the few gears that push onto their sleeves and stay by friction. The two bevel gears of the
 Moon-phase ball have simplified teeth and are left out of the collision test.
@@ -625,6 +628,14 @@ during the project.
 14. **Small points.** The paper gave one turn of the handle as 78 days; it is 78.6, so about
    79. This record's instructions for reproducing the numbers included a step that replaces
    the design; it was removed.
+15. **Design programs.** The programs that make the gear table, the layout and the printable
+   parts were put under test, which they had not been, with faults planted in the design to
+   see that each check catches one. Three things were found and corrected. Nothing checked
+   that the axles of two meshing gears stand the distance apart that their teeth need: an axle
+   moved 2 mm was reported only because one of its gears then struck a neighbor. That is now a
+   check of its own. A solid turned inside out would have passed the collision test, touching
+   nothing. And the list of close passes between moving pieces had stopped working in release
+   0.3. The parts did not change: every file is identical to release 0.3.
 
 
 ## 10. How to Dispute This Record
@@ -641,7 +652,7 @@ The quickest ways to show that something here is wrong:
 - **Eclipse marks.** Compare the 49 marks on the inscriptions page with section 2.4 and Table 5
   of Iversen and Jones 2019, or argue for another scheme.
 - **Day counts.** Recompute section 6 with other readings of the front cover numbers. The
-  program is [research/antikythera_sim.py](research/antikythera_sim.py).
+  program is [sim.py](research/src/antikythera/sim.py).
 - **Gears.** Check any tooth count in section 8 against Table S8 and Figures S21 and S23 of the
   2021 Supplementary Information.
 - **Fit.** Rerun the layout with tooth sizes measured from the fragments in place of the uniform
@@ -651,19 +662,21 @@ To reproduce the numbers:
 
 ~~~
 cd research
-python3 antikythera_sim.py --module 0.92
-python3 antikythera_parts.py
-python3 export_js.py
+make commit
+build/venv/system/bin/python3 -m antikythera.sim
+build/venv/system/bin/python3 -m antikythera.parts
+build/venv/system/bin/python3 -m antikythera.export_js
 ~~~
 
-These three read the layout stored in `layout.csv` and `layout_meta.json` and give the same
+`make commit` installs what the programs need (numpy, shapely, trimesh, mapbox-earcut, manifold3d
+and ephem) and runs their tests, which build every part and run every check described above. The
+three programs read the layout stored in `layout.csv` and `layout_meta.json` and give the same
 results on any computer. The layout itself came from
-`antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250`. That program searches at
+`antikythera.layout --scale 1.85 --min-module 0.92 --bed 250`. That program searches at
 random and settles on a different, equally valid arrangement on a different computer, so
-running it again replaces the design and the printable parts no longer match it.
+running it again makes a different design, which the printable parts would no longer match.
 
-The simulator needs Python with numpy and ephem. The JavaScript tests run with `make commit` in
-the project repository.
+The JavaScript tests run with `make commit` in the project repository.
 
 
 ## 11. References

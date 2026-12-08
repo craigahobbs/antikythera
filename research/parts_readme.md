@@ -183,11 +183,12 @@ positions. It now tests every pair in all 120.
 
 ## Regenerating
 
-From the `source` folder, with Python 3 and `numpy`, `shapely`, `trimesh`, `mapbox-earcut`,
-`manifold3d` and `matplotlib`:
+From the `source` folder, with Python 3:
 
-    python3 antikythera_parts.py
+    pip install .
+    python3 -m antikythera.parts
 
-The parts are drawn from `layout.csv` and `layout_meta.json` as they are. Do not rerun
-`antikythera_layout.py` first: its search gives a different arrangement on different
+That installs `numpy`, `shapely`, `trimesh`, `mapbox-earcut`, `manifold3d` and `ephem`, and
+writes the parts to a `build/parts` folder beside `source`. The parts are drawn from `layout.csv`
+and `layout_meta.json` as they are. Do not rerun the layout program (`antikythera.layout`) first: its search gives a different arrangement on different
 computers, and these parts belong to this one.

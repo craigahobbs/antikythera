@@ -3,7 +3,7 @@
 Antikythera mechanism: gear layout, layer stack and collision check.
 
 Works at the original scale (mm) and multiplies by --scale for the printed size.
-Gear data come from antikythera_sim.py. Sizes and positions use:
+Gear data come from sim.py. Sizes and positions use:
   * measured pitch radii of the surviving gears (Freeth et al. 2021, Table S8),
     averaged within each set of meshing gears so that a set shares one module
     (needed for modern involute teeth);
@@ -16,15 +16,20 @@ angles on the CP) are found here by search, subject to: exact mesh distances,
 no two gears overlapping in a layer, no arbor passing through another gear,
 both back dials on the vertical centre line, and the published stack order.
 
-Outputs: layout.csv, layout.png / layout.svg, and a printed report.
-Usage:  python3 antikythera_layout.py [--scale 2.0] [--iters 40000]
+Outputs: layout.csv, layout_meta.json and the picture layout.svg (in the --out folder), and a printed report.
+The search does not give the same result on every machine: write to a folder of its own (--out), not over a
+layout.csv and layout_meta.json that parts have been made from.
+Usage:  python3 -m antikythera.layout [--scale 2.0] [--iters 40000] [--out FOLDER]
 """
 import argparse
 import csv
+import json
 import math
+import os
 import random
+from xml.sax.saxutils import escape
 
-import antikythera_sim as S
+from . import sim as S
 
 CL = 0.4          # clearance between parts that must not touch, original mm
 SHAFT = 1.25      # arbor radius, original mm
@@ -128,33 +133,35 @@ SPOKE = {"A": 60.0, "B": -30.0, "C": -120.0, "D": 150.0}   # degrees, seen from 
 
 
 class Model:
-    """A set of parts placed in layers; computes collision penalties."""
+    """A set of parts placed in layers; computes collision penalties. `shaft` is the arbor radius and `cl` the
+    clearance between parts that must not touch (original mm)."""
 
-    def __init__(self):
+    def __init__(self, shaft=SHAFT, cl=CL):
         self.parts = []
         self.pen_extra = 0.0
         self.soft = 0.0
+        self.info = {}
+        self.r_shaft = shaft
+        self.cl = cl
 
     def gear(self, g, pos, layer, axis):
-        self.parts.append(dict(n=g, p=pos, r=rt(g), lo=layer, hi=layer, ax=axis, k="gear"))
+        self.parts.append({"n": g, "p": pos, "r": rt(g), "lo": layer, "hi": layer, "ax": axis, "k": "gear"})
 
     def disk(self, name, pos, r, layer, axis, kind="zone"):
-        self.parts.append(dict(n=name, p=pos, r=r, lo=layer, hi=layer, ax=axis, k=kind))
+        self.parts.append({"n": name, "p": pos, "r": r, "lo": layer, "hi": layer, "ax": axis, "k": kind})
 
     def shaft(self, name, pos, lo, hi, axis, r=None):
-        self.parts.append(dict(n=name, p=pos, r=SHAFT if r is None else r, lo=min(lo, hi), hi=max(lo, hi), ax=axis, k="shaft"))
+        self.parts.append({"n": name, "p": pos, "r": self.r_shaft if r is None else r, "lo": min(lo, hi), "hi": max(lo, hi),
+                           "ax": axis, "k": "shaft"})
 
     def sector(self, name, layer, direction, half, rmax, axis):
-        self.parts.append(dict(n=name, p=(0, 0), r=rmax, lo=layer, hi=layer, ax=axis, k="sector",
-                               dir=direction, half=half))
+        self.parts.append({"n": name, "p": (0, 0), "r": rmax, "lo": layer, "hi": layer, "ax": axis, "k": "sector",
+                           "dir": direction, "half": half})
 
     def collisions(self):
         out = []
-        P = self.parts
-        for i in range(len(P)):
-            a = P[i]
-            for j in range(i + 1, len(P)):
-                b = P[j]
+        for i, a in enumerate(self.parts):
+            for b in self.parts[i + 1:]:
                 if a["hi"] < b["lo"] or b["hi"] < a["lo"] or a["ax"] == b["ax"]:
                     continue
                 if a["k"] == "shaft" and b["k"] == "shaft":
@@ -169,10 +176,10 @@ class Model:
                     if rho - o["r"] > s["r"] or rho < 1e-6:
                         continue
                     ang = abs((math.degrees(math.atan2(o["p"][1], o["p"][0])) - s["dir"] + 180) % 360 - 180)
-                    need = s["half"] + math.degrees(math.asin(min(1.0, (o["r"] + CL + 1.0) / rho)))
+                    need = s["half"] + math.degrees(math.asin(min(1.0, (o["r"] + self.cl + 1.0) / rho)))
                     over = (need - ang) * math.radians(1) * rho
                 else:
-                    over = a["r"] + b["r"] + CL - dist(a["p"], b["p"])
+                    over = a["r"] + b["r"] + self.cl - dist(a["p"], b["p"])
                 if over > 1e-6:
                     out.append((over, a["n"], b["n"], max(a["lo"], b["lo"])))
         return out
@@ -192,9 +199,9 @@ LZ = {"b1": 3, "F1": 2, "F2": 1, "B1": -1, "B2": -2, "B3": -3, "B4": -4, "B5": -
 BACKPLATE = -8
 
 
-def build_back(x):
+def build_back(x, shaft=SHAFT, cl=CL):
     v = dict(zip(BACK_VARS, x))
-    m = Model()
+    m = Model(shaft, cl)
     B = (0.0, 0.0)
     N, Gp = (0.0, v["yN"]), (0.0, -v["yG"])
     E = pol(cd("e1", "b3"), v["thE"])
@@ -229,7 +236,7 @@ def build_back(x):
     span["b"] = (LZ["B1"], 4)                      # Moon arbor: from b3 forward to the front dial
     for ax, (lo, hi) in span.items():
         m.shaft("arbor " + ax, pos["B" if ax == "b" else "E" if ax == "e" else ax], lo, hi, ax,
-                r=2.5 * SHAFT / 1.25 if ax in ("b", "e") else SHAFT)
+                r=2.5 * shaft / 1.25 if ax in ("b", "e") else shaft)
     # lunar pin-and-slot gears sweep an annulus around axis e in B5 and B6
     sweep = cd("e5", "k1") + rt("k2")
     m.disk("k1 sweep", E, sweep, LZ["B5"], "e")
@@ -248,8 +255,8 @@ def build_back(x):
               + 0.02 * (rout_m + rout_s)
               + 0.05 * max(abs(p[0]) for p in pos.values())
               + (0 if zhi == "B1" else 2))
-    m.info = dict(pos=pos, lay=lay, rin_m=rin_m, rout_m=rout_m, rin_s=rin_s, rout_s=rout_s, gap=gap,
-                  sweep=sweep, layers_behind=7 if zhi == "B7" else 6)
+    m.info = {"pos": pos, "lay": lay, "rin_m": rin_m, "rout_m": rout_m, "rin_s": rin_s, "rout_s": rout_s, "gap": gap,
+              "sweep": sweep, "layers_behind": 7 if zhi == "B7" else 6}
     return m
 
 
@@ -274,9 +281,13 @@ def tube_r(n):                 # nested tubes at the central axis, original mm
     return 2.0 + 0.5 * n
 
 
-def build_front(x):
+def apart(a, b):               # the angle between two directions, degrees, 0 to 180
+    return abs((a - b + 180) % 360 - 180)
+
+
+def build_front(x, shaft=SHAFT, cl=CL):
     v = dict(zip(FRONT_VARS, x))
-    m = Model()
+    m = Model(shaft, cl)
     c = (0.0, 0.0)
     extra = 0.0
     # --- b1 to Strap
@@ -285,8 +296,10 @@ def build_front(x):
     DRE = pol(cd("f49", "dr2"), SPOKE["B"])
     ME2 = pol(S9["Mercury"][0], v["thME"])
     VE2 = pol(S9["Venus"][0], v["thVE"])
-    MEI, e = meet(ME1, cd("me3", "me4"), ME2, cd("me4", "me5"), v["sMEI"]); extra += e
-    VEI, e = meet(VE1, cd("ve3", "ve4"), VE2, cd("ve4", "r1"), v["sVEI"]); extra += e
+    MEI, e = meet(ME1, cd("me3", "me4"), ME2, cd("me4", "me5"), v["sMEI"])
+    extra += e
+    VEI, e = meet(VE1, cd("ve3", "ve4"), VE2, cd("ve4", "r1"), v["sVEI"])
+    extra += e
     sdir = SPOKE["B"] + (11 if v["strap"] > 0 else -11)
     for g, p, la, ax in (("f51", c, "s1", "b"), ("me2", ME1, "s1", "ME1"), ("ve2", VE1, "s1", "VE1"),
                          ("f49", c, "s2", "b"), ("dr2", DRE, "s2", "DRE"),
@@ -336,7 +349,8 @@ def build_front(x):
     b_ = X52[0] * ua[0] + X52[1] * ua[1]
     disc = b_ * b_ - (X52[0] ** 2 + X52[1] ** 2 - r52 ** 2)
     if disc < 0:
-        extra += math.sqrt(-disc); disc = 0
+        extra += math.sqrt(-disc)
+        disc = 0
     tsu = b_ + (1 if v["sSU"] > 0 else -1) * math.sqrt(disc)
     if tsu < 20:
         extra += 20 - tsu
@@ -348,7 +362,8 @@ def build_front(x):
             ("Mars", "C", "ma3", "ma4", "ma5", "ma6", "ma7", X64, "aMA", "sMAI")):
         P6 = pol(cd(g6, g7), SPOKE[spoke])
         P5 = add(P6, pol(S9o[pl][0], v[avar]))
-        PI, e = meet(carrier, cd(g3, g4), P5, cd(g4, g5), v[svar]); extra += e
+        PI, e = meet(carrier, cd(g3, g4), P5, cd(g4, g5), v[svar])
+        extra += e
         out[pl] = (P5, P6, PI)
     zout = {"Mars": "c2", "Jupiter": "c3", "Saturn": "c4"}
     # A pin gear need not sit next to its slot gear: its pin can pass through a layer in between.
@@ -366,7 +381,7 @@ def build_front(x):
         m.gear(pre + "5", P5, zt, pre + "5")
         m.gear(pre + "6", P6, zo, pre + "5")          # same stepped stud as the pin gear
         m.gear(pre + "7", c, zo, "b")
-        m.shaft("stud " + pl, P5, min(zt, zo), FZ["cp"], pre + "5", r=SHAFT + S9o[pl][0] / 2)
+        m.shaft("stud " + pl, P5, min(zt, zo), FZ["cp"], pre + "5", r=shaft + S9o[pl][0] / 2)
         for zz in range(min(zt, zo) + 1, max(zt, zo)):
             m.disk(pl + " pin path", P5, S9o[pl][1] + 1.0, zz, pre + "5")
         m.shaft("arbor " + pre + "I", PI, zt, FZ["cp"], pre + "I")
@@ -388,19 +403,21 @@ def build_front(x):
             lim = R_B1 if p_["lo"] <= FZ["s9"] else R_CP
             extra += max(0.0, math.hypot(*p_["p"]) + p_["r"] - lim)
     m.pen_extra = 20 * extra
-    ang = lambda a_, b_: abs((a_ - b_ + 180) % 360 - 180)
-    m.soft = 0.02 * (ang(v["thME"], SPOKE["B"]) + ang(v["thVE"], SPOKE["D"]))   # as in the paper's figures
-    m.info = dict(pos=dict(ME1=ME1, MEI=MEI, ME2=ME2, VE1=VE1, VEI=VEI, VE2=VE2, DRE=DRE, X52=X52, X64=X64,
-                           SUE=SUE, **{f"{k}5": o[0] for k, o in out.items()},
-                           **{f"{k}6": o[1] for k, o in out.items()}, **{f"{k}I": o[2] for k, o in out.items()}),
-                  ztrain=ztrain, zout=zout, sdir=sdir, sun_i=tsu, pillars=pill)
+    m.soft = 0.02 * (apart(v["thME"], SPOKE["B"]) + apart(v["thVE"], SPOKE["D"]))   # as in the paper's figures
+    m.info = {"pos": {"ME1": ME1, "MEI": MEI, "ME2": ME2, "VE1": VE1, "VEI": VEI, "VE2": VE2, "DRE": DRE, "X52": X52, "X64": X64,
+                      "SUE": SUE, **{f"{k}5": o[0] for k, o in out.items()},
+                      **{f"{k}6": o[1] for k, o in out.items()}, **{f"{k}I": o[2] for k, o in out.items()}},
+              "ztrain": ztrain, "zout": zout, "sdir": sdir, "sun_i": tsu, "pillars": pill}
     return m
 
 
 # ---------------------------------------------------------------------------
 def search(build, bounds, iters, seed):
     rnd = random.Random(seed)
-    cost = lambda x: (lambda mm: 1000 * mm.penalty() + mm.soft)(build(x))
+
+    def cost(x):
+        mm = build(x)
+        return 1000 * mm.penalty() + mm.soft
     best = None
     for _ in range(6):
         x = [rnd.uniform(a, b) for a, b in bounds]
@@ -433,64 +450,147 @@ def report(name, m, k):
     col = m.collisions()
     print(f"\n=== {name} ===")
     print(f"parts checked: {len(m.parts)}; collisions: {len(col)}; closure or boundary error: {m.pen_extra/20:.3f} mm")
-    for over, a, b, z in sorted(col, reverse=True)[:8]:
+    for over, a, b, _ in sorted(col, reverse=True)[:8]:
         print(f"   overlap {over:5.2f} mm ({over*k:5.2f} printed): {a} / {b}")
     return len(col), m.pen_extra
 
 
-def draw(back, front, k, path):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Circle, Wedge, Rectangle
-    cmap = plt.get_cmap("viridis")
-    fig, axs = plt.subplots(1, 3, figsize=(19, 9.6), gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0]))
+# ---------------------------------------------------------------------------
+# The picture: an SVG file of three panels, written as plain text. Lengths on the page are in px; the parts are
+# given in printed mm with y up, and each panel maps them into its box at one scale.
+# ---------------------------------------------------------------------------
+VIRIDIS = ("#440154", "#482475", "#414487", "#355f8d", "#2a788e", "#21918c", "#22a884", "#44bf70", "#7ad151", "#bddf26",
+           "#fde725")                   # the viridis color map at 0, 0.1, ... 1
+PAGE_W, PAGE_H = 1900, 960
+PANEL_W, PANEL_H = 560, 850             # the most room that a panel takes
+PANEL_LEFT, PANEL_TOP, PANEL_STEP = 55, 70, 620
+TICK = 50                               # printed mm between the marks on a panel's edges
+DIAL = 'fill="none" stroke="#d62728" stroke-width="1.4" stroke-dasharray="1.4 2.3"'
+SUBDIAL = 'fill="none" stroke="#d62728" stroke-width="1.1" stroke-dasharray="1.1 1.8"'
+PLATE = 'fill="none" stroke="gray" stroke-width="1.7"'
 
-    def parts(ax, m, layers, title, zmin, zmax):
+
+def viridis(t):
+    """The viridis color at t (0 to 1) as "#rrggbb", by linear interpolation in the table."""
+    t = min(1.0, max(0.0, t)) * (len(VIRIDIS) - 1)
+    i = min(int(t), len(VIRIDIS) - 2)
+    lo, hi = ([int(c[j:j + 2], 16) for j in (1, 3, 5)] for c in VIRIDIS[i:i + 2])
+    return "#" + "".join(f"{round(u + (v - u) * (t - i)):02x}" for u, v in zip(lo, hi))
+
+
+def svg_text(kind, x, y, lines, size, fill="black", anchor="middle"):
+    """An SVG text element of one or more lines, centered on the height y."""
+    spans = "".join(f'<tspan x="{x:.2f}" dy="{dy:g}em">{escape(str(t))}</tspan>'
+                    for dy, t in zip([(1 - len(lines)) / 2] + [1] * len(lines), lines))
+    return (f'<text class="{kind}" x="{x:.2f}" y="{y:.2f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
+            f'dominant-baseline="central">{spans}</text>')
+
+
+class Panel:
+    """One panel of the picture: a box on the page that shows the printed mm x0 to x1 by y0 to y1 (`lim`). Shapes are
+    cut off at the box; lettering lies over all the shapes."""
+
+    def __init__(self, column, lim, title):
+        self.column, self.lim, self.title = column, lim, title
+        x0, x1, y0, y1 = lim
+        self.s = min(PANEL_W / (x1 - x0), PANEL_H / (y1 - y0))          # px per printed mm
+        self.w, self.h = (x1 - x0) * self.s, (y1 - y0) * self.s
+        self.left = PANEL_LEFT + column * PANEL_STEP + (PANEL_W - self.w) / 2
+        self.top = PANEL_TOP + (PANEL_H - self.h) / 2
+        self.shapes = []
+        self.texts = []
+
+    def at(self, p):
+        return (self.left + (p[0] - self.lim[0]) * self.s, self.top + (self.lim[3] - p[1]) * self.s)
+
+    def circle(self, kind, p, r, style):
+        x, y = self.at(p)
+        self.shapes.append(f'<circle class="{kind}" cx="{x:.2f}" cy="{y:.2f}" r="{r * self.s:.2f}" {style}/>')
+
+    def rect(self, kind, p, w, h, style):                 # p is the corner with the least x and y
+        x, y = self.at((p[0], p[1] + h))
+        self.shapes.append(f'<rect class="{kind}" x="{x:.2f}" y="{y:.2f}" width="{w * self.s:.2f}" height="{h * self.s:.2f}" {style}/>')
+
+    def line(self, kind, p, q, style):
+        (xa, ya), (xb, yb) = self.at(p), self.at(q)
+        self.shapes.append(f'<line class="{kind}" x1="{xa:.2f}" y1="{ya:.2f}" x2="{xb:.2f}" y2="{yb:.2f}" {style}/>')
+
+    def wedge(self, kind, r, deg0, deg1, style):          # about the origin, counterclockwise from deg0 to deg1
+        (x, y), (xa, ya), (xb, yb) = self.at((0, 0)), self.at(pol(r, deg0)), self.at(pol(r, deg1))
+        self.shapes.append(f'<path class="{kind}" d="M{x:.2f} {y:.2f} L{xa:.2f} {ya:.2f} A{r * self.s:.2f} {r * self.s:.2f} 0 '
+                           f'{int(deg1 - deg0 > 180)} 0 {xb:.2f} {yb:.2f} Z" {style}/>')
+
+    def text(self, kind, p, lines, size, fill="black"):
+        self.texts.append(svg_text(kind, *self.at(p), lines, size, fill))
+
+    def parts(self, m, k, layers, zmin, zmax):
+        """The parts of a model that lie in `layers`, and the arbors that pass through them; colors run from zmin to zmax."""
         for p in m.parts:
             if not (p["lo"] in layers or (p["k"] == "shaft" and p["lo"] <= max(layers) and p["hi"] >= min(layers))):
                 continue
-            col = cmap((p["lo"] - zmin) / max(1, zmax - zmin))
-            x, y = p["p"][0] * k, p["p"][1] * k
+            col = viridis((p["lo"] - zmin) / max(1, zmax - zmin))
+            c = (p["p"][0] * k, p["p"][1] * k)
             if p["k"] == "gear":
-                ax.add_patch(Circle((x, y), p["r"] * k, fc=col, ec="k", lw=0.6, alpha=0.45))
-                ax.text(x, y, f"{p['n']}\n{Z[p['n']]}", ha="center", va="center", fontsize=6.5)
+                self.circle("gear", c, p["r"] * k, f'fill="{col}" stroke="black" stroke-width="0.8" opacity="0.45"')
+                self.text("label", c, [p["n"], Z[p["n"]]], 9)
             elif p["k"] == "shaft":
-                ax.add_patch(Circle((x, y), p["r"] * k, fc="k", ec="k", alpha=0.85))
+                self.circle("arbor", c, p["r"] * k, 'fill="black" opacity="0.85"')
             elif p["k"] == "zone":
-                ax.add_patch(Circle((x, y), p["r"] * k, fc="none", ec=col, lw=1.2, ls="--"))
+                self.circle("zone", c, p["r"] * k, f'fill="none" stroke="{col}" stroke-width="1.7" stroke-dasharray="6.3 2.7"')
             elif p["k"] == "sector":
-                ax.add_patch(Wedge((0, 0), p["r"] * k, p["dir"] - p["half"], p["dir"] + p["half"], fc=col, ec="k",
-                                   lw=0.5, alpha=0.25))
-        ax.set_aspect("equal"); ax.set_title(title, fontsize=11); ax.tick_params(labelsize=7)
+                self.wedge("sweep", p["r"] * k, p["dir"] - p["half"], p["dir"] + p["half"],
+                           f'fill="{col}" stroke="black" stroke-width="0.7" opacity="0.25"')
 
+    def svg(self):
+        """The panel as a list of SVG elements: the shapes, the box with its marks every TICK mm, the title, the lettering."""
+        x0, x1, y0, y1 = self.lim
+        box = f'x="{self.left:.2f}" y="{self.top:.2f}" width="{self.w:.2f}" height="{self.h:.2f}"'
+        out = [f'<clipPath id="panel{self.column}"><rect {box}/></clipPath>',
+               f'<g clip-path="url(#panel{self.column})">', *self.shapes, "</g>",
+               f'<rect class="frame" {box} fill="none" stroke="black" stroke-width="1"/>',
+               svg_text("title", self.left + self.w / 2, self.top - 12, [self.title], 15)]
+        for v in range(math.ceil(x0 / TICK) * TICK, math.floor(x1 / TICK) * TICK + 1, TICK):
+            x, y = self.left + (v - x0) * self.s, self.top + self.h
+            out.append(f'<line class="tick" x1="{x:.2f}" y1="{y:.2f}" x2="{x:.2f}" y2="{y + 5:.2f}" stroke="black"/>')
+            out.append(svg_text("tick", x, y + 14, [v], 10))
+        for v in range(math.ceil(y0 / TICK) * TICK, math.floor(y1 / TICK) * TICK + 1, TICK):
+            x, y = self.left, self.top + (y1 - v) * self.s
+            out.append(f'<line class="tick" x1="{x - 5:.2f}" y1="{y:.2f}" x2="{x:.2f}" y2="{y:.2f}" stroke="black"/>')
+            out.append(svg_text("tick", x - 8, y, [v], 10, anchor="end"))
+        return out + self.texts
+
+
+def draw(back, front, k, path):
+    """Write the picture of a layout to the SVG file `path`: behind b1, on b1 up to the Strap, on the Circular Plate."""
     bi = back.info
-    ax = axs[0]
     N, Gp = bi["pos"]["N"], bi["pos"]["G"]
-    for cen, rin, rout in ((N, bi["rin_m"], bi["rout_m"]), (Gp, bi["rin_s"], bi["rout_s"])):
-        for r in (rin, rout):
-            ax.add_patch(Circle((cen[0] * k, cen[1] * k), r * k, fc="none", ec="tab:red", lw=1.0, ls=":"))
-    for nm in ("O", "Q", "I"):
-        ax.add_patch(Circle((bi["pos"][nm][0] * k, bi["pos"][nm][1] * k), 9 * k, fc="none", ec="tab:red", lw=0.8, ls=":"))
-    parts(ax, back, set(range(BACKPLATE, 4)), "Behind b1, seen from the front (dotted red: back dials)", -7, 3)
     W = max(bi["rout_m"], bi["rout_s"]) + 6
     top, bot = N[1] + bi["rout_m"] + 6, Gp[1] - bi["rout_s"] - 6
-    ax.add_patch(Rectangle((-W * k, bot * k), 2 * W * k, (top - bot) * k, fc="none", ec="gray", lw=1.2))
-    ax.set_xlim(-W * k - 15, W * k + 15); ax.set_ylim(bot * k - 15, top * k + 15)
-    for ax, layers, title in ((axs[1], set(range(1, 10)), "On b1, up to the Strap (Moon, nodes, Mercury, Venus)"),
-                              (axs[2], set(range(11, 18)), "On the Circular Plate (Sun, Mars, Jupiter, Saturn)")):
-        ax.add_patch(Circle((0, 0), R_B1 * k, fc="none", ec="gray", lw=1.2))
+    pan = Panel(0, (-W * k - 15, W * k + 15, bot * k - 15, top * k + 15), "Behind b1, seen from the front (dotted red: back dials)")
+    for cen, rin, rout in ((N, bi["rin_m"], bi["rout_m"]), (Gp, bi["rin_s"], bi["rout_s"])):
+        for r in (rin, rout):
+            pan.circle("dial", (cen[0] * k, cen[1] * k), r * k, DIAL)
+    for nm in ("O", "Q", "I"):
+        pan.circle("dial", (bi["pos"][nm][0] * k, bi["pos"][nm][1] * k), 9 * k, SUBDIAL)
+    pan.parts(back, k, set(range(BACKPLATE, 4)), -7, 3)
+    pan.rect("plate", (-W * k, bot * k), 2 * W * k, (top - bot) * k, PLATE)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {PAGE_W} {PAGE_H}" font-family="sans-serif">',
+           f'<rect class="page" width="{PAGE_W}" height="{PAGE_H}" fill="white"/>',
+           svg_text("caption", PAGE_W / 2, 24, [f"Gear layout at {k:g}x original size (mm). Color = layer; black dots = arbors and "
+                                                "pillars; wedges = follower sweeps"], 15),
+           *pan.svg()]
+    lim = (R_B1 + 9) * k
+    for column, layers, title in ((1, set(range(1, 10)), "On b1, up to the Strap (Moon, nodes, Mercury, Venus)"),
+                                  (2, set(range(11, 18)), "On the Circular Plate (Sun, Mars, Jupiter, Saturn)")):
+        pan = Panel(column, (-lim, lim, -lim, lim), title)
+        pan.circle("plate", (0, 0), R_B1 * k, PLATE)
+        pan.parts(front, k, layers, min(layers), max(layers))
         for s_, a_ in SPOKE.items():
-            ax.plot([0, R_B1 * k * math.cos(math.radians(a_))], [0, R_B1 * k * math.sin(math.radians(a_))],
-                    color="gray", lw=0.5)
-            ax.text(*pol((R_B1 + 4) * k, a_), s_, fontsize=10, ha="center", va="center", color="gray")
-        parts(ax, front, layers, title, min(layers), max(layers))
-        ax.set_xlim(-(R_B1 + 9) * k, (R_B1 + 9) * k); ax.set_ylim(-(R_B1 + 9) * k, (R_B1 + 9) * k)
-    fig.suptitle(f"Gear layout at {k:g}x original size (mm). Color = layer; black dots = arbors and pillars; "
-                 f"wedges = follower sweeps", fontsize=11)
-    fig.tight_layout()
-    fig.savefig(path + ".png", dpi=110)
-    fig.savefig(path + ".svg")
+            pan.line("spoke", (0, 0), pol(R_B1 * k, a_), 'stroke="gray" stroke-width="0.7"')
+            pan.text("spoke", pol((R_B1 + 4) * k, a_), [s_], 14, "gray")
+        out += pan.svg()
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n</svg>\n")
 
 
 def write_csv(back, front, k, path):
@@ -502,18 +602,19 @@ def write_csv(back, front, k, path):
             if p["k"] != "gear":
                 continue
             g = p["n"]
-            rows.append(dict(gear=g, teeth=Z[g], zone=zone, layer=lz[p["lo"]], arbor=S.G[g]["arbor"],
-                             module_original_mm=f"{MOD[g]:.4f}", module_printed_mm=f"{MOD[g]*k:.4f}",
-                             pitch_radius_printed_mm=f"{rp(g)*k:.3f}", tip_radius_printed_mm=f"{rt(g)*k:.3f}",
-                             x_printed_mm=f"{p['p'][0]*k:.3f}", y_printed_mm=f"{p['p'][1]*k:.3f}",
-                             source=S.G[g]["src"]))
-    with open(path, "w", newline="") as f:
+            rows.append({"gear": g, "teeth": Z[g], "zone": zone, "layer": lz[p["lo"]], "arbor": S.G[g]["arbor"],
+                         "module_original_mm": f"{MOD[g]:.4f}", "module_printed_mm": f"{MOD[g]*k:.4f}",
+                         "pitch_radius_printed_mm": f"{rp(g)*k:.3f}", "tip_radius_printed_mm": f"{rt(g)*k:.3f}",
+                         "x_printed_mm": f"{p['p'][0]*k:.3f}", "y_printed_mm": f"{p['p'][1]*k:.3f}",
+                         "source": S.G[g]["src"]})
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader(); w.writerows(rows)
+        w.writeheader()
+        w.writerows(rows)
     return len(rows)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scale", type=float, default=1.85, help="printed size / original size (default 1.85)")
     ap.add_argument("--min-module", type=float, default=0.92, help="smallest printed tooth module, mm (default 0.92)")
@@ -522,14 +623,16 @@ if __name__ == "__main__":
     ap.add_argument("--iters", type=int, default=40000)
     ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--layer", type=float, default=5.0, help="printed layer pitch in mm (gear + spacer)")
-    a = ap.parse_args()
+    ap.add_argument("--out", default=".", help="the folder to write layout.csv, layout_meta.json and layout.svg to "
+                    "(default: here)")
+    a = ap.parse_args(argv)
     k = a.scale
     set_modules(a.min_module / k)
-    SHAFT = a.hub / k
-    CL = 0.75 / k
-    xb = search(build_back, BACK_BOUNDS, a.iters, a.seed)
-    xf = search(build_front, FRONT_BOUNDS, a.iters, a.seed)
-    back, front = build_back(xb), build_front(xf)
+    shaft = a.hub / k           # arbor radius and clearance at the printed size, in original mm
+    cl = 0.75 / k
+    xb = search(lambda x: build_back(x, shaft, cl), BACK_BOUNDS, a.iters, a.seed)
+    xf = search(lambda x: build_front(x, shaft, cl), FRONT_BOUNDS, a.iters, a.seed)
+    back, front = build_back(xb, shaft, cl), build_front(xf, shaft, cl)
     nb, eb = report("Behind b1 (lunar train, back dials)", back, k)
     nf, ef = report("In front of b1 (Cosmos gearing)", front, k)
     bi, fi = back.info, front.info
@@ -537,7 +640,8 @@ if __name__ == "__main__":
     print("back variables: ", {n: round(v, 1) for n, v in zip(BACK_VARS, xb)})
     print("front variables:", {n: round(v, 1) for n, v in zip(FRONT_VARS, xf)})
     print(f"Metonic dial centre {bi['pos']['N'][1]:.1f} mm above b, Saros centre {-bi['pos']['G'][1]:.1f} mm below (original scale)")
-    print(f"Metonic spiral radius {bi['rin_m']:.1f}-{bi['rout_m']:.1f}, Saros {bi['rin_s']:.1f}-{bi['rout_s']:.1f}; gap between dials {bi['gap']+4:.1f}")
+    print(f"Metonic spiral radius {bi['rin_m']:.1f}-{bi['rout_m']:.1f}, Saros {bi['rin_s']:.1f}-{bi['rout_s']:.1f}; "
+          f"gap between dials {bi['gap']+4:.1f}")
     W = 2 * (max(bi["rout_m"], bi["rout_s"]) + 6)
     Hh = bi["pos"]["N"][1] + bi["rout_m"] - bi["pos"]["G"][1] + bi["rout_s"] + 12
     print(f"Back plate {W:.0f} x {Hh:.0f} mm original (surviving plate about 171 x 316) -> {W*k:.0f} x {Hh*k:.0f} mm printed")
@@ -546,22 +650,26 @@ if __name__ == "__main__":
     depth = nl * a.layer + 4 * 4 + 2 * 3
     print(f"Layers: {bi['layers_behind']} behind the Main Plate, 2 + b1 in front of it, 9 to the Strap, 5 to the CP, 1 in front = {nl}")
     print(f"Printed depth at {a.layer:g} mm per layer plus plates: about {depth:.0f} mm; largest gear b1 {2*rt('b1')*k:.0f} mm across")
-    import json
-    meta = dict(scale=k, min_module=a.min_module, hub=a.hub, bed=a.bed, layer_pitch=a.layer,
-                back={n_: [p[0] * k, p[1] * k] for n_, p in bi["pos"].items()},
-                front={n_: [p[0] * k, p[1] * k] for n_, p in fi["pos"].items()},
-                back_layers=bi["lay"], dials=dict(metonic=[bi["rin_m"] * k, bi["rout_m"] * k],
-                                                  saros=[bi["rin_s"] * k, bi["rout_s"] * k]),
-                cp_train_layers=fi["ztrain"], strap_direction_deg=fi["sdir"],
-                pillars=[[n_, p[0] * k, p[1] * k] for n_, p, _, _ in fi["pillars"]],
-                spokes_deg=SPOKE, k_axis_radius=cd("e5", "k1") * k)
-    json.dump(meta, open("layout_meta.json", "w"), indent=1)
-    n = write_csv(back, front, k, "layout.csv")
-    draw(back, front, k, "layout")
-    print(f"Wrote layout.csv ({n} gears placed), layout.png, layout.svg")
+    meta = {"scale": k, "min_module": a.min_module, "hub": a.hub, "bed": a.bed, "layer_pitch": a.layer,
+            "back": {n_: [p[0] * k, p[1] * k] for n_, p in bi["pos"].items()},
+            "front": {n_: [p[0] * k, p[1] * k] for n_, p in fi["pos"].items()},
+            "back_layers": bi["lay"], "dials": {"metonic": [bi["rin_m"] * k, bi["rout_m"] * k],
+                                                "saros": [bi["rin_s"] * k, bi["rout_s"] * k]},
+            "cp_train_layers": fi["ztrain"], "strap_direction_deg": fi["sdir"],
+            "pillars": [[n_, p[0] * k, p[1] * k] for n_, p, _, _ in fi["pillars"]],
+            "spokes_deg": SPOKE, "k_axis_radius": cd("e5", "k1") * k}
+    with open(os.path.join(a.out, "layout_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=1)
+    n = write_csv(back, front, k, os.path.join(a.out, "layout.csv"))
+    draw(back, front, k, os.path.join(a.out, "layout.svg"))
+    print(f"Wrote layout.csv ({n} gears placed), layout_meta.json, layout.svg")
     mods = sorted(set(round(MOD[g] * k, 3) for g in Z))
     big = sorted(((2 * rt(g) * k, g) for g in Z), reverse=True)[:3]
     print(f"Printed tooth modules {mods[0]:.2f} to {mods[-1]:.2f} mm; largest gears: "
           + ", ".join(f"{g} {d:.0f} mm" for d, g in big) + f"; bed {a.bed:.0f} mm: "
           + ("all gears fit" if big[0][0] <= a.bed - 5 else "LARGEST GEAR DOES NOT FIT"))
     print("RESULT:", "no collisions" if nb + nf == 0 and eb + ef < 1e-6 else "UNRESOLVED CONFLICTS")
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

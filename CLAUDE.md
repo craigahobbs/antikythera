@@ -10,26 +10,42 @@ Local Makefile overrides:
 
 - `GHPAGES_SRC` — `build/site/`
 - `USE_JSDOM` — the application's tests run in a jsdom page
-- `commit` also depends on `site`
+- `commit` also depends on `research` and `site`; `clean` and `superclean` also clean `research/`
 
 Package-specific targets:
 
+- `make research` — `make commit` in `research/` (see python-build below)
+- `make parts` — build the printable parts into `build/parts/` with the design checks; `PARTS_ARGS` adds arguments
 - `make site` — assemble the deployable static site into `build/site/` (used by gh-pages)
 - `make run` — `make site` then `python3 -m http.server --directory build/site`
+
+## python-build
+
+`research/` is a [python-build](https://github.com/craigahobbs/python-build#readme) package with its own Makefile. Read the python-build skill before running its tests, lint or coverage, or changing its Makefile or `pyproject.toml`: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md). Run its make targets from `research/`.
+
+Local Makefile overrides (`research/Makefile`):
+
+- `PYLINT_ARGS` — disables `invalid-name` and the missing-docstring checks (the programs use the notation of the gear tables), and lets pylint load `manifold3d`
+
+Keep its dependencies to the minimum: no plotting, imaging or font libraries (pictures are written as SVG and PNG with the standard library; lettering comes from a committed glyph table).
 
 ## Layout
 
 - `lib/` — all the JavaScript. The mechanism as a library (`index.js` and what it exports): gear table, exact-ratio kinematics, pin-and-slot geometry, mean astronomy for setting the dials, dial readings, scenarios; no DOM, no three.js. And the application: `scene.js` (the three.js scene) and `app.js` (controls, readouts, scenarios, read-aloud). The application takes its window, its renderer and its voice loader as arguments and touches no globals, which is what lets it be tested. 100% test coverage is required for everything here.
-- `test/` — `node --test` unit tests for `lib/`. `page.js` opens `app/index.html` in jsdom with a stand-in renderer for `testScene.js` and `testApp.js`. Those tests cannot see the picture: after changing how something is drawn, look at it in a browser (`make run`).
-- `app/` — the application's page and style sheet only. There is no bundler: `app/index.html` has an import map for three.js and a few lines of script that make the WebGL renderer and start `lib/app.js`.
-- `paper/` — the site's landing page and documents, rendered by [MarkdownUp](https://github.com/craigahobbs/markdown-up#readme): `antikythera.md` (the layman's paper, the landing page), `reconstruction.md` (every inference and conjecture, for historians), `inscriptions.md` (the restored text). `reconstruction.md` contains `markdown-script` blocks; use the bare-script skill when editing them.
-- `research/` — the Python simulator, layout solver and STL generator, and their outputs. `export_js.py` writes `lib/gearData.js`, `lib/layoutData.js` and `research/errors_sampled.csv`; do not edit those by hand. `antikythera_parts.py` (run from `research/`) writes the STL files to `build/parts/`, `research/print_manifest.csv` and `research/hardware.csv`, and with `--zip` the release zip, whose README is `research/parts_readme.md`; `antikythera_solid.py` is its geometry and assembly-check library. Do not rerun `antikythera_layout.py`: its search is not reproducible across machines and rerunning it replaces the design.
-- `downloads/` — the printable-parts zip linked from the paper.
+- `test/` — `node --test` unit tests for `lib/`. `page.js` opens `static/app/index.html` in jsdom with a stand-in renderer for `testScene.js` and `testApp.js`. Those tests cannot see the picture: after changing how something is drawn, look at it in a browser (`make run`).
+- `static/` — the files published as they are:
+  - `static/app/` — the application's page and style sheet only. There is no bundler: `index.html` has an import map for three.js and a few lines of script that make the WebGL renderer and start `lib/app.js`.
+  - `static/paper/` — the site's landing page and documents, rendered by [MarkdownUp](https://github.com/craigahobbs/markdown-up#readme): `antikythera.md` (the layman's paper, the landing page), `reconstruction.md` (every inference and conjecture, for historians), `inscriptions.md` (the restored text). `reconstruction.md` contains `markdown-script` blocks; use the bare-script skill when editing them.
+  - `static/downloads/` — the printable-parts zip linked from the paper.
+- `research/` — the Python programs and their data files. The package is `research/src/antikythera/`: `sim.py` (gear-train simulator), `layout.py` (layout solver), `parts.py` (STL generator) with `solid.py` (its geometry and assembly-check library) and `lettering.py` (letter outlines from the glyph table `dejavu_sans_bold.json`), `eclipse_marks.py`, `export_js.py`. Tests are in `research/src/tests/`; 100% line and branch coverage is required. `test_parts.py` is the design's gate: it builds the committed design, requires no problems, and plants faults that the checks must catch. Run the programs from `research/` as modules (`build/venv/system/bin/python3 -m antikythera.parts`).
+  - `antikythera.export_js` writes `lib/gearData.js`, `lib/layoutData.js` and `research/errors_sampled.csv`; `antikythera.parts` writes the STL files to `build/parts/`, `research/print_manifest.csv` and `research/hardware.csv`, and with `--zip` the release zip, whose README is `research/parts_readme.md`. Do not edit those outputs by hand.
+  - Do not run `antikythera.layout` into `research/`: its search is not reproducible across machines, and writing its output there replaces the design (`layout.csv`, `layout_meta.json`).
+  - A change to `parts.py`, `solid.py` or `lettering.py` that is not meant to change the parts must leave every STL file byte-identical: hash `build/parts/` before and after.
 
 ## Conventions
 
 - Angles in `lib/` are clockwise degrees seen from the front of the mechanism, with Aries at the top of the zodiac dial. In the three.js scene, `rotation.z` is the negative of that.
 - Rates are exact fractions in turns per year; the main wheel b1 is +1.
-- Every gear carries an evidence grade (`surviving`, `lost`, `model`). Keep the grades in the gear table, the app's colors, and `paper/reconstruction.md` in agreement.
-- Text in `paper/inscriptions.md` is marked three ways: plain (survives), `\[brackets\]` (scholars' restoration), `*italics*` (this project's conjecture). Do not change a marking without a source.
+- Every gear carries an evidence grade (`surviving`, `lost`, `model`). Keep the grades in the gear table, the app's colors, and `static/paper/reconstruction.md` in agreement.
+- Text in `static/paper/inscriptions.md` is marked three ways: plain (survives), `\[brackets\]` (scholars' restoration), `*italics*` (this project's conjecture). Do not change a marking without a source.
 - User-facing text is written for a general reader, in American English.
