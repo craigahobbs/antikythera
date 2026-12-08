@@ -520,8 +520,12 @@ export function createScene(canvas, renderer) {
     // The control surface
     let explode = 0;
     let viewGoal = null;
-    // True when the picture is out of date. Nothing is drawn while the machine and the camera are at rest.
+    // True when the picture is out of date. Nothing is drawn while the machine and the camera are at rest. The
+    // controls say when the camera has moved, which may be at once, in answer to the wheel or a pinch.
     let stale = true;
+    controls.addEventListener('change', () => {
+        stale = true;
+    });
     function layOut() {
         stale = true;
         for (const [object, layer, offset] of layered) {
@@ -655,8 +659,8 @@ export function createScene(canvas, renderer) {
                     viewGoal = null;
                 }
             }
-            // The controls report whether the camera has moved
-            if (controls.update() || stale) {
+            controls.update();
+            if (stale) {
                 // The back plate is solid bronze: its engraving does not show through from the front of the closed machine
                 back.visible = backShown &amp;&amp; (explode > 0.02 || camera.position.z &lt; 0);
                 renderer.render(scene, camera);

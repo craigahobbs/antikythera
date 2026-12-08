@@ -94,8 +94,12 @@ console.log(dateText(state.jd), zodiacPlace(state.outputs.moon).text);
 <li><code>app.js</code> - the controls, readouts, scenarios and read-aloud around the scene</li>
 </ul>
 <p>They are tested like the rest, in a simulated page (<a href="https://github.com/jsdom/jsdom#readme">jsdom</a>)
-with a stand-in for the WebGL renderer. What those tests cannot see is the picture itself, so
-look at the application in a browser (<code>make run</code>) after changing how anything is drawn.</p>
+with a stand-in for the WebGL renderer, and no browser is needed. To keep that close to a real
+one, the tests start the application by running the page's own script through the page's import
+map; the mouse, the wheel and fingers send the events a browser sends, to three.js's own
+controls; and <code>test/testSite.js</code> checks that every module the page loads and every link on the
+site is something the site publishes. What the tests cannot see is the picture itself, so look
+at the application in a browser (<code>make run</code>) after changing how anything is drawn.</p>
 <h2>Development</h2>
 <p>This is a <a href="https://github.com/craigahobbs/javascript-build#readme">javascript-build</a> project.</p>
 <pre class="prettyprint source"><code>make commit     # tests, lint, API documentation, 100% coverage, the research package's own &quot;make commit&quot;, and the site
