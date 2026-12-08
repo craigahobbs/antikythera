@@ -700,7 +700,7 @@ test('antikytheraApp, today is the day on the reader\u2019s own calendar', (cont
 
 
 test('antikytheraApp, read aloud', async (context) => {
-    const {voice, text, byId} = openApp(context);
+    const {page, voice, text, byId} = openApp(context);
     byId('tourList').children[0].firstChild.click();
     const story = byId('storyRead');
     const help = byId('helpRead');
@@ -751,6 +751,15 @@ test('antikytheraApp, read aloud', async (context) => {
     await settled();
     assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
     assert.equal(voice.spoken.length, 4);
+
+    // Where the browser has an audio session (Safari), a reading asks for played sound, which the silent switch on
+    // an iPhone does not mute
+    const audioSession = {'type': 'auto'};
+    Object.defineProperty(page.window.navigator, 'audioSession', {'value': audioSession});
+    story.click();
+    assert.equal(audioSession.type, 'playback');
+    await settled();
+    assert.equal(voice.spoken[4].text, text('storyText'));
 });
 
 
