@@ -64,7 +64,8 @@ browser: turn the crank, pull the machine apart, point at any gear, and step thr
 scenarios.</li>
 <li><strong>The printable parts</strong> (<code>static/downloads/</code>), STL files of the whole machine for a home 3D printer.
 Checked by computer; not yet printed by anyone.</li>
-<li><strong>The research files</strong> (<code>research/</code>), the Python programs and data behind the design.</li>
+<li><strong>The research files</strong> (<code>research/</code>, described in <a href="research/README.md"><code>research/README.md</code></a>), the Python
+programs and data behind the design.</li>
 </ul>
 <h2>The package</h2>
 <p>The mechanism is a small JavaScript package, <code>lib/index.js</code>, with no dependencies. It holds the gear table, computes
@@ -118,38 +119,11 @@ copies <code>build/site/</code> into a clone of that branch at <code>../antikyth
 and push of that clone to you.</p>
 <h2>The research programs</h2>
 <p>The Python programs behind the design are a <a href="https://github.com/craigahobbs/python-build#readme">python-build</a>
-package in <code>research/</code> (<code>research/src/antikythera/</code>), with its own <code>make commit</code>: unit tests, lint and 100%
-line and branch coverage. Its tests are also the design's gate. They build every printable part from the
-committed layout, assemble the machine and move it through 120 positions looking for parts that collide, and
-check the gears: tooth clearances as designed and as a printer might make them (every tooth surface 0.075 mm
-fat, the axles 0.1 mm close), contact ratios, the distance between the axles of every meshing pair, and the
-rate of every arbor against the gear table. They then plant faults (an axle moved, teeth too fat, too thin or
-with too little room for a printer, a bore too wide, a wrong ratio, a bed too small, a dial too large) and
-require the checks to catch each one. The root <code>make commit</code> runs all
-of it.</p>
-<p>The programs need <code>numpy</code>, <code>shapely</code>, <code>trimesh</code>, <code>mapbox-earcut</code>, <code>manifold3d</code> and <code>ephem</code>; <code>make commit</code>
-installs them in <code>research/build/venv/</code>.</p>
-<pre class="prettyprint source"><code>cd research
-make commit                                              # tests, lint, coverage
-build/venv/system/bin/python3 -m antikythera.sim         # gear table, exact ratios, check against an ephemeris
-build/venv/system/bin/python3 -m antikythera.parts       # STL files in build/parts, print_manifest.csv, hardware.csv, check report
-build/venv/system/bin/python3 -m antikythera.export_js   # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
-build/venv/system/bin/python3 -m antikythera.eclipse_marks  # the 49 eclipse marks of the inscriptions page, checked against their source
-</code></pre>
-<p><code>antikythera.parts</code> fails if any check fails. Add <code>--zip ../static/downloads/antikythera-parts-v0.5.zip</code>
-to pack a release (the parts, the two lists, pictures of the assembly, <code>parts_readme.md</code> as its
-README, and the source); <code>make parts</code> at the root does the same with <code>PARTS_ARGS</code>.</p>
-<p>The positions of the gears (<code>layout.csv</code>, <code>layout_meta.json</code>) come from
-<code>build/venv/system/bin/python3 -m antikythera.layout --out DIR</code>, which writes the same two files on any computer
-(and <code>layout.svg</code>, the drawing that <code>static/paper/layout.png</code> was made from). Behind the main wheel the program
-builds the arrangement published for the fragments: the axles on the center line, the directions of the trains
-beside the main axle and the sides of the small dials are written into it as facts with their sources, and the
-distances between meshing gears do the rest. Section 7 of the reconstruction record compares the result with
-the published measurements. In front of the main wheel, where nothing survives, it uses an arrangement that a
-search once found and that is now written into the program. <code>--search</code> runs that search again. It does not give
-the same answer on every computer, so its result is a different design, and everything made from it
-(<code>lib/layoutData.js</code>, the parts, the zip) would have to be regenerated and rechecked: do not point <code>--search</code>
-at <code>research/</code> unless you mean to replace the design.</p></article>
+package in <code>research/</code>, with its own <code>make commit</code>: unit tests, lint and 100% line and branch coverage. Its tests
+are also the design's gate: they build every printable part from the committed layout, assemble the machine, run
+every design check, and then plant faults that the checks must catch. The root <code>make commit</code> runs all of it.</p>
+<p><a href="research/README.md"><code>research/README.md</code></a> describes each program, the data files they write, the checks, and
+how to pack a release of the parts.</p></article>
     </section>
 
 
