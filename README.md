@@ -96,7 +96,7 @@ python3 export_js.py                       # lib/gearData.js, lib/layoutData.js,
 ~~~
 
 `antikythera_parts.py` builds every part as a solid, assembles the machine, and moves it through
-120 positions looking for parts that collide. Add `--zip ../downloads/antikythera-parts-v0.2.zip`
+120 positions looking for parts that collide. Add `--zip ../downloads/antikythera-parts-v0.3.zip`
 to pack a release (the parts, the two lists, pictures of the assembly, `parts_readme.md` as its
 README, and the source).
 

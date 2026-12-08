@@ -1,4 +1,4 @@
-# Antikythera mechanism, printable parts, release 0.2
+# Antikythera mechanism, printable parts, release 0.3
 
 The whole machine at 1.85 times original size: every gear, the plates and dials, the pointers
 and the crank. A print of this release is meant to be operated: turn the handle and read the
@@ -104,8 +104,8 @@ This order is the designer's plan. Nobody has assembled one, so treat it as a gu
 9. **Crank.** Screw the bearing block to the edge of the main plate, pass the shaft through,
    and push the crown gear and the handle onto its ends.
 
-Parts that push on and stay by friction (the gears `d1`, `m1`, `x52`, `x64`, `su3`, and the
-Sun's crank) should get a drop of glue once you know the machine runs.
+Parts that push on and stay by friction (the gears `d1`, `f1`, `m1`, `x52`, `x64`, `su3`, and
+the Sun's crank) should get a drop of glue once you know the machine runs.
 
 
 ## Setting and using it
@@ -125,7 +125,8 @@ The calendar ring is turned by hand, a quarter of a day each year.
 - All 37 pairs of meshing spur gears were turned through a tooth, looking for teeth that
   overlap. None do.
 - The assembled machine, 280 pieces including the steel pins, was moved to 120 positions over
-  76 years. No two pieces occupy the same space in any of them. The check was tested by putting
+  76 years. Every piece was tested against every piece that moves against it, in every
+  position. No two occupy the same space in any of them. The check was tested by putting
   errors in on purpose (a gear turned half a tooth, posts in the wrong place); it found them.
 - Every axle turns at the rate the gear table requires.
 - Every gear is stopped from sliding along its axle by a shoulder, a spacer or a plate, apart
@@ -156,9 +157,28 @@ The calendar ring is turned by hand, a quarter of a day each year.
 - Dial lettering is in Latin letters and numbers: sign and month names in English spelling on
   the front, cell numbers on the back. The eclipse dial marks its 49 eclipse months with Σ for
   the Moon and Η for the Sun, as the original does, but leaves out the hours and index letters.
+- The planets are shown by seven pointers. The original's cover text speaks of little spheres
+  moving through rings.
 - The star calendar plates above and below the front dial are left out.
 - Which gears survive and which are proposed is not marked on the parts. The paper and the
   reconstruction record say which is which.
+
+
+## Changes since release 0.2
+
+Release 0.2 was reviewed and four faults were corrected. If you printed anything from 0.2,
+these are the files that changed:
+
+- `back_plate_*`: the numbers on the 76-year dial and the eclipse-hour dial ran the wrong way
+  round for their pointers. They now run the way each pointer turns.
+- `gear_f1_53t`, `sleeve_F` (was `sleeve_14p8mm`) and `slimspacer_10mm`: the teeth of gear d2
+  grazed the spacer in front of f1 by about 0.1 mm. The spacer is now 6 mm across, and f1
+  pushes onto a thin end of its sleeve.
+- `gear_ma4_40t`, `gear_ju4_40t`, `gear_sa4_40t`: these turn on round bushings and now have
+  round holes. They had six-sided ones.
+
+The graze was missed because the collision check tested some pairs of pieces in only three
+positions. It now tests every pair in all 120.
 
 
 ## Regenerating

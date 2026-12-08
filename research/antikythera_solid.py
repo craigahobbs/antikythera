@@ -275,32 +275,22 @@ class Assembly:
         self.parts[name] = dict(mesh=mesh, kind=kind, note=note, nozzle=nozzle, extra=extra, qty=0)
         return name
 
-    def place(self, part, frame, at=None, label=None, round_=False):
+    def place(self, part, frame, at=None, label=None):
         entry = self.parts[part]
         entry["qty"] += 1
         label = label or (part if entry["qty"] == 1 else f"{part}#{entry['qty']}")
         self.items.append(dict(name=label, part=part, frame=frame, at=np.eye(4) if at is None else at,
-                               mesh=entry["mesh"], hardware=False, round=round_))
+                               mesh=entry["mesh"], hardware=False))
         return label
 
     def hardware(self, label, mesh, frame, at=None):
         """A bought piece (steel pin, screw). It takes part in the collision check but is not printed."""
         self.items.append(dict(name=label, part=None, frame=frame, at=np.eye(4) if at is None else at, mesh=mesh,
-                               hardware=True, round=True))
+                               hardware=True))
         return label
 
     def mate(self, a, b):
         self.mates.add(frozenset((a, b)))
-
-    def _policy(self, a, b):
-        fa, fb = a["frame"], b["frame"]
-        if fa == fb:
-            return 1
-        for x, y in ((a, b), (b, a)):
-            fx, fy = self.frames[x["frame"]], self.frames[y["frame"]]
-            if x["round"] and ((fx[1] is not None and fx[1] == fy[1]) or fx[2] == y["frame"]):
-                return 3
-        return None
 
     def collisions(self, times, tolerance=0.05, shrink=0.03, progress=None):
         """Step the machine through `times` and report pairs of pieces whose solids overlap by more than
@@ -320,7 +310,7 @@ class Assembly:
         for man in mans:
             b = np.array(man.bounding_box()).reshape(2, 3)
             corners.append(np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]))
-        policy, found, tested = {}, {}, 0
+        found, tested = {}, 0
         for step, t in enumerate(times):
             mats = {f: self.world(f, t) for f in self.frames}
             lo, hi = [], []
@@ -338,11 +328,8 @@ class Assembly:
                     if lo[i, 1] > hi[j, 1] or lo[j, 1] > hi[i, 1] or lo[i, 2] > hi[j, 2] or lo[j, 2] > hi[i, 2]:
                         continue
                     a, b = self.items[i], self.items[j]
-                    key = (min(i, j), max(i, j))
-                    if key not in policy:
-                        policy[key] = 0 if frozenset((a["name"], b["name"])) in self.mates else self._policy(a, b)
-                    limit = policy[key]
-                    if limit is not None and step >= limit:
+                    # Mates are meant to touch. Pieces of one frame never move against each other: once is enough.
+                    if frozenset((a["name"], b["name"])) in self.mates or (a["frame"] == b["frame"] and step > 0):
                         continue
                     for q in (i, j):
                         if q not in placed:

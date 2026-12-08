@@ -1,7 +1,7 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
 **[3D working model](app/index.html)** ·
-**[Printable parts](downloads/antikythera-parts-v0.2.zip)** ·
+**[Printable parts](downloads/antikythera-parts-v0.3.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
 **[GitHub](https://github.com/craigahobbs/antikythera)**
@@ -225,14 +225,14 @@ from gear ratios, gives 139.1 and 120.6.
 
 ## Print It
 
-**[Download the parts, release 0.2 (zip, about 14 MB).](downloads/antikythera-parts-v0.2.zip)**
+**[Download the parts, release 0.3 (zip, about 14 MB).](downloads/antikythera-parts-v0.3.zip)**
 
 The design is sized for a good home 3D printer: a bed of at least 245 mm square, and a 0.2 mm
 nozzle for the gear teeth. To make the teeth printable, everything is 1.85 times the size of the
 original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm, printed
 in six tiles.
 
-Please read this before you print. **Release 0.2 is the whole machine, and nobody has built it
+Please read this before you print. **Release 0.3 is the whole machine, and nobody has built it
 yet.**
 
 - It contains all 69 gears, the plates, the dials, the pointers and the handle: 171 different
