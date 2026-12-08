@@ -116,7 +116,8 @@ export function testRenderer(canvas) {
  * @param {boolean} [options.narrow] - True for a phone-sized screen
  * @returns {Object} The page: "window", "document", "view" (the canvas), "renderer", "size" (the view's width and
  *     height, which the test may change), "text" (every string drawn on a canvas), "captured" (the pointers now
- *     captured), "frame", a function that runs the next animation frame at a time in milliseconds, and the hand:
+ *     captured), "queries" (every media query the page has asked about), "frame", a function that runs the next
+ *     animation frame at a time in milliseconds, and the hand:
  *     "drag" (the mouse), "wheel" and "swipe" (one finger or more)
  */
 export function testPage({url = 'https://craigahobbs.github.io/antikythera/app/', narrow = false} = {}) {
@@ -132,6 +133,7 @@ export function testPage({url = 'https://craigahobbs.github.io/antikythera/app/'
         'size': [1200, 800],
         'text': [],
         'captured': [],
+        'queries': [],
         'frame': (time) => {
             const [callback] = frames.splice(0, 1);
             callback(time);
@@ -190,7 +192,10 @@ export function testPage({url = 'https://craigahobbs.github.io/antikythera/app/'
     };
 
     // The screen
-    window.matchMedia = () => ({'matches': narrow});
+    window.matchMedia = (query) => {
+        page.queries.push(query);
+        return {'matches': narrow};
+    };
     const bounds = () => ({'left': 0, 'top': 0, 'width': page.size[0], 'height': page.size[1]});
     Object.defineProperty(view, 'clientWidth', {'get': () => page.size[0]});
     Object.defineProperty(view, 'clientHeight', {'get': () => page.size[1]});

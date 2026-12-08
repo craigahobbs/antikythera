@@ -24,9 +24,9 @@ a { color: var(--accent); }
 
 header {
     position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
-    justify-content: space-between; padding: 8px 14px; background: linear-gradient(#0e1714, rgba(14, 23, 20, 0));
+    padding: 8px 14px; background: linear-gradient(#0e1714, rgba(14, 23, 20, 0));
 }
-header h1 { font: 400 20px Georgia, "Times New Roman", serif; }
+header h1 { font: 400 20px Georgia, "Times New Roman", serif; margin-right: auto; }
 header h1 span { color: var(--soft); font-size: 15px; }
 header nav { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 
@@ -90,16 +90,47 @@ dialog::backdrop { background: rgba(5, 10, 8, 0.7); }
 dialog h2 { font: 400 23px Georgia, serif; }
 dialog li { margin-bottom: 6px; }
 
-@media (max-width: 760px) {
-    header { padding: 6px 8px; gap: 2px 10px; }
+/* A phone held upright: the header in two rows, the two panels as tabs that share one sheet below them, the
+   controls wrapped into three rows without their labels, and the machine drawn in the room left between */
+@media (max-width: 760px) and (min-height: 501px) {
+    #view { top: 104px; height: calc(100% - 104px - 142px); }
+    header { padding: 6px 8px; gap: 4px 10px; background: #0e1714; }
     header h1 { font-size: 17px; }
     header h1 span { display: none; }
-    header nav { font-size: 13.5px; gap: 4px 10px; }
-    header nav button { min-height: 30px; padding: 3px 9px; }
-    aside { width: 47%; top: 100px; max-height: 36%; }
+    header nav { order: 2; width: 100%; font-size: 13px; gap: 2px 12px; }
+    #helpOpen { min-height: 30px; padding: 3px 9px; font-size: 13.5px; }
+    aside { top: 66px; width: calc(50% - 9px); max-height: none; overflow: visible; background: none; border: 0; }
     #tours { left: 6px; } #readout { right: 6px; }
-    footer { gap: 4px 10px; padding: 6px 8px 8px; align-items: center; }
-    footer .group:not(.wide) > label, footer .group:nth-of-type(3), .crankText { display: none; }
-    footer button, footer select { padding: 5px 8px; min-height: 34px; }
-    #crank { width: 48px; height: 48px; }
+    aside .fold { border: 1px solid var(--edge); border-radius: 10px; padding: 6px 11px; }
+    aside:not(.closed) .fold { border-color: var(--bronze); }
+    aside .body { position: fixed; top: 108px; left: 6px; right: 6px; max-height: 34%; background: var(--panel);
+        border: 1px solid var(--edge); border-radius: 10px; }
+    footer { gap: 6px; padding: 6px 8px 8px; align-items: center; font-size: 14px; height: 142px; align-content: center; }
+    footer .group, footer .group .row { display: contents; }
+    footer .group > label, .crankText { display: none; }
+    footer button, footer select, footer input[type=date] { padding: 5px 7px; min-height: 34px; }
+    footer .group.wide input { flex: 1 1 50px; width: auto; min-width: 50px; }
+    footer .check { font-size: 14px; }
+    #crank { width: 42px; height: 42px; }
+    #crankHandle::after { top: 3px; left: calc(50% - 6px); width: 12px; height: 12px; }
+}
+
+/* A phone on its side: one thin header, narrower panels, the controls in one row that scrolls sideways, and the
+   machine drawn between the header and the controls */
+@media (max-height: 500px) {
+    #view { top: 36px; height: calc(100% - 36px - 58px); }
+    header { flex-wrap: nowrap; padding: 4px 10px; gap: 4px 14px; white-space: nowrap; }
+    header h1 { font-size: 16px; }
+    header h1 span { display: none; }
+    header nav { flex-wrap: nowrap; font-size: 13px; gap: 4px 12px; }
+    #helpOpen { min-height: 28px; padding: 2px 9px; font-size: 13.5px; }
+    aside { top: 40px; width: 236px; max-height: calc(100% - 40px - 70px); }
+    #tours { left: 6px; } #readout { right: 6px; }
+    footer { flex-wrap: nowrap; overflow-x: auto; gap: 6px 12px; padding: 6px 8px; align-items: center; }
+    footer .group > label, .crankText { display: none; }
+    footer .row { flex-wrap: nowrap; }
+    footer button, footer select, footer input[type=date] { padding: 4px 8px; min-height: 32px; white-space: nowrap; }
+    footer .group.wide { flex: 0 0 120px; min-width: 120px; }
+    #crank { width: 44px; height: 44px; }
+    #crankHandle::after { top: 3px; left: calc(50% - 6px); width: 12px; height: 12px; }
 }

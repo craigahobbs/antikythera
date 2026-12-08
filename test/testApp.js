@@ -178,7 +178,7 @@ test('antikytheraApp, the help opens by itself on the first visit only', (contex
 
 
 test('antikytheraApp, the panels fold away', (context) => {
-    const {byId, fire} = openApp(context);
+    const {page, byId, fire} = openApp(context);
     assert.equal(byId('readout').classList.contains('closed'), false);
     assert.equal(byId('readoutFold').getAttribute('aria-expanded'), 'true');
     for (const name of ['tours', 'readout']) {
@@ -191,11 +191,35 @@ test('antikytheraApp, the panels fold away', (context) => {
     }
     context.mock.timers.reset();
 
-    // On a phone the readout starts folded
+    // Opening a panel asks whether the screen is an upright phone; on this one, both stay open
+    assert.deepEqual(page.queries, [
+        '(max-width: 760px) and (min-height: 501px)',
+        '(max-width: 760px) and (min-height: 501px), (max-height: 500px)',
+        '(max-width: 760px) and (min-height: 501px)',
+        '(max-width: 760px) and (min-height: 501px)'
+    ]);
+    assert.deepEqual([byId('tours').classList.contains('closed'), byId('readout').classList.contains('closed')], [false, false]);
+    context.mock.timers.reset();
+
+    // On a phone the machine shows first, with both panels folded, and the two panels take turns: opening one
+    // folds the other
     const phone = openApp(context, {'narrow': true});
-    assert.equal(phone.byId('readout').classList.contains('closed'), true);
-    assert.equal(phone.byId('readoutFold').getAttribute('aria-expanded'), 'false');
-    assert.equal(phone.byId('tours').classList.contains('closed'), false);
+    const isOpen = (name) => [
+        !phone.byId(name).classList.contains('closed'), phone.byId(`${name}Fold`).getAttribute('aria-expanded')
+    ];
+    assert.deepEqual([isOpen('tours'), isOpen('readout')], [[false, 'false'], [false, 'false']]);
+    phone.fire('toursFold', 'click');
+    assert.deepEqual([isOpen('tours'), isOpen('readout')], [[true, 'true'], [false, 'false']]);
+    phone.fire('readoutFold', 'click');
+    assert.deepEqual([isOpen('tours'), isOpen('readout')], [[false, 'false'], [true, 'true']]);
+    phone.fire('readoutFold', 'click');
+    assert.deepEqual([isOpen('tours'), isOpen('readout')], [[false, 'false'], [false, 'false']]);
+    assert.deepEqual(phone.page.queries, [
+        '(max-width: 760px) and (min-height: 501px)',
+        '(max-width: 760px) and (min-height: 501px), (max-height: 500px)',
+        '(max-width: 760px) and (min-height: 501px)',
+        '(max-width: 760px) and (min-height: 501px)'
+    ]);
 });
 
 
