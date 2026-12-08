@@ -1241,6 +1241,8 @@ def main():
     print(f"PROBLEMS: {'none' if not problems else len(problems)}")
     for p in problems:
         print("  -", p)
+    if problems:                                        # a design with a known fault fails, and is not packed
+        sys.exit(1)
     if a.zip:
         release = os.path.splitext(os.path.basename(a.zip))[0]
         files = [(os.path.join(here, "parts_readme.md"), "README.md"), (os.path.join(here, os.pardir, "paper", "layout.png"), "layout.png")]

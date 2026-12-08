@@ -429,8 +429,10 @@ if __name__ == "__main__":
     ap.add_argument("--table", default="gear_table.csv")
     ap.add_argument("--errors", default="errors.csv")
     a = ap.parse_args()
-    report_checks()
+    failed = report_checks()
     write_table(a.table, a.module)
     pin_report(a.module)
     inscription_test()
     run_ephem(a.start, a.years, a.step, a.errors)
+    if failed:
+        raise SystemExit(f"{failed} gear-train checks failed")

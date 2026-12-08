@@ -31,7 +31,22 @@ clean:
 
 
 help:
-	@echo '            [run|site]'
+	@echo '            [parts|run|site]'
+
+
+# The design checks: the gear trains against their published periods (the simulator), then every printable part built
+# into build/parts/ and tested (the parts generator). It fails if a check fails, and "make commit" runs it.
+# PARTS_ARGS adds arguments, for example PARTS_ARGS='--zip ../downloads/antikythera-parts-v0.3.zip'.
+build/venv.build: research/requirements.txt
+	python3 -m venv build/venv
+	build/venv/bin/pip install -q -r research/requirements.txt
+	touch $@
+
+.PHONY: parts
+commit: parts
+parts: build/venv.build
+	cd research && ../build/venv/bin/python antikythera_sim.py --module 0.92 > ../build/sim.txt || (cat ../build/sim.txt; false)
+	cd research && ../build/venv/bin/python antikythera_parts.py$(if $(PARTS_ARGS), $(PARTS_ARGS))
 
 
 # The site: the papers, the application with the package and its two runtime dependencies beside
