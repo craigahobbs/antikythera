@@ -132,7 +132,8 @@ test('every link on the site leads to something the site publishes', () => {
     for (const [from, link] of links) {
         const address = new URL(link.replace('#url=', ''), from);
         if (address.origin === new URL(PAGE_URL).origin && address.pathname !== new URL(from).pathname) {
-            const source = sourceOf(address.href);
+            // A link to a folder is served that folder's index.html, or nothing
+            const source = sourceOf(address.href).replace(/\/$/u, '/index.html');
             checked.push(source);
             assert.ok(
                 source.startsWith('build/doc/') || existsSync(new URL(source, ROOT)),
@@ -145,6 +146,7 @@ test('every link on the site leads to something the site publishes', () => {
     assert.ok(count(/^static\/app\/index\.html$/u) >= 3);
     assert.ok(count(/^static\/paper\/reconstruction\.md$/u) >= 4);
     assert.ok(count(/^research\//u) >= 6);
+    assert.ok(checked.includes('research/README.md'));
     assert.ok(count(/\.png$/u) >= 4);
     assert.ok(checked.includes('static/app/app.css'));
 });

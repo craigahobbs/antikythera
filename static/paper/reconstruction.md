@@ -75,7 +75,7 @@ The project ran in four steps. The order matters, because each step constrains t
    tested against the same modern positions.
 
 The simulator, the layout program, the parts generator and their outputs are in the
-[research folder](research/). The JavaScript library has its own tests in the project
+[research folder](#url=research/README.md). The JavaScript library has its own tests in the project
 repository.
 
 
