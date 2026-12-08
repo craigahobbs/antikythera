@@ -649,7 +649,7 @@ during the project.
    if each printed surface came out 0.05 mm fat, which is ordinary for a home printer. Nothing
    tested the design against a printer's error. Release 0.4 doubles the room, gives the crown
    gear the same, and adds the test described under Fit in Space, which release 0.3 fails on
-   all 37 pairs. It also adds a test piece for trying the finest pair of gears first. In the
+   all 37 pairs. It also adds a test piece for trying a pair of fine-toothed gears first. In the
    two bevel gears of the Moon ball, part of each tooth's flank lay exactly in the plane of the
    gear's back face, which left the teeth very slightly unlike one another; the flank now
    widens toward the root. Several small faults in the programs were corrected with no effect on

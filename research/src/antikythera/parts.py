@@ -1168,7 +1168,7 @@ def main(argv=None):
     plug = layers((hexagon(HEX_AF), 0, 6), (hexagon(HEX2_AF), 6, 12), (circle(3.0), 12, 18))
     A.part("fit_test_plug", plug, "test", "print first. Its three steps go in the board's last three holes: the wide hexagon should "
            "slide, the narrow one should push in and stay, the round end should turn freely")
-    # ---- and a test of the teeth: the pair with the finest teeth, h2 and i1, on two posts the right distance apart
+    # ---- and a test of the teeth: h2 and i1, a pair at the smallest common module, on two posts the right distance apart
     reach = (L.rp("h2") + L.rp("i1")) * k
     rig = layers((bar((0, 0), (reach, 0), 16), 0, 3.0), (unary_union([circle(5.0), circle(5.0, (reach, 0))]), 3.0, 3.4),
                  (unary_union([circle(HEX_AF / 2), circle(HEX_AF / 2, (reach, 0))]), 3.4, 3.4 + T + BOSS + 0.4))

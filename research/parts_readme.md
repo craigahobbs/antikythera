@@ -57,7 +57,8 @@ The parts, by kind:
    the plug's wide step should slide through, a hexagon its narrow step should push into and
    stay, and a round hole its round end should turn in. Adjust your slicer's hole and outline
    compensation until all seven are right. Every fit in the machine is one of these.
-2. `fit_test_mesh` with `gear_h2_15t` and `gear_i1_60t`, the pair with the finest teeth. Put
+2. `fit_test_mesh` with `gear_h2_15t` and `gear_i1_60t`, a pair with teeth about as fine as
+   any in the machine. Put
    one gear on each post and turn the large one all the way round. The small one should follow
    freely, with a little play between the teeth and no tight spot. The teeth leave room for
    every printed surface to come out 0.075 mm fat. If the pair is tight, your printer is
@@ -187,7 +188,7 @@ pair without trying them.
   room. The generator now also checks every pair as a printer might make it (see "What was
   checked").
 - `gear_a1_48t_crown`: 0.19 mm of room on each side of a main-wheel tooth; it was 0.10 mm.
-- `fit_test_mesh` is new: two posts for trying the finest pair of gears before printing the
+- `fit_test_mesh` is new: two posts for trying a pair of fine-toothed gears before printing the
   rest.
 - `gear_b0_20t_bevel` and `gear_mp1_20t_bevel` (the Moon ball's pair): the flanks below the
   base circle now widen slightly toward the root. Before, they lay exactly in the plane of the

@@ -246,7 +246,7 @@ yet.**
 - It is an open frame, not a copy of the original's wooden case. The dials carry numbers and
   English names in place of the Greek inscriptions.
 - The zip includes two small test pieces. Print them first. One has every kind of hole in the
-  machine, and the other holds the pair of gears with the finest teeth, so you can tune your
+  machine, and the other holds a pair of gears with teeth about as fine as any, so you can tune your
   printer before printing 235 pieces. The teeth are cut with room to spare for a home printer:
   each surface can come out 0.075 mm too fat and the gears still turn.
 
