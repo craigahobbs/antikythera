@@ -821,7 +821,7 @@ during the project.
    once its panel was closed, two voices at once if the button was pressed twice, "today"
    shown a day ahead in the evening west of Greenwich, and labels appearing for hidden parts.
 14. **Small points.** The paper gave one turn of the handle as 78 days; it is 78.6, so about
-   79. This record's instructions for reproducing the numbers included a step that replaces
+   79\. This record's instructions for reproducing the numbers included a step that replaces
    the design; it was removed.
 15. **Design programs.** The programs that make the gear table, the layout and the printable
    parts were put under test, which they had not been, with faults planted in the design to

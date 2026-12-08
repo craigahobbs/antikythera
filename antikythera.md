@@ -270,7 +270,7 @@ that depends only on tooth counts. But the back of this model is not a picture o
 original's gearing. The published arrangement has since been tried in the layout program, and
 it fits. Rebuilding the printable design around it is the next job. One limit of the check
 itself: for the gears beside the main axle the published positions come from Price's account of
-1974. A 2012 study that measured them on the X-ray data could not be read.
+1974\. A 2012 study that measured them on the X-ray data could not be read.
 
 **Some gears are larger than scale.** The original's finest teeth are too fine to print even
 at 1.85 times their size. Ten gears were given coarser teeth and came out up to 19 percent too
