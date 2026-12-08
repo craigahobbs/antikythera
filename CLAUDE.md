@@ -23,7 +23,7 @@ Package-specific targets:
 - `test/` — `node --test` unit tests for `lib/`.
 - `app/` — the browser application (three.js scene, controls, scenarios, PicoVox read-aloud). Linted, not covered by unit tests. There is no bundler: `app/index.html` loads ES modules directly, with an import map for three.js.
 - `paper/` — the site's landing page and documents, rendered by [MarkdownUp](https://github.com/craigahobbs/markdown-up#readme): `antikythera.md` (the layman's paper, the landing page), `reconstruction.md` (every inference and conjecture, for historians), `inscriptions.md` (the restored text). `reconstruction.md` contains `markdown-script` blocks; use the bare-script skill when editing them.
-- `research/` — the Python simulator, layout solver and STL generator, and their outputs. `export_js.py` writes `lib/gearData.js`, `lib/layoutData.js` and `research/errors_sampled.csv`; do not edit those by hand.
+- `research/` — the Python simulator, layout solver and STL generator, and their outputs. `export_js.py` writes `lib/gearData.js`, `lib/layoutData.js` and `research/errors_sampled.csv`; do not edit those by hand. `antikythera_parts.py` (run from `research/`) writes the STL files to `build/parts/`, `research/print_manifest.csv` and `research/hardware.csv`, and with `--zip` the release zip, whose README is `research/parts_readme.md`; `antikythera_solid.py` is its geometry and assembly-check library. Do not rerun `antikythera_layout.py`: its search is not reproducible across machines and rerunning it replaces the design.
 - `downloads/` — the printable-parts zip linked from the paper.
 
 ## Conventions

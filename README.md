@@ -20,7 +20,8 @@ The published site has:
   restorations and this project's conjectures marked apart.
 - **The 3D application** (`app/`), a working model in the browser: turn the crank, pull the
   machine apart, point at any gear, and step through guided scenarios.
-- **The printable parts** (`downloads/`), STL files for a home 3D printer.
+- **The printable parts** (`downloads/`), STL files of the whole machine for a home 3D printer.
+  Checked by computer; not yet printed by anyone.
 - **The research files** (`research/`), the Python scripts and data behind the design.
 
 
@@ -79,8 +80,18 @@ The research scripts need Python 3 with `numpy`, `ephem`, `matplotlib`, `shapely
 
 ~~~
 cd research
-python3 antikythera_sim.py --module 0.92                                # gear table, exact ratios, check against an ephemeris
-python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250  # positions, layers, collision check
-python3 antikythera_parts.py                                            # STL files and print manifest
-python3 export_js.py                                                    # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
+python3 antikythera_sim.py --module 0.92   # gear table, exact ratios, check against an ephemeris
+python3 antikythera_parts.py               # STL files in build/parts, print_manifest.csv, hardware.csv, check report
+python3 export_js.py                       # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
 ~~~
+
+`antikythera_parts.py` builds every part as a solid, assembles the machine, and moves it through
+120 positions looking for parts that collide. Add `--zip ../downloads/antikythera-parts-v0.2.zip`
+to pack a release (the parts, the two lists, pictures of the assembly, `parts_readme.md` as its
+README, and the source).
+
+The positions of the gears (`layout.csv`, `layout_meta.json`) came from
+`python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250`. Its search does not give
+the same answer on every computer, so running it again replaces the design, and everything made
+from it (`lib/layoutData.js`, the parts, the zip) has to be regenerated and rechecked. Do not run
+it unless you mean to.

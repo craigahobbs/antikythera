@@ -1,7 +1,7 @@
 # Reconstruction Record
 
 [Back to the paper](#url=antikythera.md) · [The inscriptions, restored](#url=inscriptions.md) ·
-[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.1.zip)
+[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.2.zip)
 
 This page lists every inference and every conjecture in the project, with the evidence for each
 and the way each could be shown wrong. It is written for historians of science and of technology
@@ -316,9 +316,24 @@ None of the following is a historical claim.
   circular plate.
 - In the browser model, dials are set to a date from mean elements, and the gears are then
   driven only by exact ratios.
+- The printed machine is an open frame: a main plate, a back plate with the two spiral dials
+  and a front dial plate, held apart by posts. The original's case, doors and inscribed cover
+  plates are not reproduced, and neither are the star calendar plates of the front.
+- The front pointers ride on eight tubes, one inside another, around the Moon's rod. Every
+  pointer is held by friction and set by hand.
+- The crank's crown gear is cut to the shape that the main wheel's own teeth sweep through it.
+  The main wheel's teeth are 2.4 mm thick, thinner than the other gears' 4 mm, to leave the
+  crown's teeth enough material. The two gears that turn the Moon-phase ball are printed as
+  small bevel gears.
+- The slotted gear of the Moon's pin-and-slot (k2) sits off-center on its stud. That brings it
+  0.37 mm closer to the gear it drives (e6) than gears of their size normally run, so both have
+  their teeth shifted inward to suit.
+- Dial lettering is simplified: numbers and English names. The eclipse dial marks the 49
+  eclipse months of T9 with Σ and Η and leaves out the hours and index letters.
 
-Release 0.1 of the printable parts is the gear set and a test board. The plates, pillars,
-followers, tubes, pointers, dials, case and handle are not designed. Nothing has been printed.
+Release 0.2 of the printable parts is the whole machine: 171 different parts, 234 pieces, with
+48 steel pins and 100 screws. Nothing has been printed. What the computer checked is listed
+under Fit in Space in section 7.
 
 
 ## 6. Register: Inferences from Comparing Text and Gears
@@ -486,6 +501,20 @@ swept paths of the followers, at 1.85 times original size. The back plate comes 
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference.
 
+For release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
+48 steel pins, and puts them together as a machine that moves the way the gear trains require,
+each gear turned to the exact angle its teeth demand. It moves that machine to 120 positions
+spread over 76 years and looks for any two pieces that occupy the same space. It finds none.
+The test was itself tested: a gear turned half a tooth out of place, and posts put where a
+wheel passes, were both reported. The generator also confirms that every axle of the assembled
+machine turns at the rate in the gear table, and that every gear is stopped from sliding along
+its axle, apart from four gears that push onto their sleeves and stay by friction. The two bevel gears of the
+Moon-phase ball have simplified teeth and are left out of the collision test.
+
+These are tests of shape. They say nothing about friction, about how accurately a given printer
+makes a hole, or about whether the machine can be assembled in the order planned. Nothing has
+been printed.
+
 ### The Browser Model
 
 The JavaScript library repeats the kinematics without sharing code with the simulator. Its tests
@@ -532,7 +561,8 @@ gearTable()
 ~~~
 
 Positions, layers and printed sizes are in [layout.csv](research/layout.csv) and
-[print_manifest.csv](research/print_manifest.csv).
+[print_manifest.csv](research/print_manifest.csv). The pins and screws are in
+[hardware.csv](research/hardware.csv).
 
 
 ## 9. Corrections Made Along the Way
@@ -569,6 +599,13 @@ during the project.
 10. **References.** Six citations first written from memory were checked against their
    publishers. Two titles were corrected, and the study behind the 178 BC start date in M6 was
    named.
+11. **Printable parts.** Release 0.1 cut the gears k2 and e6 to run at the normal distance for
+   their size. In the machine k2 sits 2.0 mm off the center of its stud, which is what makes the
+   Moon's speed vary, and that puts the two axles 0.37 mm closer. The teeth as first cut would
+   have overlapped. Both gears were recut with shifted teeth. Release 0.1 also gave the main
+   wheel teeth 4 mm thick. A crown gear cut to mesh with them had teeth only 0.8 mm thick at
+   mid-height, so the main wheel's teeth were thinned to 2.4 mm, which leaves the crown's teeth
+   1.5 mm.
 
 
 ## 10. How to Dispute This Record

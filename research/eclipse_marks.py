@@ -43,35 +43,36 @@ letters = [l for l in GREEK] + [l + '̅' for l in GREEK] + ['Â']
 assert len(cells) == 49 == len(letters)
 letter = {cell: letters[k] for k, (cell, _, _) in enumerate(cells)}
 
-# Checks: formula 3 reproduces Table 2; the solar marks sorted by latitude reproduce formula 4
-worst = max(abs(latitude(i) - value) for i, value in TABLE2.items())
-solar = sorted((c for c, _, s in cells if s != '-'), key=lambda c: -latitude(c))
-flat = ' '.join(SOLAR_GROUPS).split()
-print('table 2 worst difference', round(worst, 4), file=sys.stderr)
-print('solar order matches formula 4:', [letter[c] for c in solar] == flat, file=sys.stderr)
-print(' '.join(letter[c] for c in solar), file=sys.stderr)
-print('counts', sum(m != '-' for _, m, _ in cells), 'lunar', len(solar), 'solar', file=sys.stderr)
+if __name__ == "__main__":
+    # Checks: formula 3 reproduces Table 2; the solar marks sorted by latitude reproduce formula 4
+    worst = max(abs(latitude(i) - value) for i, value in TABLE2.items())
+    solar = sorted((c for c, _, s in cells if s != '-'), key=lambda c: -latitude(c))
+    flat = ' '.join(SOLAR_GROUPS).split()
+    print('table 2 worst difference', round(worst, 4), file=sys.stderr)
+    print('solar order matches formula 4:', [letter[c] for c in solar] == flat, file=sys.stderr)
+    print(' '.join(letter[c] for c in solar), file=sys.stderr)
+    print('counts', sum(m != '-' for _, m, _ in cells), 'lunar', len(solar), 'solar', file=sys.stderr)
 
-# Lunar marks: latitude at full moon, half a month before the conjunction that ends the cell
-lunar = sorted(((-latitude(c - 0.5), c) for c, m, _ in cells if m != '-'), reverse=True)  # at full moon the Moon is half a turn round from the Sun
-print('lunar latitude range', round(lunar[-1][0], 3), round(lunar[0][0], 3), file=sys.stderr)
-others = [abs(latitude(c - 0.5)) for c in range(1, 224) if c not in {x for _, x in lunar}]
-print('nearest unmarked full moon', round(min(others), 3), 'farthest marked', round(max(abs(b) for b, _ in lunar), 3), file=sys.stderr)
-limit = max(abs(b) for b, _ in lunar) + 1e-9
-width = 2 * limit / 5
-groups = [[] for _ in range(5)]
-for beta, cell in lunar:
-    groups[min(4, int((limit - beta) / width))].append(cell)
-print('lunar group sizes', [len(g) for g in groups], file=sys.stderr)
+    # Lunar marks: latitude at full moon, half a month before the conjunction that ends the cell
+    lunar = sorted(((-latitude(c - 0.5), c) for c, m, _ in cells if m != '-'), reverse=True)  # at full moon the Moon is half a turn round from the Sun
+    print('lunar latitude range', round(lunar[-1][0], 3), round(lunar[0][0], 3), file=sys.stderr)
+    others = [abs(latitude(c - 0.5)) for c in range(1, 224) if c not in {x for _, x in lunar}]
+    print('nearest unmarked full moon', round(min(others), 3), 'farthest marked', round(max(abs(b) for b, _ in lunar), 3), file=sys.stderr)
+    limit = max(abs(b) for b, _ in lunar) + 1e-9
+    width = 2 * limit / 5
+    groups = [[] for _ in range(5)]
+    for beta, cell in lunar:
+        groups[min(4, int((limit - beta) / width))].append(cell)
+    print('lunar group sizes', [len(g) for g in groups], file=sys.stderr)
 
-print('| Cell | Mark | Letter |\n|---|---|---|')
-for cell, moon, sun in cells:
-    if cell in TEXT:
-        mark = TEXT[cell]
-    else:
-        mark = '\\[' + '; '.join(p for p in ('Moon' if moon != '-' else '', ('Sun' + sun[1:]) if sun != '-' else '') if p) + '\\]'
-    shown = letter[cell] if cell in ATTESTED_LETTERS else f'\\[{letter[cell]}\\]'
-    print(f'| {cell} | {mark} | {shown} |')
-print()
-for group in groups:
-    print('*' + ' '.join(letter[c] for c in group) + '*')
+    print('| Cell | Mark | Letter |\n|---|---|---|')
+    for cell, moon, sun in cells:
+        if cell in TEXT:
+            mark = TEXT[cell]
+        else:
+            mark = '\\[' + '; '.join(p for p in ('Moon' if moon != '-' else '', ('Sun' + sun[1:]) if sun != '-' else '') if p) + '\\]'
+        shown = letter[cell] if cell in ATTESTED_LETTERS else f'\\[{letter[cell]}\\]'
+        print(f'| {cell} | {mark} | {shown} |')
+    print()
+    for group in groups:
+        print('*' + ' '.join(letter[c] for c in group) + '*')
