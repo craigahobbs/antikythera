@@ -57,6 +57,26 @@ machine forward about 79 days.
 - Very probably, markers for the five planets known in antiquity: Mercury, Venus, Mars, Jupiter
   and Saturn. The gears for these are lost, but the writing on the machine describes them.
 
+Here is how the planets' markers were used. Set the Sun's pointer to a date, and each marker
+showed the sign of the zodiac its planet stood in on that day. Keep turning, and the markers
+acted out how the planets behave. Mars, Jupiter and Saturn slow down, stop, drift backward for
+some weeks and then go forward again. Mercury and Venus swing out to one side of the Sun and
+back to the other. Each planet in turn meets the Sun and is lost in its glare. The tables inside
+the front cover count the days in each of those stages, so a viewer could read what was coming
+and then watch it happen on the dial.
+
+Nothing that survives on the machine says what its owner did with this. People of the time had
+two uses for a planet's place in the zodiac. One was to know the sky: which planet is the bright
+light in the west this evening, and when Mars will next turn back. The other was astrology,
+which Greek writers had taken up by then, and which starts from the sign each planet stands in
+on a given day. The scholars who edited the machine's text in 2016 point out that the text is
+written for someone looking at the machine, not for someone working it, and that the notes
+beside the eclipse dial seem to give the winds and colors of eclipses, as astrologers' books
+did. They conclude that the machine was made to show the Greek picture of the heavens at work,
+a picture in which astronomy, weather and reading omens from the stars went together. It was a
+rough tool for anything more exact. Its planet markers could stand several degrees from the
+real planets.
+
 **The back** was a calendar and an eclipse predictor.
 
 - An upper spiral of 235 months. That is nineteen years, after which the Moon's phases fall on

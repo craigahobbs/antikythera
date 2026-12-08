@@ -39,7 +39,7 @@ published translations, not an independent reading of the Greek.
 | Freeth and others 2006 (*Nature* 444) and its Supplementary Information | Gear scheme behind the main wheel; lunar pin-and-slot on the e3 turntable; eclipse dial; the measured radii of the surviving gears |
 | Freeth, Jones, Steele, Bitsakis 2008 (*Nature* 454) | Calendar spiral, month names, games dial, hour dial |
 | Carman and Evans 2014; Freeth 2014 (*PLoS ONE* 9) | Eclipse dial structure; start of the eclipse cycle in 205 BC |
-| Antikythera Mechanism Research Project 2016 (*Almagest* 7.1) | All inscription readings and published restorations; the numbers 462 and 442; front-cover day counts, and what the editors concluded from them (section 6); from its general preface, the measured distances between the dial centers and the sizes of the dials and plates, used only to check the design |
+| Antikythera Mechanism Research Project 2016 (*Almagest* 7.1) | All inscription readings and published restorations; the numbers 462 and 442; front-cover day counts, and what the editors concluded from them (section 6); the editors' view of what the machine was for (T12); from its general preface, the measured distances between the dial centers and the sizes of the dials and plates, used only to check the design |
 | Wright 2005 (*Bulletin of the Scientific Instrument Society* 87); Anastasiou and others 2014 (*Journal for the History of Astronomy* 45) | The center line through four axles; the shape of the two spirals. Used only to check the design |
 | Iversen 2017 (*Hesperia* 86) | Calendar family, month order, start of year, the Halieia on the games dial |
 | Iversen and Jones 2019 (*Arch. Hist. Exact Sci.* 73) | Back plate text; the 49 eclipse marks, with their hours and index letters |
@@ -227,6 +227,16 @@ ones to be, by how far north the Moon passes, here into five equal bands.
 
 No surviving word supports instructions for the handle, a maker's name, an owner's name, or a
 dedication. The restored text contains none of these.
+
+Nor does any surviving word say what the planets' positions were used for. What the layman's
+paper says about that is the 2016 editors' reading (P: it fits the evidence and is not required
+by it), not this project's: the cover texts are
+"captions" addressed "to the viewer rather than to the operator" (the back cover, p. 221; the
+front cover, p. 253), and the notes beside the eclipse dial match what astrological writers say
+of eclipses, which the editors take "as an indication that the Mechanism was fashioned to
+represent and simulate a Hellenistic cosmology in which astronomy, meteorology, and astral
+divination were intertwined" (the back dials, p. 211). That astrology used the planets' signs
+on a given day is general history, and nothing on the machine mentions a horoscope.
 
 
 ## 5. Register: The Mechanism
