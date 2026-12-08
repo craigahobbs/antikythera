@@ -105,6 +105,7 @@ export function testPage({url = 'https://craigahobbs.github.io/antikythera/app/'
     };
     window.HTMLDialogElement.prototype.close = function close() {
         this.open = false;
+        this.dispatchEvent(new window.Event('close'));
     };
     window.Element.prototype.setPointerCapture = (pointerId) => {
         page.captured.push(pointerId);

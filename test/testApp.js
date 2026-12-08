@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {gearPlace, layerDepth, scenarios} from '../lib/index.js';
 import {antikytheraApp} from '../lib/app.js';
 import {strict as assert} from 'node:assert';
+import process from 'node:process';
 import {setImmediate} from 'node:timers';
 import test from 'node:test';
 import {testPage} from './page.js';
@@ -47,9 +48,10 @@ function settled() {
 }
 
 
-// Start the application at noon on 1 March 2024 and let the camera come to rest
-function openApp(context, {seen = true, ...options} = {}) {
-    context.mock.timers.enable({'apis': ['Date'], 'now': Date.UTC(2024, 2, 1, 12)});
+// Start the application, at noon on 1 March 2024 in Universal Time unless told otherwise, and let the camera come to rest
+function openApp(context, {seen = true, zone = 'UTC', now = Date.UTC(2024, 2, 1, 12), ...options} = {}) {
+    process.env.TZ = zone;
+    context.mock.timers.enable({'apis': ['Date'], now});
     const page = testPage(options);
     const {window, document} = page;
     if (seen) {
@@ -515,15 +517,52 @@ test('antikytheraApp, pointing at a part names it', (context) => {
 });
 
 
+test('antikytheraApp, today is the day on the reader\u2019s own calendar', (context) => {
+    // Six in the evening of 8 December in Los Angeles is two in the morning of the 9th in Universal Time
+    const {text, byId, fire, run} = openApp(context, {'zone': 'America/Los_Angeles', 'now': Date.UTC(2026, 11, 9, 2)});
+    assert.equal(text('dateLine'), '8 December 2026');
+    assert.equal(byId('crank').getAttribute('aria-valuetext'), '8 December 2026');
+    byId('stepOn').click();
+    run(1);
+    assert.equal(text('dateLine'), '9 December 2026');
+
+    // A chosen date and a scenario's date are shown as given
+    byId('setDate').value = '2024-04-08';
+    fire('setDate', 'change');
+    run(1);
+    assert.equal(text('dateLine'), '8 April 2024');
+    byId('tourList').children[2].firstChild.click();
+    byId('play').click();
+    run(1);
+    assert.equal(text('dateLine'), '1 July 204 BC');
+
+    byId('setNow').click();
+    run(1);
+    assert.equal(text('dateLine'), '8 December 2026');
+    byId('tourList').children[0].firstChild.click();
+    run(1);
+    assert.equal(text('dateLine'), '8 December 2026');
+    context.mock.timers.reset();
+
+    // East of Greenwich the day begins early: nine in the morning of the 9th in Tokyo
+    const tokyo = openApp(context, {'zone': 'Asia/Tokyo', 'now': Date.UTC(2026, 11, 9, 0)});
+    assert.equal(tokyo.text('dateLine'), '9 December 2026');
+    context.mock.timers.reset();
+    const late = openApp(context, {'zone': 'Asia/Tokyo', 'now': Date.UTC(2026, 11, 9, 16)});
+    assert.equal(late.text('dateLine'), '10 December 2026');
+});
+
+
 test('antikytheraApp, read aloud', async (context) => {
     const {voice, text, byId} = openApp(context);
     byId('tourList').children[0].firstChild.click();
     const story = byId('storyRead');
     const help = byId('helpRead');
+    const says = () => [story.textContent, help.textContent];
 
     // The voice loads on first use and reads the story
     story.click();
-    assert.equal(story.textContent, 'Loading voice…');
+    assert.equal(story.textContent, 'Loading voice\u2026');
     await settled();
     assert.equal(story.textContent, 'Stop reading');
     assert.deepEqual([voice.spoken[0].text, voice.spoken[0].options], [text('storyText'), {'voice': 'female'}]);
@@ -539,35 +578,112 @@ test('antikytheraApp, read aloud', async (context) => {
     assert.equal(story.textContent, 'Stop reading');
     story.click();
     assert.equal(voice.spoken[1].stopped, true);
+    assert.equal(story.textContent, 'Read aloud');
     voice.spoken[1].end();
     await settled();
     assert.equal(story.textContent, 'Read aloud');
     assert.equal(voice.spoken.length, 2);
 
-    // The other button takes over, even if the first reading is slow to stop
+    // The other button takes over
     story.click();
     await settled();
     help.click();
     assert.equal(voice.spoken[2].stopped, true);
+    assert.deepEqual(says(), ['Read aloud', 'Loading voice\u2026']);
     await settled();
     assert.equal(voice.spoken[3].text, text('helpText'));
-    assert.deepEqual([story.textContent, help.textContent], ['Stop reading', 'Stop reading']);
+    assert.deepEqual(says(), ['Read aloud', 'Stop reading']);
+
+    // The first reading, slow to stop, ends without disturbing the second
     voice.spoken[2].end();
     await settled();
-    assert.deepEqual([story.textContent, help.textContent], ['Read aloud', 'Stop reading']);
-    help.click();
-    assert.equal(voice.spoken[3].stopped, true);
+    assert.deepEqual(says(), ['Read aloud', 'Stop reading']);
+    assert.equal(voice.spoken[3].stopped, false);
 
     // A reading that fails ends like any other
     voice.spoken[3].fail(new Error('no sound'));
     await settled();
-    assert.equal(help.textContent, 'Read aloud');
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
     assert.equal(voice.spoken.length, 4);
+});
+
+
+test('antikytheraApp, read aloud while the voice is loading', async (context) => {
+    const {voice, byId} = openApp(context);
+    byId('tourList').children[0].firstChild.click();
+    const story = byId('storyRead');
+    const help = byId('helpRead');
+    const says = () => [story.textContent, help.textContent];
+
+    // A second press before the voice has loaded calls the reading off
+    story.click();
+    story.click();
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
+    await settled();
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
+    assert.equal(voice.spoken.length, 0);
+
+    // The other button, pressed before the voice has loaded, is the only one to speak
+    story.click();
+    help.click();
+    assert.deepEqual(says(), ['Read aloud', 'Loading voice\u2026']);
+    await settled();
+    assert.deepEqual(says(), ['Read aloud', 'Stop reading']);
+    assert.equal(voice.spoken.length, 1);
+    help.click();
+    assert.equal(voice.spoken[0].stopped, true);
 
     // The voice cannot be loaded
     voice.broken = true;
     help.click();
     await settled();
-    assert.equal(help.textContent, 'Voice unavailable');
+    assert.deepEqual(says(), ['Read aloud', 'Voice unavailable']);
+
+    // Called off before the voice failed to load: nothing more is said about it
+    help.click();
+    help.click();
+    await settled();
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
+    assert.equal(voice.spoken.length, 1);
     assert.equal(voice.loads, 5);
+});
+
+
+test('antikytheraApp, a reading stops when its panel closes', async (context) => {
+    const {voice, byId} = openApp(context);
+    const story = byId('storyRead');
+    const help = byId('helpRead');
+    const says = () => [story.textContent, help.textContent];
+
+    // Back to the list of scenarios
+    byId('tourList').children[0].firstChild.click();
+    story.click();
+    await settled();
+    byId('storyClose').click();
+    assert.equal(voice.spoken[0].stopped, true);
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
+
+    // On to another scenario, whose text is not the one being read
+    byId('tourList').children[0].firstChild.click();
+    story.click();
+    await settled();
+    byId('tourList').children[1].firstChild.click();
+    assert.equal(voice.spoken[1].stopped, true);
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
+
+    // Closing the help leaves a story being read alone
+    story.click();
+    await settled();
+    byId('helpOpen').click();
+    byId('helpClose').click();
+    assert.equal(voice.spoken[2].stopped, false);
+    assert.deepEqual(says(), ['Stop reading', 'Read aloud']);
+
+    // The help, read aloud, stops when it closes
+    help.click();
+    await settled();
+    assert.equal(voice.spoken[2].stopped, true);
+    byId('helpClose').click();
+    assert.equal(voice.spoken[3].stopped, true);
+    assert.deepEqual(says(), ['Read aloud', 'Read aloud']);
 });

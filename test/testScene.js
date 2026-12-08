@@ -83,7 +83,9 @@ test('createScene, every gear and display part can be pointed at', () => {
         'Main wheel, 1 turn per year; carries Strap and Circular Plate', 'Survives in the wreck', 'Turns once a year'
     ]);
     assert.deepEqual(gear('f51').userData.info.lines.slice(1), ['Proposed (Freeth and colleagues, 2021)', 'Does not turn']);
-    assert.deepEqual(gear('a1').userData.info.lines.slice(1), ['Survives in the wreck', 'Turns -223/48 times a year']);
+    assert.deepEqual(gear('a1').userData.info.lines.slice(1), [
+        'Survives in the wreck', 'Turns 223/48 times a year, the opposite way from the main wheel'
+    ]);
     assert.equal(gear('m3').userData.info.lines[1], 'Lost, but needed by the surviving gears');
 
     // The lettering: twelve signs round the zodiac, and a label for each face
@@ -310,6 +312,18 @@ test('pick, the part under the pointer', () => {
         ['Shows where the Moon crosses the Sun’s path in the zodiac']
     );
     assert.equal(scene.pick(2, 2), null);
+
+    // A part that is hidden cannot be pointed at: the back dials, in the close view of the Moon's gears
+    const calendar = parts['Calendar pointer'];
+    scene.setView('back');
+    settle(scene, page);
+    assert.equal(scene.pick(...onScreen(calendar, page)).title, 'Calendar pointer');
+    scene.setView('lunar');
+    settle(scene, page);
+    const behind = scene.pick(...onScreen(calendar, page));
+    assert.equal(behind, null);
+    scene.setView('front');
+    settle(scene, page);
 
     // The view need not start at the corner of the window
     page.view.getBoundingClientRect = () => ({'left': 50, 'top': 20, 'width': 1200, 'height': 800});
