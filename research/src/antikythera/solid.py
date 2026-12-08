@@ -17,7 +17,7 @@ import zlib
 
 import numpy as np
 import trimesh
-from manifold3d import Manifold, Mesh, OpType  # pylint: disable=no-name-in-module  # a C extension pylint cannot read
+from manifold3d import Manifold, Mesh, OpType
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -199,9 +199,9 @@ def bevel_gear(z, m, face, bore_r, hub_r, hub_len, backlash=0.15, cone=math.radi
     ra, rf = rv + 0.95 * m, rv - 1.2 * m
     psi = (m * math.pi / 2 - backlash) / (2 * rv) + inv(ALPHA)
 
-    def half(R):
-        return psi - (inv(math.acos(rb / R)) if R > rb else 0.0)
-    radii = ([rf] if rf < rb else []) + list(np.linspace(max(rb, rf), ra, n))
+    def half(R):                                         # below the base circle the tooth widens a little toward its root:
+        return psi - inv(math.acos(rb / R)) if R > rb else psi + 0.3 * (rb - R) / rb    # a flank straight along a radius
+    radii = ([rf] if rf < rb else []) + list(np.linspace(max(rb, rf), ra, n))           # would lie in the back face's plane
     apex = np.array([0.0, 0.0, r / math.tan(cone)])
 
     def point(rho, tooth_angle, side):

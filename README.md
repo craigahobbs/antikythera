@@ -91,9 +91,11 @@ The Python programs behind the design are a [python-build](https://github.com/cr
 package in `research/` (`research/src/antikythera/`), with its own `make commit`: unit tests, lint and 100%
 line and branch coverage. Its tests are also the design's gate. They build every printable part from the
 committed layout, assemble the machine and move it through 120 positions looking for parts that collide, and
-check the gears: tooth clearances, the distance between the axles of every meshing pair, and the rate of every
-arbor against the gear table. They then plant faults (an axle moved, teeth too fat or too thin, a bore too
-wide, a wrong ratio, a bed too small) and require the checks to catch each one. The root `make commit` runs all
+check the gears: tooth clearances as designed and as a printer might make them (every tooth surface 0.075 mm
+fat, the axles 0.1 mm close), contact ratios, the distance between the axles of every meshing pair, and the
+rate of every arbor against the gear table. They then plant faults (an axle moved, teeth too fat, too thin or
+with too little room for a printer, a bore too wide, a wrong ratio, a bed too small) and require the checks to
+catch each one. The root `make commit` runs all
 of it.
 
 The programs need `numpy`, `shapely`, `trimesh`, `mapbox-earcut`, `manifold3d` and `ephem`; `make commit`
@@ -107,7 +109,7 @@ build/venv/system/bin/python3 -m antikythera.parts       # STL files in build/pa
 build/venv/system/bin/python3 -m antikythera.export_js   # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
 ~~~
 
-`antikythera.parts` fails if any check fails. Add `--zip ../static/downloads/antikythera-parts-v0.3.zip`
+`antikythera.parts` fails if any check fails. Add `--zip ../static/downloads/antikythera-parts-v0.4.zip`
 to pack a release (the parts, the two lists, pictures of the assembly, `parts_readme.md` as its
 README, and the source); `make parts` at the root does the same with `PARTS_ARGS`.
 

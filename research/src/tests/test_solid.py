@@ -541,6 +541,20 @@ class TestSolids(unittest.TestCase):
 
 class TestBevelGear(unittest.TestCase):
 
+    def test_teeth_alike_with_root_below_base_circle(self):
+        # With few teeth the root is below the base circle. Each tooth, cut out with a wedge, has the same volume
+        # (they differed by 0.1 mm3 when the flank below the base circle lay in the plane of the back face)
+        for teeth in (20, 24):
+            mesh, _ = solid.bevel_gear(teeth, 1.0, 3.5, 2.0, 5.0, 2.0)
+            volumes = []
+            for i in range(teeth):
+                a0, a1 = 2 * math.pi * (i - 0.5) / teeth, 2 * math.pi * (i + 0.5) / teeth
+                wedge = solid.extrude(Polygon([(0, 0), (40 * math.cos(a0), 40 * math.sin(a0)), (40 * math.cos(a1), 40 * math.sin(a1))]),
+                                      60, -30)
+                volumes.append((solid.to_manifold(mesh) ^ solid.to_manifold(wedge)).volume())
+            self.assertLess(max(volumes) - min(volumes), 0.01, teeth)
+            self.assertAlmostEqual(sum(volumes), mesh.volume, places=4)
+
     def check_teeth(self, mesh, z, m, cone):
         # Each tooth has two corners on the tip circle at the large end
         r_tip = z * m / 2 + 0.95 * m * math.cos(cone)
@@ -548,8 +562,8 @@ class TestBevelGear(unittest.TestCase):
         self.assertAlmostEqual(r.max(), r_tip, places=4)
         self.assertEqual(int(np.sum(np.isclose(r, r_tip, atol=1e-4))), 2 * z)
 
-        # The gear is unchanged by a turn of one tooth, and changed by a turn of half a tooth. (Unchanged to half a
-        # percent: where the root lies below the base circle, the teeth do not come out quite alike.)
+        # The gear is unchanged by a turn of one tooth (to half a percent, the limit of this measure), and changed by a
+        # turn of half a tooth
         self.assertAlmostEqual(common(mesh, solid.moved(mesh, solid.rz(TAU / z))), mesh.volume, delta=5e-3 * mesh.volume)
         self.assertLess(common(mesh, solid.moved(mesh, solid.rz(math.pi / z))), mesh.volume - 0.2 * z * m ** 3)
 

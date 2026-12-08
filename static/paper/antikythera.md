@@ -1,7 +1,7 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
 **[3D working model](app/index.html)** ·
-**[Printable parts](downloads/antikythera-parts-v0.3.zip)** ·
+**[Printable parts](downloads/antikythera-parts-v0.4.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
 **[GitHub](https://github.com/craigahobbs/antikythera)**
@@ -225,18 +225,18 @@ from gear ratios, gives 139.1 and 120.6.
 
 ## Print It
 
-**[Download the parts, release 0.3 (zip, about 14 MB).](downloads/antikythera-parts-v0.3.zip)**
+**[Download the parts, release 0.4 (zip, about 14 MB).](downloads/antikythera-parts-v0.4.zip)**
 
 The design is sized for a good home 3D printer: a bed of at least 245 mm square, and a 0.2 mm
 nozzle for the gear teeth. To make the teeth printable, everything is 1.85 times the size of the
 original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm, printed
 in six tiles.
 
-Please read this before you print. **Release 0.3 is the whole machine, and nobody has built it
+Please read this before you print. **Release 0.4 is the whole machine, and nobody has built it
 yet.**
 
-- It contains all 69 gears, the plates, the dials, the pointers and the handle: 171 different
-  parts, 234 pieces in all. You also need 48 short steel pins and 100 small screws. The zip has
+- It contains all 69 gears, the plates, the dials, the pointers and the handle: 172 different
+  parts, 235 pieces in all. You also need 48 short steel pins and 100 small screws. The zip has
   a parts list, a hardware list, pictures of the assembled machine and notes on how it goes
   together.
 - Every shape was checked by computer. The whole machine was assembled in the computer and
@@ -245,8 +245,10 @@ yet.**
   question.
 - It is an open frame, not a copy of the original's wooden case. The dials carry numbers and
   English names in place of the Greek inscriptions.
-- The zip includes a small test piece. Print it first: it has one of every kind of hole in the
-  machine, so you can tune your printer before printing 234 pieces.
+- The zip includes two small test pieces. Print them first. One has every kind of hole in the
+  machine, and the other holds the pair of gears with the finest teeth, so you can tune your
+  printer before printing 235 pieces. The teeth are cut with room to spare for a home printer:
+  each surface can come out 0.075 mm too fat and the gears still turn.
 
 ![The design: the whole machine, the gears with the plates taken away, and the back with the back plate taken off](parts.png)
 

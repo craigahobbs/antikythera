@@ -1,4 +1,4 @@
-# Antikythera mechanism, printable parts, release 0.3
+# Antikythera mechanism, printable parts, release 0.4
 
 The whole machine at 1.85 times original size: every gear, the plates and dials, the pointers
 and the crank. A print of this release is meant to be operated: turn the handle and read the
@@ -11,7 +11,7 @@ need changes once someone builds one. If you build it, please report what binds.
 
 ## What is here
 
-- `*.stl`: 171 different parts, 234 pieces in all. Each file lies the way it should print.
+- `*.stl`: 172 different parts, 235 pieces in all. Each file lies the way it should print.
 - `print_manifest.csv`: every part with its quantity, size, layer, axle, nozzle and a note on
   how it is used. Read the notes; they are the assembly instructions for each part.
 - `hardware.csv`: every steel pin and screw, with its length and where it goes.
@@ -31,7 +31,7 @@ The parts, by kind:
 | frame | 5 | Posts and straps that hold the plates, the calendar ring's clips, the crank's bearing block |
 | pointer | 15 | Seven front pointers, the Moon pointer, and the pointers of the five back dials |
 | crank, dial, ball | 5 | The handle and its shaft, the Sun's small crank, the ring for the days of the year, the Moon-phase ball |
-| test | 2 | A fit test. Print it first |
+| test | 3 | Two fit tests, one of the holes and one of the teeth. Print them first |
 
 
 ## What you need
@@ -39,7 +39,7 @@ The parts, by kind:
 - A printer with a bed of at least 245 mm square. The largest parts are the calendar ring
   (244 mm), the plate that carries the outer planets' gears (242 mm) and the main wheel (241 mm).
 - A 0.2 mm nozzle for the gears. The teeth are small (module 0.91 to 1.07 mm, and the thinnest
-  tooth tip is 0.36 mm). A 0.4 mm nozzle is untested for the teeth. Everything else is drawn for
+  tooth tip is 0.24 mm). A 0.4 mm nozzle is untested for the teeth. Everything else is drawn for
   a 0.4 mm nozzle.
 - PLA or PETG, about 3.7 kg if everything is printed solid. Half of that is the plates, which
   can be printed with light infill.
@@ -57,11 +57,18 @@ The parts, by kind:
    the plug's wide step should slide through, a hexagon its narrow step should push into and
    stay, and a round hole its round end should turn in. Adjust your slicer's hole and outline
    compensation until all seven are right. Every fit in the machine is one of these.
-2. One train of gears, for example `c1`, `c2`, `d1`, `d2`, with the main plate tiles they
+2. `fit_test_mesh` with `gear_h2_15t` and `gear_i1_60t`, the pair with the finest teeth. Put
+   one gear on each post and turn the large one all the way round. The small one should follow
+   freely, with a little play between the teeth and no tight spot. The teeth leave room for
+   every printed surface to come out 0.075 mm fat. If the pair is tight, your printer is
+   outside that: reduce the outline (the slicer's XY size or horizontal expansion setting), and
+   turn on its compensation for the first layer spreading ("elephant's foot"), which is the
+   usual cause. Do not print the other gears until this pair runs.
+3. One train of gears, for example `c1`, `c2`, `d1`, `d2`, with the main plate tiles they
    stand on. Check that they turn freely before printing 60 more.
-3. `gear_a1_48t_crown` and the main wheel. The crown gear's teeth are the most delicate in the
-   machine (1.0 mm thick at the tip).
-4. `tube_2_mean_sun`, the hardest print: 114 mm tall and 6 mm across, printed standing.
+4. `gear_a1_48t_crown` and the main wheel. The crown gear's teeth are the most delicate in the
+   machine (0.9 mm thick at the tip).
+5. `tube_2_mean_sun`, the hardest print: 114 mm tall and 6 mm across, printed standing.
 
 Print gears flat, 0.1 mm layers. Sleeves marked "print lying down" lie on a flat of their
 hexagon. A few parts have small overhangs (the `overhang_cm2` column of the manifest): the
@@ -123,11 +130,16 @@ The calendar ring is turned by hand, a quarter of a day each year.
 
 - Every part is a single closed solid, fits a 250 mm bed and has a flat face to print on.
 - All 37 pairs of meshing spur gears were turned through a tooth, looking for teeth that
-  overlap. None do.
+  overlap. None do. The same was done with every tooth surface 0.075 mm fat and the two axles
+  0.1 mm too close, as a printer might make them. They still clear.
+- Every pair always has a tooth in mesh, with some to spare (between 1.45 and 1.76 teeth on
+  average), and the axles of every pair stand the distance apart that their teeth need.
 - The assembled machine, 280 pieces including the steel pins, was moved to 120 positions over
   76 years. Every piece was tested against every piece that moves against it, in every
-  position. No two occupy the same space in any of them. The check was tested by putting
-  errors in on purpose (a gear turned half a tooth, posts in the wrong place); it found them.
+  position. No two occupy the same space in any of them.
+- The checks are themselves tested whenever the programs change, by putting faults in on
+  purpose: an axle moved, teeth too fat or too thin, a hole too wide, a wrong gear ratio. Each
+  must be reported.
 - Every axle turns at the rate the gear table requires.
 - Every gear is stopped from sliding along its axle by a shoulder, a spacer or a plate, apart
   from the push fits listed above.
@@ -138,8 +150,7 @@ The calendar ring is turned by hand, a quarter of a day each year.
   one another. Whether a printed machine turns smoothly is the open question of the whole
   design.
 - **Fits.** Clearances are nominal: 0.15 mm around a turning shaft, and each tooth thinned by
-  0.1 mm.
-  Printers differ, which is why the fit test comes first.
+  0.2 mm. Printers differ, which is why the two fit tests come first.
 - **The center tubes.** Eight tubes nest with 0.15 mm between each pair, so small errors add
   up. The innermost is long and thin.
 - **The crown gear.** Its teeth were shaped by sweeping the main wheel's teeth through them,
@@ -164,7 +175,28 @@ The calendar ring is turned by hand, a quarter of a day each year.
   reconstruction record say which is which.
 
 
-## Changes since release 0.2
+## Changes since release 0.3
+
+Release 0.3 left the teeth too little room. Each tooth was 0.1 mm thinner than a perfect fit,
+which on paper is enough, but it meant a pair would bind if each printed surface came out just
+0.05 mm fat. No part of 0.3 is wrong in shape; a print of it is simply likely to be tight. If
+you printed gears from 0.3 and they run, keep them. Do not mix gears of the two releases in one
+pair without trying them.
+
+- Every spur gear (`gear_*`): each tooth is now 0.2 mm thinner than a perfect fit, twice the
+  room. The generator now also checks every pair as a printer might make it (see "What was
+  checked").
+- `gear_a1_48t_crown`: 0.19 mm of room on each side of a main-wheel tooth; it was 0.10 mm.
+- `fit_test_mesh` is new: two posts for trying the finest pair of gears before printing the
+  rest.
+- `gear_b0_20t_bevel` and `gear_mp1_20t_bevel` (the Moon ball's pair): the flanks below the
+  base circle now widen slightly toward the root. Before, they lay exactly in the plane of the
+  gear's back face, and the teeth came out very slightly unlike one another.
+
+Nothing else changed.
+
+
+## Changes between releases 0.2 and 0.3
 
 Release 0.2 was reviewed and four faults were corrected. If you printed anything from 0.2,
 these are the files that changed:

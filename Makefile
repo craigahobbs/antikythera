@@ -47,7 +47,7 @@ superclean:
 
 
 # Build the printable parts into build/parts/ with the design checks. PARTS_ARGS adds arguments, for example
-# PARTS_ARGS='--zip ../static/downloads/antikythera-parts-v0.3.zip' to pack a release.
+# PARTS_ARGS='--zip ../static/downloads/antikythera-parts-v0.4.zip' to pack a release.
 .PHONY: parts
 parts:
 	$(MAKE) -C research build/venv/system.build

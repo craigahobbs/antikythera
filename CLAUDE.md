@@ -42,10 +42,17 @@ Keep its dependencies to the minimum: no plotting, imaging or font libraries (pi
   - Do not run `antikythera.layout` into `research/`: its search is not reproducible across machines, and writing its output there replaces the design (`layout.csv`, `layout_meta.json`).
   - A change to `parts.py`, `solid.py` or `lettering.py` that is not meant to change the parts must leave every STL file byte-identical: hash `build/parts/` before and after.
 
+## Rules
+
+- Every claim keeps its evidence grade: S, R, P, I, C, E in `static/paper/reconstruction.md`; plain, `\[brackets\]` (scholars' restoration) and `*italics*` (this project's conjecture) in `static/paper/inscriptions.md`; `surviving`, `lost`, `model` for every gear, in the gear table and the app's colors. Keep them in agreement. Never upgrade a grade or change a marking without a source, and never present conjecture as surviving text.
+- Section 9 of the reconstruction record logs mistakes found and fixed. Add to it when something is corrected; do not delete entries.
+- The planetary gearing is the published Freeth et al. 2021 design. This project claims the restored text, the inferences in section 6, the printable design and the browser model. It does not claim new readings of the fragments.
+- All code is fully tested, at 100% coverage: the JavaScript under javascript-build, the Python in `research/` under python-build.
+- Generated files are regenerated, never edited by hand (see `research/` under Layout).
+- User-facing text is written for a general reader, in American English.
+- `TODO.md` holds the known gaps and the next work only. Be honest about the gaps wherever they come up.
+
 ## Conventions
 
 - Angles in `lib/` are clockwise degrees seen from the front of the mechanism, with Aries at the top of the zodiac dial. In the three.js scene, `rotation.z` is the negative of that.
 - Rates are exact fractions in turns per year; the main wheel b1 is +1.
-- Every gear carries an evidence grade (`surviving`, `lost`, `model`). Keep the grades in the gear table, the app's colors, and `static/paper/reconstruction.md` in agreement.
-- Text in `static/paper/inscriptions.md` is marked three ways: plain (survives), `\[brackets\]` (scholars' restoration), `*italics*` (this project's conjecture). Do not change a marking without a source.
-- User-facing text is written for a general reader, in American English.

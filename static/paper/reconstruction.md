@@ -1,7 +1,7 @@
 # Reconstruction Record
 
 [Back to the paper](#url=antikythera.md) · [The inscriptions, restored](#url=inscriptions.md) ·
-[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.3.zip)
+[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.4.zip)
 
 This page lists every inference and every conjecture in the project, with the evidence for each
 and the way each could be shown wrong. It is written for historians of science and of technology
@@ -335,7 +335,7 @@ None of the following is a historical claim.
 - Dial lettering is simplified: numbers and English names. The eclipse dial marks the 49
   eclipse months of T9 with Σ and Η and leaves out the hours and index letters.
 
-Release 0.3 of the printable parts is the whole machine: 171 different parts, 234 pieces, with
+Release 0.4 of the printable parts is the whole machine: 172 different parts, 235 pieces, with
 48 steel pins and 100 screws. Nothing has been printed. What the computer checked is listed
 under Fit in Space in section 7.
 
@@ -504,7 +504,10 @@ The layout program finds no collision among the 69 gears, their axles, the eight
 swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 309 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference, and confirms that the axles of each pair stand the distance apart that
-their teeth need.
+their teeth need and that each pair always has a tooth in mesh (a contact ratio of 1.45 to 1.76).
+Since release 0.4 it repeats the sweep with the gears as a printer might make them, every tooth
+surface 0.075 mm too fat and the two axles 0.1 mm too close, and they still clear. Each tooth is
+0.2 mm thinner than a perfect fit to allow that.
 
 Since release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
 48 steel pins, and puts them together as a machine that moves the way the gear trains require,
@@ -639,6 +642,16 @@ during the project.
    nothing. And the list of close passes between moving pieces had stopped working in release
    0.3. The parts did not change: every file is identical to release 0.3. This record also gave
    the smallest tooth module as 0.92 mm; one pair of gears is at 0.91 mm (M8).
+16. **Printable parts, release 0.3.** The teeth had too little room. Each was 0.1 mm thinner
+   than a perfect fit, so the tooth sweep found no interference, but a pair would have bound
+   if each printed surface came out 0.05 mm fat, which is ordinary for a home printer. Nothing
+   tested the design against a printer's error. Release 0.4 doubles the room, gives the crown
+   gear the same, and adds the test described under Fit in Space, which release 0.3 fails on
+   all 37 pairs. It also adds a test piece for trying the finest pair of gears first. In the
+   two bevel gears of the Moon ball, part of each tooth's flank lay exactly in the plane of the
+   gear's back face, which left the teeth very slightly unlike one another; the flank now
+   widens toward the root. Several small faults in the programs were corrected with no effect on
+   the parts, among them a test for loose gears that could miss a thin stop.
 
 
 ## 10. How to Dispute This Record
