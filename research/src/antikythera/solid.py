@@ -130,6 +130,8 @@ def text_on_arc(s, height, radius, deg, clockwise=True):
 def extrude(poly, h, z0=0.0):
     polys = list(poly.geoms) if poly.geom_type in ("MultiPolygon", "GeometryCollection") else [poly]
     ms = [trimesh.creation.extrude_polygon(p, h) for p in polys if p.geom_type == "Polygon" and p.area > 1e-6]
+    if not ms:
+        raise ValueError("nothing to extrude: the shape is empty")
     msh = trimesh.util.concatenate(ms) if len(ms) > 1 else ms[0]
     msh.apply_translation((0, 0, z0))
     return msh
@@ -296,7 +298,10 @@ class Assembly:
         return label
 
     def hardware(self, label, mesh, frame, at=None):
-        """A bought piece (steel pin, screw). It takes part in the collision check but is not printed."""
+        """A bought piece (steel pin, screw). It takes part in the collision check but is not printed. A label used
+        before gets a number, so that every piece has a name of its own."""
+        count = sum(item["hardware"] and item["name"].split("#")[0] == label for item in self.items)
+        label = label if count == 0 else f"{label}#{count + 1}"
         self.items.append({"name": label, "part": None, "frame": frame, "at": np.eye(4) if at is None else at, "mesh": mesh,
                            "hardware": True})
         return label
@@ -412,9 +417,12 @@ class Assembly:
                     np.all(boxes[j][0] <= boxes[i][1] + delta)]
             base = sum((mans[i] ^ mans[j]).volume() for j in near)
             free = []
-            for sign, name in ((1, "front"), (-1, "back")):
-                pushed = mans[i].translate((0.0, 0.0, sign * delta))
-                if sum((pushed ^ mans[j]).volume() for j in near) - base <= tolerance:
+            for sign, name in ((1, "front"), (-1, "back")):       # pushed in four steps, so as not to jump a thin stop
+                for part in (0.25, 0.5, 0.75, 1.0):
+                    pushed = mans[i].translate((0.0, 0.0, sign * delta * part))
+                    if sum((pushed ^ mans[j]).volume() for j in near) - base > tolerance:
+                        break
+                else:
                     free.append(name)
             if free:
                 out.append((item["name"], item["frame"], "both" if len(free) == 2 else free[0]))

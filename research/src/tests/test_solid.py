@@ -402,6 +402,12 @@ class TestSolids(unittest.TestCase):
         self.assertAlmostEqual(mesh.volume, shape.area * 2.5)
         np.testing.assert_allclose(mesh.bounds, [[-4 / math.sqrt(3), -2, 0], [4 / math.sqrt(3), 2, 2.5]])
 
+    def test_extrude_nothing(self):
+        for shape in (Polygon(), box(0, 0, 1e-4, 1e-4)):
+            with self.assertRaises(ValueError) as raised:
+                solid.extrude(shape, 2.5)
+            self.assertEqual(str(raised.exception), "nothing to extrude: the shape is empty")
+
     def test_extrude_from_height(self):
         mesh = solid.extrude(box(1, 2, 4, 4), 0.5, z0=-3)
         self.assertTrue(mesh.is_watertight)
@@ -744,6 +750,9 @@ class TestAssembly(unittest.TestCase):
         at = solid.tr(x=2)
         self.assertEqual(A.hardware("pin: a", mesh, "fixed"), "pin: a")
         self.assertEqual(A.hardware("pin: b", mesh, "fixed", at), "pin: b")
+        self.assertEqual(A.hardware("pin: a", mesh, "fixed", solid.tr(x=4)), "pin: a#2")       # a name of its own
+        self.assertEqual(A.hardware("pin: a", mesh, "fixed", solid.tr(x=6)), "pin: a#3")
+        del A.items[2:]
         self.assertEqual(A.parts, {})
         self.assertEqual([(item["name"], item["part"], item["frame"], item["hardware"]) for item in A.items],
                          [("pin: a", None, "fixed", True), ("pin: b", None, "fixed", True)])
@@ -1198,6 +1207,12 @@ class TestLoose(unittest.TestCase):
 
     def test_held_between_shoulders(self):
         self.assertEqual(self.shaft(front=1.1, back=-1.1).loose(), [])
+
+    def test_thin_stop(self):
+        # A 1 mm ring pushed 1.2 mm would land clear beyond a stop 0.15 mm thick; it must not jump over it
+        A = self.shaft(back=-1.1)
+        A.hardware("thin stop", solid.extrude(solid.ring(2.0, 1.0), 0.15, 1.02), "arbor")
+        self.assertEqual(A.loose(), [])
 
     def test_held_one_way(self):
         self.assertEqual(self.shaft(back=-1.1).loose(), [("ring", "arbor", "front")])

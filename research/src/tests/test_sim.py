@@ -587,6 +587,21 @@ class TestMain(unittest.TestCase):
         self.assertIn('\n18 of 19 checks pass\n', text)
         self.assertTrue(text.endswith(EPHEM_REPORT_1))
 
+    def test_main_span_too_short(self):
+        # A span shorter than one step is refused before anything is written
+        with TemporaryDirectory() as out:
+            with working_directory(out), contextlib.redirect_stderr(io.StringIO()) as stderr, \
+                    self.assertRaises(SystemExit) as raised:
+                sim.main(['--years', '0.001'])
+            self.assertEqual(os.listdir(out), [])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn('error: --years must cover at least one --step\n', stderr.getvalue())
+
+    def test_run_ephem_span_too_short(self):
+        with TemporaryDirectory() as out, self.assertRaises(ValueError) as raised:
+            sim.run_ephem('2000/1/6', 0.001, 2.0, os.path.join(out, 'errors.csv'))
+        self.assertEqual(str(raised.exception), 'the test span is shorter than one step')
+
     def test_main_help(self):
         with contextlib.redirect_stdout(io.StringIO()) as stdout, self.assertRaises(SystemExit) as raised:
             sim.main(['--help'])

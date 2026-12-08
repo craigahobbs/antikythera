@@ -1044,7 +1044,7 @@ class TestDraw(LayoutTestCase):
             "arbor juI", "stud Mars", "arbor maI", "arbor X52", "arbor X64", "arbor SUE"])
         ranges = ((-7, 3), (1, 9), (11, 17))
         for i, names in enumerate((["k1 sweep", "k2 sweep"],
-                                   ["Mercury disk", "Venus disk", "Mercury pin path", "Mercury pin path ", "Venus pin path"],
+                                   ["Mercury disk", "Venus disk", "Mercury pin path", "Mercury pin path (s5)", "Venus pin path"],
                                    ["Jupiter pin path"])):
             zones = self.model_parts(i, "zone")
             rings = self.shapes(i, "zone")

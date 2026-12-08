@@ -19,7 +19,7 @@ both back dials on the vertical centre line, and the published stack order.
 Outputs: layout.csv, layout_meta.json and the picture layout.svg (in the --out folder), and a printed report.
 The search does not give the same result on every machine: write to a folder of its own (--out), not over a
 layout.csv and layout_meta.json that parts have been made from.
-Usage:  python3 -m antikythera.layout [--scale 2.0] [--iters 40000] [--out FOLDER]
+Usage:  python3 -m antikythera.layout [--scale 1.85] [--iters 40000] [--out FOLDER]
 """
 import argparse
 import csv
@@ -48,7 +48,7 @@ Z = {g[0]: g[1] for g in S.GEARS}
 MESH = {(g[0], g[3]) for g in S.GEARS if g[4] == "gear"}
 MESH |= {(b, a) for a, b in MESH}
 # pairs that are meant to touch: a follower and the pin it tracks, a bar and its block
-TOUCH = {("Mercury follower", "Mercury pin path "), ("Venus follower", "Venus pin path"),
+TOUCH = {("Mercury follower", "Mercury pin path (s5)"), ("Venus follower", "Venus pin path"),
          ("true Sun follower", "arbor SUE"), ("mean Sun bar", "mean Sun block")}
 TOUCH |= {(b, a) for a, b in TOUCH}
 
@@ -319,7 +319,7 @@ def build_front(x, shaft=SHAFT, cl=CL):
     m.disk("Mercury disk", ME2, dM + 1.5, FZ["s7"], "ME2")
     m.disk("Venus disk", VE2, 21.5, FZ["s7"], "VE2")
     m.disk("Mercury pin path", ME2, dM + 1.0, FZ["s6"], "ME2")
-    m.disk("Mercury pin path ", ME2, dM + 1.0, FZ["s5"], "ME2")
+    m.disk("Mercury pin path (s5)", ME2, dM + 1.0, FZ["s5"], "ME2")
     m.disk("Venus pin path", VE2, dV + 1.0, FZ["s6"], "VE2")
     m.sector("Mercury follower", FZ["s5"], v["thME"], math.degrees(math.asin(dM / S9["Mercury"][0])) + 2,
              S9["Mercury"][0] + dM + 1.5, "b")
