@@ -117,9 +117,11 @@ and push of that clone to you.</p>
 package in <code>research/</code> (<code>research/src/antikythera/</code>), with its own <code>make commit</code>: unit tests, lint and 100%
 line and branch coverage. Its tests are also the design's gate. They build every printable part from the
 committed layout, assemble the machine and move it through 120 positions looking for parts that collide, and
-check the gears: tooth clearances, the distance between the axles of every meshing pair, and the rate of every
-arbor against the gear table. They then plant faults (an axle moved, teeth too fat or too thin, a bore too
-wide, a wrong ratio, a bed too small) and require the checks to catch each one. The root <code>make commit</code> runs all
+check the gears: tooth clearances as designed and as a printer might make them (every tooth surface 0.075 mm
+fat, the axles 0.1 mm close), contact ratios, the distance between the axles of every meshing pair, and the
+rate of every arbor against the gear table. They then plant faults (an axle moved, teeth too fat, too thin or
+with too little room for a printer, a bore too wide, a wrong ratio, a bed too small) and require the checks to
+catch each one. The root <code>make commit</code> runs all
 of it.</p>
 <p>The programs need <code>numpy</code>, <code>shapely</code>, <code>trimesh</code>, <code>mapbox-earcut</code>, <code>manifold3d</code> and <code>ephem</code>; <code>make commit</code>
 installs them in <code>research/build/venv/</code>.</p>
@@ -129,7 +131,7 @@ build/venv/system/bin/python3 -m antikythera.sim         # gear table, exact rat
 build/venv/system/bin/python3 -m antikythera.parts       # STL files in build/parts, print_manifest.csv, hardware.csv, check report
 build/venv/system/bin/python3 -m antikythera.export_js   # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
 </code></pre>
-<p><code>antikythera.parts</code> fails if any check fails. Add <code>--zip ../static/downloads/antikythera-parts-v0.3.zip</code>
+<p><code>antikythera.parts</code> fails if any check fails. Add <code>--zip ../static/downloads/antikythera-parts-v0.4.zip</code>
 to pack a release (the parts, the two lists, pictures of the assembly, <code>parts_readme.md</code> as its
 README, and the source); <code>make parts</code> at the root does the same with <code>PARTS_ARGS</code>.</p>
 <p>The positions of the gears (<code>layout.csv</code>, <code>layout_meta.json</code>) came from

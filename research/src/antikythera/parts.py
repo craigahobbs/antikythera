@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antikythera mechanism: printable parts, release 0.3 (the whole machine).
+Antikythera mechanism: printable parts, release 0.4 (the whole machine).
 
 Reads layout.csv and layout_meta.json (written by the layout program) and writes STL files, a print
 manifest and a hardware list into ../build/parts, and a check report to the screen. The two lists are also written
@@ -15,12 +15,14 @@ What is generated
     plate, posts, the crank and its bearing block.
 
 Every piece is placed in an assembly that moves as the machine does (solid.Assembly). Checks:
-closed (watertight) mesh and bed fit for every part; a 2D sweep of every spur pair through one tooth pitch; and
-the whole assembly stepped through many positions looking for any two pieces that occupy the same space.
+closed (watertight) mesh and bed fit for every part; a 2D sweep of every spur pair through one tooth pitch, as
+designed and again as a printer might make it (every tooth surface PRINT_FAT too fat, the axles AXLE_OFF too close);
+each pair's contact ratio and the distance between its axles; every arbor's rate against the gear table; and the
+whole assembly stepped through many positions looking for any two pieces that occupy the same space.
 
 Nothing here has been printed. Fits (press, running, friction) are nominal and need tuning on a real printer.
 
-Usage:  python3 -m antikythera.parts [--steps 120] [--out FOLDER] [--views] [--zip ../downloads/antikythera-parts-v0.3.zip]
+Usage:  python3 -m antikythera.parts [--steps 120] [--out FOLDER] [--views] [--zip ../static/downloads/antikythera-parts-v0.4.zip]
         (run it from this folder)
 Requires: numpy, shapely, trimesh, mapbox-earcut, manifold3d
 """
@@ -55,6 +57,10 @@ HEX_AF, HEX_BORE = 6.0, 6.2                    # sleeve across flats, gear bore 
 HEX2_AF, HEX2_BORE = 5.5, 5.55                 # the thin end of a stepped sleeve, and its push-fit bore
 SMALL_PIN, SLOT_W = 2.0, 2.3                   # pin and slot width of the pin-and-slot pairs
 RUN = 0.15                                     # radial clearance of a running fit
+BACKLASH = 0.20                                # each gear's teeth are this much thinner than a perfect fit, on the pitch circle
+PRINT_FAT, AXLE_OFF = 0.075, 0.10              # what the teeth must still clear: each surface this fat, axles this much too close
+CROWN_GAP = 0.19                               # room on each side of a main-wheel tooth in the crown gear a1
+CONTACT_MIN = 1.2                              # smallest contact ratio: a pair must always have a tooth in mesh, with some to spare
 EPS = 0.01
 ORDER = ["B7", "B6", "B5", "B4", "B3", "B2", "B1", "plate", "F2", "F1", "b1"] + [f"s{i}" for i in range(1, 10)] + \
         ["strap", "c1", "c2", "c3", "c4", "c5", "cp", "p1"]
@@ -143,6 +149,14 @@ def tooth_overlap(pa, za, pb, zb, dist):
     return worst
 
 
+def contact_ratio(first, second, dist, module):
+    """How many pairs of teeth carry the turning, on average, for two gears `dist` apart (their measurements as
+    gear_polygon gives them). Below 1 the drive would let go between one tooth and the next."""
+    angle = math.acos((first["rb"] + second["rb"]) / dist)
+    path = math.sqrt(first["ra"] ** 2 - first["rb"] ** 2) + math.sqrt(second["ra"] ** 2 - second["rb"] ** 2) - dist * math.sin(angle)
+    return path / (math.pi * module * math.cos(ALPHA))
+
+
 def bore_shape(spec):
     return circle(spec[1]) if spec[0] == "round" else hexagon(spec[1])
 
@@ -208,7 +222,7 @@ class Motion:
 # ---------------------------------------------------------------------------
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--backlash", type=float, default=0.10, help="tooth thinning per gear, mm")
+    ap.add_argument("--backlash", type=float, default=BACKLASH, help=f"tooth thinning per gear, mm (default {BACKLASH})")
     ap.add_argument("--steps", type=int, default=120, help="positions in the whole-machine collision check (0 = skip)")
     ap.add_argument("--data", default=".", help="the research folder, which holds layout.csv and layout_meta.json (default: here)")
     ap.add_argument("--out", default="", help="folder for the STL files and lists (default: build/parts, beside the research folder)")
@@ -792,7 +806,7 @@ def main(argv=None):
     # a1's teeth are as wide as b1's teeth are thick. Inside them a wall, which b1 never reaches, braces their inner ends.
     rin_a, rout_a = ra1 - RIM / 2 - 2.0, ra1 + RIM / 2 + 0.3
     wedge = [(0, 0)] + [pol(b1i["ra"] + 2, deg) for deg in np.linspace(-180 / L.Z["b1"] * 1.02, 180 / L.Z["b1"] * 1.02, 5)]
-    tooth = profiles["b1"][0].intersection(Polygon(wedge)).difference(circle(b1i["rf"] - 0.05, n=720)).buffer(0.10, join_style=2)
+    tooth = profiles["b1"][0].intersection(Polygon(wedge)).difference(circle(b1i["rf"] - 0.05, n=720)).buffer(CROWN_GAP, join_style=2)
     tooth_solid = prism(tooth, ZL["b1"] + T - RIM - 0.25, ZL["b1"] + T + 0.2)
     a1_at = ry(-math.pi / 2)                            # a1's own coordinates (axis z, teeth toward +z) to the crank frame's
     ratio = L.Z["b1"] / L.Z["a1"]
@@ -1154,7 +1168,14 @@ def main(argv=None):
     plug = layers((hexagon(HEX_AF), 0, 6), (hexagon(HEX2_AF), 6, 12), (circle(3.0), 12, 18))
     A.part("fit_test_plug", plug, "test", "print first. Its three steps go in the board's last three holes: the wide hexagon should "
            "slide, the narrow one should push in and stay, the round end should turn freely")
-    A.parts["fit_test_board"]["qty"] = A.parts["fit_test_plug"]["qty"] = 1
+    # ---- and a test of the teeth: the pair with the finest teeth, h2 and i1, on two posts the right distance apart
+    reach = (L.rp("h2") + L.rp("i1")) * k
+    rig = layers((bar((0, 0), (reach, 0), 16), 0, 3.0), (unary_union([circle(5.0), circle(5.0, (reach, 0))]), 3.0, 3.4),
+                 (unary_union([circle(HEX_AF / 2), circle(HEX_AF / 2, (reach, 0))]), 3.4, 3.4 + T + BOSS + 0.4))
+    A.part("fit_test_mesh", rig, "test", "print first, with the gears h2 and i1: one on each post, they should turn each other "
+           "freely all the way round, with a little play between the teeth and no tight spot")
+    for name in ("fit_test_board", "fit_test_plug", "fit_test_mesh"):
+        A.parts[name]["qty"] = 1
 
     # =======================================================================
     # Checks and output
@@ -1185,7 +1206,8 @@ def main(argv=None):
                 w.writerow([size, f"{length:g}" if length else "", n_, what])
 
     # tooth sweep: each spur pair through one tooth pitch, in the plane
-    worst, apart = [], []
+    worst, apart, printed, ratios = [], [], [], []
+    fat = {g: profiles[g][0].buffer(PRINT_FAT, join_style=2) for g in profiles}
     for g, d in sorted(L.MESH):
         if g > d or g not in profiles or d not in profiles:
             continue
@@ -1196,6 +1218,13 @@ def main(argv=None):
         worst.append((mx, g, d))
         if mx > 0.02:
             problems.append(f"teeth of {g} and {d} interfere (overlap {mx:.3f} mm2)")
+        printed.append((tooth_overlap(fat[g], za, fat[d], zb_, dist - AXLE_OFF), g, d))     # the same, as a printer might make it
+        if mx <= 0.02 < printed[-1][0]:
+            problems.append(f"teeth of {g} and {d} would bind if printed {PRINT_FAT:g} mm fat with their axles {AXLE_OFF:g} mm close "
+                            f"(overlap {printed[-1][0]:.3f} mm2)")
+        ratios.append((contact_ratio(profiles[g][1], profiles[d][1], dist, mod[g]), g, d))
+        if ratios[-1][0] < CONTACT_MIN:
+            problems.append(f"teeth of {g} and {d} have a contact ratio of only {ratios[-1][0]:.2f}")
         for t in (0.0, 0.37):                           # and their axles must stand that far apart, wherever they have turned to
             (xa, ya), (xb, yb) = M.position(S.G[g]["arbor"], t), M.position(S.G[d]["arbor"], t)
             apart.append((abs(math.hypot(xb - xa, yb - ya) - dist), g, d))
@@ -1272,6 +1301,8 @@ def main(argv=None):
     print(f"Plates {2 * half_w:.0f} x {hgt:.0f} mm in 6 tiles each, seams at x={sx:.1f}, y={sy1:.1f} and {sy2:.1f}; "
           f"{len(main_back_sites)} + {len(back_sites)} + {len(front_strap_sites)} straps")
     print(f"Tooth sweep on {len(worst)} meshing pairs: worst overlap {worst[0][0]:.4f} mm2 ({worst[0][1]}~{worst[0][2]})")
+    print(f"Printed {PRINT_FAT:g} mm fat on every tooth surface, axles {AXLE_OFF:g} mm close: worst overlap {max(printed)[0]:.4f} mm2 "
+          f"({max(printed)[1]}~{max(printed)[2]}); contact ratios {min(ratios)[0]:.2f} to {max(ratios)[0]:.2f}")
     print(f"Axles of meshing pairs: farthest from the distance their teeth need {max(apart)[0]:.4f} mm ({max(apart)[1]}~{max(apart)[2]})")
     tl = sorted((profiles[g][1]["tip_land"], g) for g in profiles)
     print("Thinnest tooth tips: " + ", ".join(f"{g} {t_:.2f} mm" for t_, g in tl[:4]))

@@ -178,6 +178,13 @@ class TestExportJs(unittest.TestCase):
         self.assertEqual(export_js.js({'A': 60.0, 'B': -30.0}), "{'A': 60.0, 'B': -30.0}")
         self.assertEqual(export_js.js(['Σ']), "['Σ']")
 
+    def test_js_nested_strings(self):
+        # Strings inside lists and dictionaries are quoted like any other
+        self.assertEqual(export_js.js(["the Moon's apsides", 'say "when"']), "['the Moon\\'s apsides', 'say \"when\"']")
+        self.assertEqual(export_js.js({"Moon's": ["a\\b", {'x': None}]}), "{'Moon\\'s': ['a\\\\b', {'x': null}]}")
+        self.assertEqual(export_js.js([]), '[]')
+        self.assertEqual(export_js.js({}), '{}')
+
     def test_r3(self):
         self.assertEqual(export_js.r3('-39.9584'), -39.958)
         self.assertEqual(export_js.r3('0.9200'), 0.92)
@@ -258,6 +265,27 @@ class TestExportJs(unittest.TestCase):
     'pinDistance': {'mercury': 25.974, 'venus': 37.019, 'mars': 18.5, 'jupiter': 15.207, 'saturn': 26.584},
 };
 ''')
+        self.assertLessEqual(max(len(line) for line in layout_js.split('\n')), 120)
+
+    def test_main_long_dictionary(self):
+        meta = dict(LAYOUT_META)
+        meta['spokes_deg'] = {name: 22.5 * index for index, name in enumerate('ABCDEFGHIJKLMNOP')}
+        with TemporaryDirectory() as data, TemporaryDirectory() as lib:
+            write_data(data, meta)
+            call_main(['--data', data, '--lib', lib])
+            layout_js = read_text(os.path.join(lib, 'layoutData.js'))
+
+        # A dictionary too long for a line of 120 characters is written an entry to a line
+        self.assertIn("""\
+    'spokes': {
+        'A': 0.0,
+        'B': 22.5,
+""", layout_js)
+        self.assertIn("""\
+        'P': 337.5,
+    },
+    'pillars': [['short pillar', 105.818, -16.577]],
+""", layout_js)
         self.assertLessEqual(max(len(line) for line in layout_js.split('\n')), 120)
 
     def test_main_line_length(self):

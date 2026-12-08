@@ -321,6 +321,8 @@ def run_ephem(start, years, step, err_path):
               "Saturn": ephem.Saturn()}
     d0 = ephem.Date(start)
     n = int(years * 365.25 / step)
+    if n < 1:
+        raise ValueError("the test span is shorter than one step")
     names = list(bodies)
     err = {k: np.zeros(n) for k in names}
     with open(err_path, "w", newline="", encoding="utf-8") as f:
@@ -429,6 +431,8 @@ def main(argv=None):
     ap.add_argument("--table", default="gear_table.csv")
     ap.add_argument("--errors", default="errors.csv")
     a = ap.parse_args(argv)
+    if a.years * 365.25 < a.step:
+        ap.error("--years must cover at least one --step")
     failed = report_checks()
     write_table(a.table, a.module)
     pin_report(a.module)

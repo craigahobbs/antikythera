@@ -1,131 +1,131 @@
 part,file,kind,qty,teeth,module_mm,profile_shift,layer,arbor,size_x_mm,size_y_mm,height_mm,volume_cm3,closed_mesh,fits_bed,on_bed_cm2,overhang_cm2,nozzle_mm,note
-gear_c2_48t,gear_c2_48t.stl,gear,1,48,0.920,+0.00,F2,C,45.9,45.9,4.8,5.99,yes,yes,14.8,0.0,0.2,
-gear_c1_38t,gear_c1_38t.stl,gear,1,38,0.920,+0.00,F1,C,36.7,36.6,4.8,3.71,yes,yes,9.1,0.0,0.2,
+gear_c2_48t,gear_c2_48t.stl,gear,1,48,0.920,+0.00,F2,C,45.9,45.9,4.8,5.95,yes,yes,14.7,0.0,0.2,
+gear_c1_38t,gear_c1_38t.stl,gear,1,38,0.920,+0.00,F1,C,36.7,36.6,4.8,3.68,yes,yes,9.0,0.0,0.2,
 sleeve_9p8mm,sleeve_9p8mm.stl,sleeve,2,,,,,,6.9,9.8,6.0,0.22,yes,yes,0.3,0.3,0.4,print lying down
-gear_l2_53t,gear_l2_53t.stl,gear,1,53,0.920,+0.00,F2,L,50.5,50.5,4.8,7.32,yes,yes,18.1,0.0,0.2,
-gear_l1_38t,gear_l1_38t.stl,gear,1,38,0.920,+0.00,F1,L,36.7,36.6,4.8,3.71,yes,yes,9.1,0.0,0.2,
-gear_f1_53t,gear_f1_53t.stl,gear,1,53,0.963,+0.00,B3,F,52.8,52.8,4.8,5.76,yes,yes,14.2,0.0,0.2,push fit on the thin end of its sleeve
-gear_f2_30t,gear_f2_30t.stl,gear,1,30,0.956,+0.00,B5,F,30.5,30.4,4.8,2.46,yes,yes,6.0,0.0,0.2,
+gear_l2_53t,gear_l2_53t.stl,gear,1,53,0.920,+0.00,F2,L,50.5,50.5,4.8,7.28,yes,yes,18.0,0.0,0.2,
+gear_l1_38t,gear_l1_38t.stl,gear,1,38,0.920,+0.00,F1,L,36.7,36.6,4.8,3.68,yes,yes,9.0,0.0,0.2,
+gear_f1_53t,gear_f1_53t.stl,gear,1,53,0.963,+0.00,B3,F,52.8,52.8,4.8,5.71,yes,yes,14.1,0.0,0.2,push fit on the thin end of its sleeve
+gear_f2_30t,gear_f2_30t.stl,gear,1,30,0.956,+0.00,B5,F,30.5,30.4,4.8,2.44,yes,yes,5.9,0.0,0.2,
 sleeve_F,sleeve_F.stl,sleeve,1,,,,,,6.9,6.0,14.8,0.31,yes,yes,0.2,0.0,0.4,"print standing, thin end up; turns on its pin"
 spacer_5mm,spacer_5mm.stl,spacer,3,,,,,,9.6,9.6,5.0,0.19,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
 slimspacer_10mm,slimspacer_10mm.stl,spacer,1,,,,,,6.0,6.0,10.0,0.20,yes,yes,0.2,0.0,0.4,slides on a 3 mm pin
 pinspacer_5p2mm,pinspacer_5p2mm.stl,spacer,1,,,,,,9.0,9.0,5.2,0.29,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_h1_60t,gear_h1_60t.stl,gear,1,60,0.920,+0.00,B6,H,56.9,56.9,4.8,6.30,yes,yes,15.6,0.0,0.2,
-gear_h2_15t,gear_h2_15t.stl,gear,1,15,0.920,+0.12,B1,H,15.6,15.7,4.8,0.50,yes,yes,1.1,0.0,0.2,
+gear_h1_60t,gear_h1_60t.stl,gear,1,60,0.920,+0.00,B6,H,56.9,56.9,4.8,6.25,yes,yes,15.4,0.0,0.2,
+gear_h2_15t,gear_h2_15t.stl,gear,1,15,0.920,+0.12,B1,H,15.6,15.7,4.8,0.49,yes,yes,1.1,0.0,0.2,
 sleeve_29p8mm,sleeve_29p8mm.stl,sleeve,1,,,,,,6.9,29.8,6.0,0.67,yes,yes,1.0,0.8,0.4,print lying down
 spacer_20mm,spacer_20mm.stl,spacer,1,,,,,,9.6,9.6,20.0,0.78,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
-gear_p1_p2_compound,gear_p1_p2_compound.stl,gear,1,60+12,0.920,+0.29 on p2,B3+B4,Pa,56.7,56.7,9.0,6.72,yes,yes,15.7,0.3,0.2,turns directly on a 3 mm pin
+gear_p1_p2_compound,gear_p1_p2_compound.stl,gear,1,60+12,0.920,+0.29 on p2,B3+B4,Pa,56.7,56.7,9.0,6.66,yes,yes,15.6,0.3,0.2,turns directly on a 3 mm pin
 pinspacer_10p8mm,pinspacer_10p8mm.stl,spacer,1,,,,,,9.0,9.0,10.8,0.59,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 pinspacer_10p2mm,pinspacer_10p2mm.stl,spacer,2,,,,,,9.0,9.0,10.2,0.56,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_d2_127t,gear_d2_127t.stl,gear,1,127,0.920,+0.00,B2,D,118.6,118.6,4.8,15.03,yes,yes,37.4,0.0,0.2,
-gear_d1_24t,gear_d1_24t.stl,gear,1,24,0.920,+0.00,F2,D,23.8,23.8,4.8,1.46,yes,yes,3.4,0.0,0.2,push fit on the thin end of its sleeve
+gear_d2_127t,gear_d2_127t.stl,gear,1,127,0.920,+0.00,B2,D,118.6,118.6,4.8,14.93,yes,yes,37.1,0.0,0.2,
+gear_d1_24t,gear_d1_24t.stl,gear,1,24,0.920,+0.00,F2,D,23.8,23.8,4.8,1.44,yes,yes,3.4,0.0,0.2,push fit on the thin end of its sleeve
 sleeve_D,sleeve_D.stl,sleeve,1,,,,,,8.8,8.8,20.6,0.62,yes,yes,0.6,0.0,0.4,solid; print standing on its head; turns in the main plate
 spacer_4p8mm,spacer_4p8mm.stl,spacer,1,,,,,,9.6,9.6,4.8,0.19,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
-gear_m3_27t,gear_m3_27t.stl,gear,1,27,0.920,+0.00,B4,M,26.5,26.6,4.8,1.83,yes,yes,4.4,0.0,0.2,
-gear_m2_15t,gear_m2_15t.stl,gear,1,15,0.962,+0.12,B1,M,16.4,16.4,4.8,0.56,yes,yes,1.3,0.0,0.2,
-gear_m1_96t,gear_m1_96t.stl,gear,1,96,0.920,+0.00,F2,M,90.1,90.1,4.8,11.02,yes,yes,27.3,0.0,0.2,push fit on the thin end of its sleeve
+gear_m3_27t,gear_m3_27t.stl,gear,1,27,0.920,+0.00,B4,M,26.5,26.6,4.8,1.81,yes,yes,4.3,0.0,0.2,
+gear_m2_15t,gear_m2_15t.stl,gear,1,15,0.962,+0.12,B1,M,16.3,16.4,4.8,0.55,yes,yes,1.2,0.0,0.2,
+gear_m1_96t,gear_m1_96t.stl,gear,1,96,0.920,+0.00,F2,M,90.1,90.1,4.8,10.95,yes,yes,27.2,0.0,0.2,push fit on the thin end of its sleeve
 sleeve_M,sleeve_M.stl,sleeve,1,,,,,,6.9,6.0,29.8,0.64,yes,yes,0.2,0.0,0.4,print standing; turns in the main plate and on a pin from the back plate
 spacer_10mm,spacer_10mm.stl,spacer,1,,,,,,9.6,9.6,10.0,0.39,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
-gear_n1_53t,gear_n1_53t.stl,gear,1,53,0.962,-0.12,B1,N,52.6,52.6,4.8,5.68,yes,yes,14.0,0.0,0.2,
-gear_n2_57t,gear_n2_57t.stl,gear,1,57,0.920,+0.00,B2,N,54.2,54.2,4.8,5.91,yes,yes,14.6,0.0,0.2,
-gear_n3_15t,gear_n3_15t.stl,gear,1,15,0.920,+0.12,B3,N,15.6,15.7,4.8,0.50,yes,yes,1.1,0.0,0.2,
+gear_n1_53t,gear_n1_53t.stl,gear,1,53,0.962,-0.12,B1,N,52.6,52.6,4.8,5.64,yes,yes,13.9,0.0,0.2,
+gear_n2_57t,gear_n2_57t.stl,gear,1,57,0.920,+0.00,B2,N,54.2,54.2,4.8,5.86,yes,yes,14.5,0.0,0.2,
+gear_n3_15t,gear_n3_15t.stl,gear,1,15,0.920,+0.12,B3,N,15.6,15.7,4.8,0.49,yes,yes,1.1,0.0,0.2,
 sleeve_N,sleeve_N.stl,sleeve,1,,,,,,6.9,37.4,6.0,0.78,yes,yes,0.7,1.9,0.4,print lying down; the round end takes the pointer
 tubespacer_15p2mm,tubespacer_15p2mm.stl,spacer,1,,,,,,8.4,8.4,15.2,0.37,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
-gear_o1_60t,gear_o1_60t.stl,gear,1,60,0.920,+0.00,B2,O,56.9,56.9,4.8,6.30,yes,yes,15.6,0.0,0.2,
+gear_o1_60t,gear_o1_60t.stl,gear,1,60,0.920,+0.00,B2,O,56.9,56.9,4.8,6.25,yes,yes,15.4,0.0,0.2,
 sleeve_O,sleeve_O.stl,sleeve,1,,,,,,6.9,32.4,6.0,0.65,yes,yes,0.4,1.9,0.4,print lying down; the round end takes the pointer
 tubespacer_20p2mm,tubespacer_20p2mm.stl,spacer,1,,,,,,8.4,8.4,20.2,0.49,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
 pinspacer_5mm,pinspacer_5mm.stl,spacer,1,,,,,,9.0,9.0,5.0,0.27,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_q1_60t,gear_q1_60t.stl,gear,1,60,0.920,-0.29,B4,Q,56.4,56.4,4.8,6.21,yes,yes,15.3,0.0,0.2,
+gear_q1_60t,gear_q1_60t.stl,gear,1,60,0.920,-0.29,B4,Q,56.4,56.4,4.8,6.17,yes,yes,15.2,0.0,0.2,
 sleeve_Q,sleeve_Q.stl,sleeve,1,,,,,,6.9,22.4,6.0,0.45,yes,yes,0.3,1.3,0.4,print lying down; the round end takes the pointer
 tubespacer_10p2mm,tubespacer_10p2mm.stl,spacer,1,,,,,,8.4,8.4,10.2,0.25,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
 pinspacer_15mm,pinspacer_15mm.stl,spacer,1,,,,,,9.0,9.0,15.0,0.82,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_g1_54t,gear_g1_54t.stl,gear,1,54,0.956,+0.00,B5,G,53.4,53.4,4.8,5.81,yes,yes,14.3,0.0,0.2,
-gear_g2_20t,gear_g2_20t.stl,gear,1,20,0.920,+0.00,B6,G,20.1,20.1,4.8,0.96,yes,yes,2.2,0.0,0.2,
+gear_g1_54t,gear_g1_54t.stl,gear,1,54,0.956,+0.00,B5,G,53.4,53.4,4.8,5.76,yes,yes,14.2,0.0,0.2,
+gear_g2_20t,gear_g2_20t.stl,gear,1,20,0.920,+0.00,B6,G,20.1,20.1,4.8,0.95,yes,yes,2.2,0.0,0.2,
 sleeve_G,sleeve_G.stl,sleeve,1,,,,,,6.9,17.4,6.0,0.37,yes,yes,0.4,0.7,0.4,print lying down; the round end takes the pointer
 pinspacer_20mm,pinspacer_20mm.stl,spacer,1,,,,,,9.0,9.0,20.0,1.10,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_i1_60t,gear_i1_60t.stl,gear,1,60,0.920,-0.12,B1,I,56.7,56.7,4.8,6.27,yes,yes,15.5,0.0,0.2,
+gear_i1_60t,gear_i1_60t.stl,gear,1,60,0.920,-0.12,B1,I,56.7,56.7,4.8,6.22,yes,yes,15.3,0.0,0.2,
 sleeve_I,sleeve_I.stl,sleeve,1,,,,,,6.9,37.4,6.0,0.75,yes,yes,0.4,2.2,0.4,print lying down; the round end takes the pointer
 tubespacer_25p2mm,tubespacer_25p2mm.stl,spacer,1,,,,,,8.4,8.4,25.2,0.61,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
-gear_e1_32t_tube,gear_e1_32t_tube.stl,gear,1,32,1.035,+0.00,B1,E6,35.1,35.1,30.0,4.64,yes,yes,8.3,0.0,0.2,e1 with the inner tube of axis e; e6 pushes onto its hexagonal end
-gear_e2_32t_tube,gear_e2_32t_tube.stl,gear,1,32,0.920,+0.00,B2,E,31.2,31.2,19.2,3.10,yes,yes,6.3,0.0,0.2,e2 with the outer tube of axis e; e5 pushes onto its hexagonal end
-gear_e3_e4_platform,gear_e3_e4_platform.stl,gear,1,223+188,0.920,+0.00,B4+B3,E3,206.9,206.9,9.8,258.77,yes,yes,327.1,1.7,0.2,the turning platform for the Moon's pin and slot; hexagonal socket for the k1/k2 stud
-gear_e5_50t,gear_e5_50t.stl,gear,1,50,0.947,+0.00,B5,E,49.2,49.1,4.8,6.77,yes,yes,16.7,0.0,0.2,push fit on the outer tube
-gear_e6_50t,gear_e6_50t.stl,gear,1,50,0.995,-0.18,B6,E6,51.3,51.2,4.8,7.54,yes,yes,18.6,0.0,0.2,push fit on the inner tube; profile shifted to work 0.37 mm closer to k2 than standard
+gear_e1_32t_tube,gear_e1_32t_tube.stl,gear,1,32,1.035,+0.00,B1,E6,35.1,35.1,30.0,4.60,yes,yes,8.3,0.0,0.2,e1 with the inner tube of axis e; e6 pushes onto its hexagonal end
+gear_e2_32t_tube,gear_e2_32t_tube.stl,gear,1,32,0.920,+0.00,B2,E,31.2,31.2,19.2,3.08,yes,yes,6.2,0.0,0.2,e2 with the outer tube of axis e; e5 pushes onto its hexagonal end
+gear_e3_e4_platform,gear_e3_e4_platform.stl,gear,1,223+188,0.920,+0.00,B4+B3,E3,206.9,206.9,9.8,258.39,yes,yes,326.7,1.7,0.2,the turning platform for the Moon's pin and slot; hexagonal socket for the k1/k2 stud
+gear_e5_50t,gear_e5_50t.stl,gear,1,50,0.947,+0.00,B5,E,49.2,49.1,4.8,6.73,yes,yes,16.6,0.0,0.2,push fit on the outer tube
+gear_e6_50t,gear_e6_50t.stl,gear,1,50,0.995,-0.18,B6,E6,51.3,51.2,4.8,7.50,yes,yes,18.5,0.0,0.2,push fit on the inner tube; profile shifted to work 0.37 mm closer to k2 than standard
 stud_k1_k2,stud_k1_k2.stl,stud,1,,,,,,16.2,14.0,14.2,1.13,yes,yes,1.7,0.0,0.4,"press and glue into e3; k1 on the wide step, k2 on the narrow one, 2.035 mm off-center"
-gear_k1_50t,gear_k1_50t.stl,gear,1,50,0.947,+0.00,on e3,K1,49.2,49.1,4.8,7.97,yes,yes,16.6,0.0,0.2,2 mm pin hole at 18.50 mm
-gear_k2_50t,gear_k2_50t.stl,gear,1,50,0.995,-0.18,on e3,K2,51.3,51.2,4.0,7.40,yes,yes,18.5,0.0,0.2,slot for k1's pin; profile shifted like e6 (-0.18)
-gear_b3_32t,gear_b3_32t.stl,gear,1,32,1.035,+0.00,B1,B3,35.1,35.1,4.8,4.01,yes,yes,8.3,0.0,0.2,press and glue onto the Moon rod
+gear_k1_50t,gear_k1_50t.stl,gear,1,50,0.947,+0.00,on e3,K1,49.2,49.1,4.8,7.92,yes,yes,16.5,0.0,0.2,2 mm pin hole at 18.50 mm
+gear_k2_50t,gear_k2_50t.stl,gear,1,50,0.995,-0.18,on e3,K2,51.3,51.2,4.0,7.36,yes,yes,18.4,0.0,0.2,slot for k1's pin; profile shifted like e6 (-0.18)
+gear_b3_32t,gear_b3_32t.stl,gear,1,32,1.035,+0.00,B1,B3,35.1,35.1,4.8,3.97,yes,yes,8.3,0.0,0.2,press and glue onto the Moon rod
 fixed_tube,fixed_tube.stl,tube,1,,,,,,23.0,19.9,28.2,4.24,yes,yes,3.3,0.0,0.4,glue into the main plate's hexagonal pocket; the main wheel turns on it; carries the fixed gears f51 and f49; the Moon rod runs through it
-gear_f51_51t,gear_f51_51t.stl,gear,1,51,0.962,+0.00,s1,FIX,50.9,50.9,4.8,7.21,yes,yes,17.8,0.0,0.2,does not turn: sits on the fixed tube
-gear_f49_49t,gear_f49_49t.stl,gear,1,49,0.920,+0.00,s2,FIX,46.8,46.8,4.8,6.04,yes,yes,14.8,0.0,0.2,does not turn: sits on the fixed tube
-gear_b1_b2_main_wheel,gear_b1_b2_main_wheel.stl,gear,1,223+64,1.069,+0.00,b1+F1,B,240.5,240.5,9.0,110.42,yes,yes,249.0,0.0,0.2,"main wheel with b2; its teeth are 2.4 mm thick (they only meet the crown gear a1); pin holes for the spoke arbors, the mean Sun block and 8 pillars"
+gear_f51_51t,gear_f51_51t.stl,gear,1,51,0.962,+0.00,s1,FIX,50.9,50.9,4.8,7.16,yes,yes,17.7,0.0,0.2,does not turn: sits on the fixed tube
+gear_f49_49t,gear_f49_49t.stl,gear,1,49,0.920,+0.00,s2,FIX,46.8,46.8,4.8,6.00,yes,yes,14.7,0.0,0.2,does not turn: sits on the fixed tube
+gear_b1_b2_main_wheel,gear_b1_b2_main_wheel.stl,gear,1,223+64,1.069,+0.00,b1+F1,B,240.5,240.5,9.0,110.25,yes,yes,248.5,0.0,0.2,"main wheel with b2; its teeth are 2.4 mm thick (they only meet the crown gear a1); pin holes for the spoke arbors, the mean Sun block and 8 pillars"
 tube_2_mean_sun,tube_2_mean_sun.stl,tube,1,,,,,,61.9,40.4,114.0,4.42,yes,yes,4.7,0.0,0.4,"innermost tube, with the bar that ties it to the main wheel; b0 pushes onto its hexagonal tip; the longest and hardest print"
 pillar_block_10mm,pillar_block_10mm.stl,spacer,1,,,,,,8.0,8.0,10.0,0.42,yes,yes,0.4,0.0,0.4,under the mean Sun bar
-gear_dr4_48t_tube_3,gear_dr4_48t_tube_3.stl,gear,1,48,0.912,+0.00,s4,DRT,45.5,45.5,100.1,8.99,yes,yes,14.5,0.0,0.2,dr4 with the tube of the dragon hand (lunar nodes)
+gear_dr4_48t_tube_3,gear_dr4_48t_tube_3.stl,gear,1,48,0.912,+0.00,s4,DRT,45.5,45.5,100.1,8.95,yes,yes,14.4,0.0,0.2,dr4 with the tube of the dragon hand (lunar nodes)
 tube_4_mercury_follower,tube_4_mercury_follower.stl,tube,1,,,,,,106.7,18.0,91.4,7.11,yes,yes,7.6,0.0,0.4,slot 39.9 to 93.1 mm from the center for a 2 mm pin
 tube_5_venus_follower,tube_5_venus_follower.stl,tube,1,,,,,,104.0,21.0,82.7,8.51,yes,yes,7.1,0.0,0.4,slot 13.7 to 88.9 mm from the center for a 2 mm pin
 tube_6_sun_follower,tube_6_sun_follower.stl,tube,1,,,,,,106.9,24.0,54.0,7.29,yes,yes,9.0,0.0,0.4,slot 81.9 to 90.3 mm from the center for a 2 mm pin
-gear_ma7_80t_tube_7,gear_ma7_80t_tube_7.stl,gear,1,80,0.925,+0.00,c2,MAO,75.8,75.8,45.3,12.68,yes,yes,22.8,0.0,0.2,ma7 with the tube of the Mars pointer
-gear_ju7_65t_tube_8,gear_ju7_65t_tube_8.stl,gear,1,65,0.925,+0.00,c3,JUO,61.9,61.9,36.6,13.11,yes,yes,24.6,0.0,0.2,ju7 with the tube of the Jupiter pointer
-gear_sa7_86t_tube_9,gear_sa7_86t_tube_9.stl,gear,1,86,0.925,+0.00,c4,SAO,81.3,81.3,27.9,13.47,yes,yes,24.5,0.0,0.2,sa7 with the tube of the Saturn pointer
-gear_me2_72t,gear_me2_72t.stl,gear,1,72,0.962,+0.00,s1,ME1,71.1,71.1,4.8,8.32,yes,yes,20.6,0.0,0.2,
-gear_me3_89t,gear_me3_89t.stl,gear,1,89,0.925,+0.00,s8,ME1,84.1,84.1,4.8,10.15,yes,yes,25.2,0.0,0.2,
+gear_ma7_80t_tube_7,gear_ma7_80t_tube_7.stl,gear,1,80,0.925,+0.00,c2,MAO,75.8,75.8,45.3,12.62,yes,yes,22.6,0.0,0.2,ma7 with the tube of the Mars pointer
+gear_ju7_65t_tube_8,gear_ju7_65t_tube_8.stl,gear,1,65,0.925,+0.00,c3,JUO,61.9,61.9,36.6,13.06,yes,yes,24.4,0.0,0.2,ju7 with the tube of the Jupiter pointer
+gear_sa7_86t_tube_9,gear_sa7_86t_tube_9.stl,gear,1,86,0.925,+0.00,c4,SAO,81.3,81.3,27.9,13.40,yes,yes,24.3,0.0,0.2,sa7 with the tube of the Saturn pointer
+gear_me2_72t,gear_me2_72t.stl,gear,1,72,0.962,+0.00,s1,ME1,71.1,71.1,4.8,8.26,yes,yes,20.4,0.0,0.2,
+gear_me3_89t,gear_me3_89t.stl,gear,1,89,0.925,+0.00,s8,ME1,84.1,84.1,4.8,10.07,yes,yes,25.0,0.0,0.2,
 sleeve_39p8mm,sleeve_39p8mm.stl,sleeve,2,,,,,,6.9,39.8,6.0,0.90,yes,yes,1.4,1.0,0.4,print lying down
 spacer_30mm,spacer_30mm.stl,spacer,2,,,,,,9.6,9.6,30.0,1.17,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
 washer_0p8mm,washer_0p8mm.stl,spacer,2,,,,,,9.0,9.0,0.8,0.04,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 collar_2p5mm,collar_2p5mm.stl,spacer,2,,,,,,9.0,9.0,2.5,0.14,yes,yes,0.6,0.0,0.4,press onto the end of a 3 mm pin
-gear_ve2_44t,gear_ve2_44t.stl,gear,1,44,0.962,+0.00,s1,VE1,44.2,44.2,4.8,5.49,yes,yes,13.5,0.0,0.2,
-gear_ve3_34t,gear_ve3_34t.stl,gear,1,34,0.964,+0.00,s8,VE1,34.6,34.5,4.8,3.25,yes,yes,7.9,0.0,0.2,
-gear_dr2_62t,gear_dr2_62t.stl,gear,1,62,0.920,+0.00,s2,DRE,58.8,58.7,4.8,6.56,yes,yes,16.2,0.0,0.2,
-gear_dr3_64t,gear_dr3_64t.stl,gear,1,64,0.912,+0.00,s4,DRE,60.1,60.1,4.0,6.57,yes,yes,16.7,0.0,0.2,recess for the arbor's collar
+gear_ve2_44t,gear_ve2_44t.stl,gear,1,44,0.962,+0.00,s1,VE1,44.2,44.2,4.8,5.45,yes,yes,13.4,0.0,0.2,
+gear_ve3_34t,gear_ve3_34t.stl,gear,1,34,0.964,+0.00,s8,VE1,34.6,34.5,4.8,3.22,yes,yes,7.9,0.0,0.2,
+gear_dr2_62t,gear_dr2_62t.stl,gear,1,62,0.920,+0.00,s2,DRE,58.8,58.7,4.8,6.51,yes,yes,16.1,0.0,0.2,
+gear_dr3_64t,gear_dr3_64t.stl,gear,1,64,0.912,+0.00,s4,DRE,60.1,60.1,4.0,6.52,yes,yes,16.5,0.0,0.2,recess for the arbor's collar
 sleeve_12mm,sleeve_12mm.stl,sleeve,1,,,,,,6.9,12.0,6.0,0.27,yes,yes,0.4,0.3,0.4,print lying down
 pinspacer_5p8mm,pinspacer_5p8mm.stl,spacer,1,,,,,,9.0,9.0,5.8,0.32,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 collar_1p8mm,collar_1p8mm.stl,spacer,1,,,,,,9.0,9.0,1.8,0.10,yes,yes,0.6,0.0,0.4,press onto the end of a 3 mm pin
-gear_me4_40t,gear_me4_40t.stl,gear,1,40,0.925,+0.00,s8,MEI,38.8,38.8,4.0,4.05,yes,yes,10.3,0.0,0.2,turns on a bushing; recess for the bushing's head
+gear_me4_40t,gear_me4_40t.stl,gear,1,40,0.925,+0.00,s8,MEI,38.8,38.8,4.0,4.01,yes,yes,10.2,0.0,0.2,turns on a bushing; recess for the bushing's head
 bushing_me4,bushing_me4.stl,bushing,1,,,,,,8.8,8.8,9.9,0.25,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
 bushspacer_5p8mm,bushspacer_5p8mm.stl,spacer,2,,,,,,9.0,9.0,5.8,0.19,yes,yes,0.3,0.0,0.4,slides on a bushing
-gear_ve4_26t,gear_ve4_26t.stl,gear,1,26,0.964,+0.00,s8,VEI,26.9,26.8,4.0,1.74,yes,yes,4.5,0.0,0.2,turns on a bushing; recess for the bushing's head
+gear_ve4_26t,gear_ve4_26t.stl,gear,1,26,0.964,+0.00,s8,VEI,26.9,26.8,4.0,1.71,yes,yes,4.4,0.0,0.2,turns on a bushing; recess for the bushing's head
 bushing_ve4,bushing_ve4.stl,bushing,1,,,,,,8.8,8.8,9.9,0.25,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
-gear_me5_20t_mercury_epicycle,gear_me5_20t_mercury_epicycle.stl,gear,1,20,0.925,+0.00,s8,ME2,57.9,57.9,9.6,12.76,yes,yes,26.0,0.0,0.2,"me5 on its pin disk, one piece; 2 mm pin hole at 25.97 mm; turns on a bushing"
+gear_me5_20t_mercury_epicycle,gear_me5_20t_mercury_epicycle.stl,gear,1,20,0.925,+0.00,s8,ME2,57.9,57.9,9.6,12.74,yes,yes,26.0,0.0,0.2,"me5 on its pin disk, one piece; 2 mm pin hole at 25.97 mm; turns on a bushing"
 bushing_me5,bushing_me5.stl,bushing,1,,,,,,8.8,8.8,16.2,0.39,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
 bushspacer_5mm,bushspacer_5mm.stl,spacer,2,,,,,,9.0,9.0,5.0,0.16,yes,yes,0.3,0.0,0.4,slides on a bushing
-gear_r1_63t_venus_epicycle,gear_r1_63t_venus_epicycle.stl,gear,1,63,0.964,+0.00,s8,VE2,79.2,79.2,9.6,34.29,yes,yes,48.9,0.0,0.2,"r1 on its pin disk, one piece; 2 mm pin hole at 37.02 mm; turns on a bushing"
+gear_r1_63t_venus_epicycle,gear_r1_63t_venus_epicycle.stl,gear,1,63,0.964,+0.00,s8,VE2,79.2,79.2,9.6,34.24,yes,yes,48.9,0.0,0.2,"r1 on its pin disk, one piece; 2 mm pin hole at 37.02 mm; turns on a bushing"
 bushing_r1,bushing_r1.stl,bushing,1,,,,,,8.8,8.8,15.7,0.36,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
 strap,strap.stl,plate,1,,,,,,227.6,120.2,4.0,42.10,yes,yes,105.3,0.0,0.4,carried by the main wheel on 4 short pillars; press-fit holes for the pins of the Mercury and Venus idlers and epicycles
 pillar_45p8mm,pillar_45p8mm.stl,spacer,4,,,,,,7.0,7.0,45.8,1.37,yes,yes,0.3,0.0,0.4,slides on a pillar pin between the main wheel and the plate it carries
-gear_x52_52t,gear_x52_52t.stl,gear,1,52,0.925,+0.00,p1,X52,49.9,49.9,4.8,7.15,yes,yes,17.7,0.0,0.2,push fit on the thin end of its sleeve
-gear_sa3_61t,gear_sa3_61t.stl,gear,1,61,0.925,+0.00,c5,X52,58.2,58.2,4.8,6.48,yes,yes,16.0,0.0,0.2,
+gear_x52_52t,gear_x52_52t.stl,gear,1,52,0.925,+0.00,p1,X52,49.9,49.9,4.8,7.11,yes,yes,17.6,0.0,0.2,push fit on the thin end of its sleeve
+gear_sa3_61t,gear_sa3_61t.stl,gear,1,61,0.925,+0.00,c5,X52,58.2,58.2,4.8,6.43,yes,yes,15.9,0.0,0.2,
 sleeve_X52,sleeve_X52.stl,sleeve,1,,,,,,8.8,8.8,14.8,0.45,yes,yes,0.6,0.0,0.4,solid; print standing on its head; turns in the Circular Plate
-gear_x64_64t,gear_x64_64t.stl,gear,1,64,0.925,+0.00,p1,X64,61.0,61.0,4.8,6.90,yes,yes,17.0,0.0,0.2,push fit on the thin end of its sleeve
-gear_ju3_45t,gear_ju3_45t.stl,gear,1,45,0.925,+0.00,c5,X64,43.3,43.4,4.8,5.31,yes,yes,13.1,0.0,0.2,
-gear_ma3_38t,gear_ma3_38t.stl,gear,1,38,0.925,+0.00,c3,X64,36.9,36.8,4.8,3.75,yes,yes,9.2,0.0,0.2,
+gear_x64_64t,gear_x64_64t.stl,gear,1,64,0.925,+0.00,p1,X64,61.0,61.0,4.8,6.85,yes,yes,16.9,0.0,0.2,push fit on the thin end of its sleeve
+gear_ju3_45t,gear_ju3_45t.stl,gear,1,45,0.925,+0.00,c5,X64,43.3,43.4,4.8,5.27,yes,yes,13.0,0.0,0.2,
+gear_ma3_38t,gear_ma3_38t.stl,gear,1,38,0.925,+0.00,c3,X64,36.9,36.8,4.8,3.72,yes,yes,9.1,0.0,0.2,
 sleeve_X64,sleeve_X64.stl,sleeve,1,,,,,,8.8,8.8,24.8,0.76,yes,yes,0.6,0.0,0.4,solid; print standing on its head; turns in the Circular Plate
-gear_su3_56t,gear_su3_56t.stl,gear,1,56,0.925,+0.00,p1,SUE,53.6,53.6,4.8,5.85,yes,yes,14.4,0.0,0.2,push fit on the thin end of its sleeve; keeps a fixed direction
+gear_su3_56t,gear_su3_56t.stl,gear,1,56,0.925,+0.00,p1,SUE,53.6,53.6,4.8,5.81,yes,yes,14.3,0.0,0.2,push fit on the thin end of its sleeve; keeps a fixed direction
 sleeve_SUE,sleeve_SUE.stl,sleeve,1,,,,,,6.9,6.0,25.0,0.74,yes,yes,0.3,0.0,0.4,solid; print standing; turns in the Circular Plate
 sun_crank,sun_crank.stl,crank,1,,,,,,13.0,13.0,9.0,0.83,yes,yes,1.3,0.0,0.4,"push fit on the back end of the SUE sleeve; 2 mm pin 3.59 mm off-center (the Sun's eccentricity, 1/24)"
 spacer_10p7mm,spacer_10p7mm.stl,spacer,1,,,,,,9.6,9.6,10.7,0.42,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
-gear_ma4_40t,gear_ma4_40t.stl,gear,1,40,0.925,+0.00,c3,MAI,38.8,38.8,4.8,4.18,yes,yes,10.3,0.0,0.2,turns on a bushing
+gear_ma4_40t,gear_ma4_40t.stl,gear,1,40,0.925,+0.00,c3,MAI,38.8,38.8,4.8,4.15,yes,yes,10.2,0.0,0.2,turns on a bushing
 bushing_ma4,bushing_ma4.stl,bushing,1,,,,,,8.8,8.8,15.7,0.35,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
 bushspacer_10mm,bushspacer_10mm.stl,spacer,1,,,,,,9.0,9.0,10.0,0.32,yes,yes,0.3,0.0,0.4,slides on a bushing
-gear_ju4_40t,gear_ju4_40t.stl,gear,1,40,0.925,+0.00,c5,JUI,38.8,38.8,4.8,4.18,yes,yes,10.3,0.0,0.2,turns on a bushing
+gear_ju4_40t,gear_ju4_40t.stl,gear,1,40,0.925,+0.00,c5,JUI,38.8,38.8,4.8,4.15,yes,yes,10.2,0.0,0.2,turns on a bushing
 bushing_ju4,bushing_ju4.stl,bushing,1,,,,,,8.8,8.8,6.3,0.18,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
-gear_sa4_40t,gear_sa4_40t.stl,gear,1,40,0.925,+0.00,c5,SAI,38.8,38.8,4.8,4.18,yes,yes,10.3,0.0,0.2,turns on a bushing
+gear_sa4_40t,gear_sa4_40t.stl,gear,1,40,0.925,+0.00,c5,SAI,38.8,38.8,4.8,4.15,yes,yes,10.2,0.0,0.2,turns on a bushing
 bushing_sa4,bushing_sa4.stl,bushing,1,,,,,,8.8,8.8,6.3,0.18,yes,yes,0.5,0.0,0.4,"press onto its pin, head away from the plate; the gear turns on it"
 stud_mars,stud_mars.stl,stud,1,,,,,,34.9,34.9,20.4,13.46,yes,yes,9.4,0.0,0.4,"on the Circular Plate, held by a 3 mm pin and a second pin (3 mm) that stops it turning; pin gear on the wide step, slot gear on the narrow one, 12.17 mm off-center"
-gear_ma5_71t,gear_ma5_71t.stl,gear,1,71,0.925,+0.00,c3,MA5,67.4,67.4,4.0,10.35,yes,yes,25.9,0.0,0.2,2 mm pin hole at 18.50 mm
-gear_ma6_80t,gear_ma6_80t.stl,gear,1,80,0.925,+0.00,c2,MA6,75.8,75.8,4.0,16.69,yes,yes,41.7,0.0,0.2,slot for the pin gear's pin
+gear_ma5_71t,gear_ma5_71t.stl,gear,1,71,0.925,+0.00,c3,MA5,67.4,67.4,4.0,10.30,yes,yes,25.7,0.0,0.2,2 mm pin hole at 18.50 mm
+gear_ma6_80t,gear_ma6_80t.stl,gear,1,80,0.925,+0.00,c2,MA6,75.8,75.8,4.0,16.62,yes,yes,41.6,0.0,0.2,slot for the pin gear's pin
 collar_2p1mm,collar_2p1mm.stl,spacer,3,,,,,,9.0,9.0,2.1,0.12,yes,yes,0.6,0.0,0.4,press onto the end of a 3 mm pin
 stud_jupiter,stud_jupiter.stl,stud,1,,,,,,17.0,17.0,15.4,0.92,yes,yes,2.2,0.0,0.4,"on the Circular Plate, held by a 3 mm pin and a second pin (2 mm) that stops it turning; pin gear on the wide step, slot gear on the narrow one, 2.92 mm off-center"
-gear_ju5_43t,gear_ju5_43t.stl,gear,1,43,0.925,+0.00,c5,JU5,41.5,41.5,4.0,4.32,yes,yes,10.8,0.0,0.2,2 mm pin hole at 15.21 mm
-gear_ju6_65t,gear_ju6_65t.stl,gear,1,65,0.925,+0.00,c3,JU6,61.9,61.9,4.0,11.03,yes,yes,27.6,0.0,0.2,slot for the pin gear's pin
+gear_ju5_43t,gear_ju5_43t.stl,gear,1,43,0.925,+0.00,c5,JU5,41.5,41.5,4.0,4.29,yes,yes,10.7,0.0,0.2,2 mm pin hole at 15.21 mm
+gear_ju6_65t,gear_ju6_65t.stl,gear,1,65,0.925,+0.00,c3,JU6,61.9,61.9,4.0,10.98,yes,yes,27.4,0.0,0.2,slot for the pin gear's pin
 bushspacer_5p7mm,bushspacer_5p7mm.stl,spacer,1,,,,,,9.0,9.0,5.7,0.18,yes,yes,0.3,0.0,0.4,slides on a bushing
 stud_saturn,stud_saturn.stl,stud,1,,,,,,17.0,17.0,10.4,0.81,yes,yes,2.2,0.0,0.4,"on the Circular Plate, held by a 3 mm pin and a second pin (2 mm) that stops it turning; pin gear on the wide step, slot gear on the narrow one, 2.78 mm off-center"
-gear_sa5_68t,gear_sa5_68t.stl,gear,1,68,0.925,+0.00,c5,SA5,64.7,64.7,4.0,11.74,yes,yes,29.4,0.0,0.2,2 mm pin hole at 26.58 mm
-gear_sa6_86t,gear_sa6_86t.stl,gear,1,86,0.925,+0.00,c4,SA6,81.3,81.3,4.0,19.53,yes,yes,48.8,0.0,0.2,slot for the pin gear's pin
+gear_sa5_68t,gear_sa5_68t.stl,gear,1,68,0.925,+0.00,c5,SA5,64.7,64.7,4.0,11.69,yes,yes,29.2,0.0,0.2,2 mm pin hole at 26.58 mm
+gear_sa6_86t,gear_sa6_86t.stl,gear,1,86,0.925,+0.00,c4,SA6,81.3,81.3,4.0,19.46,yes,yes,48.6,0.0,0.2,slot for the pin gear's pin
 circular_plate,circular_plate.stl,plate,1,,,,,,242.4,242.4,4.0,174.30,yes,yes,435.8,0.0,0.4,carried by the main wheel on 4 long pillars; turns on the hub of the fixed gear f56
 pillar_75p8mm,pillar_75p8mm.stl,spacer,4,,,,,,7.0,7.0,75.8,2.26,yes,yes,0.3,0.0,0.4,slides on a pillar pin between the main wheel and the plate it carries
-gear_f56_56t_hub,gear_f56_56t_hub.stl,gear,1,56,0.925,+0.00,p1,FIX,54.6,54.6,12.8,16.13,yes,yes,17.5,0.0,0.2,does not turn: screwed to the back of the front plate with 4 screws; the Circular Plate turns on its hub; the Saturn tube runs in its bore
-gear_a1_48t_crown,gear_a1_48t_crown.stl,gear,1,48,1.069,cut by b1,beside b1,A,54.3,54.3,8.4,14.78,yes,yes,22.8,0.0,0.2,"crown gear: each tooth space is the path of one b1 tooth; teeth 2.2 mm thick at the root, 1.0 mm at the tip; push fit on the crank shaft; print teeth up"
+gear_f56_56t_hub,gear_f56_56t_hub.stl,gear,1,56,0.925,+0.00,p1,FIX,54.6,54.6,12.8,16.09,yes,yes,17.5,0.0,0.2,does not turn: screwed to the back of the front plate with 4 screws; the Circular Plate turns on its hub; the Saturn tube runs in its bore
+gear_a1_48t_crown,gear_a1_48t_crown.stl,gear,1,48,1.069,cut by b1,beside b1,A,54.3,54.3,8.4,14.73,yes,yes,22.8,0.0,0.2,"crown gear: each tooth space is the path of one b1 tooth; teeth 2.0 mm thick at the root, 0.9 mm at the tip; push fit on the crank shaft; print teeth up"
 crank_shaft,crank_shaft.stl,crank,1,,,,,,42.1,8.0,8.0,1.99,yes,yes,0.3,2.0,0.4,"print lying down; a1 on the inner hexagon, the handle on the outer one"
 crank_block,crank_block.stl,frame,1,,,,,,50.4,24.0,26.7,30.72,yes,yes,11.6,0.5,0.4,bearing for the crank shaft; 2 screws from behind the main plate
 crank_handle,crank_handle.stl,crank,1,,,,,,56.0,16.0,30.0,5.68,yes,yes,6.3,0.0,0.4,push fit on the shaft's outer hexagon
@@ -136,8 +136,8 @@ pointer_sun,pointer_sun.stl,pointer,1,,,,,,133.5,25.0,3.4,2.24,yes,yes,9.7,0.0,0
 pointer_venus,pointer_venus.stl,pointer,1,,,,,,114.0,22.0,3.4,1.89,yes,yes,8.2,0.0,0.4,split collar grips its tube by friction; set by hand
 pointer_mercury,pointer_mercury.stl,pointer,1,,,,,,109.5,19.0,3.4,1.75,yes,yes,7.7,0.0,0.4,split collar grips its tube by friction; set by hand
 pointer_node,pointer_node.stl,pointer,1,,,,,,190.0,16.0,3.4,2.76,yes,yes,13.0,0.0,0.4,split collar grips its tube by friction; set by hand
-gear_b0_20t_bevel,gear_b0_20t_bevel.stl,gear,1,20,0.925,bevel,front,B,19.7,19.7,6.3,0.63,yes,yes,0.5,1.1,0.2,mean Sun gear; push fit on the hexagonal tip of tube 2
-gear_mp1_20t_bevel,gear_mp1_20t_bevel.stl,gear,1,20,0.925,bevel,front,PHB,19.7,19.7,7.3,0.73,yes,yes,0.6,1.2,0.2,Moon-phase gear; press onto the 3 mm pin that carries the ball
+gear_b0_20t_bevel,gear_b0_20t_bevel.stl,gear,1,20,0.925,bevel,front,B,19.7,19.7,6.3,0.63,yes,yes,0.5,1.0,0.2,mean Sun gear; push fit on the hexagonal tip of tube 2
+gear_mp1_20t_bevel,gear_mp1_20t_bevel.stl,gear,1,20,0.925,bevel,front,PHB,19.7,19.7,7.3,0.73,yes,yes,0.6,1.1,0.2,Moon-phase gear; press onto the 3 mm pin that carries the ball
 moon_ball,moon_ball.stl,ball,1,,,,,,11.0,11.0,9.3,0.59,yes,yes,0.4,0.1,0.4,"paint one half dark; press onto the outer end of the phase pin, flat toward the gear"
 moon_cap,moon_cap.stl,pointer,1,,,,,,112.5,27.0,8.0,4.95,yes,yes,6.4,0.6,0.4,Moon pointer and phase housing in one piece; press onto the Moon rod; print lying on its side
 plate_strap,plate_strap.stl,frame,29,,,,,,28.0,16.0,3.0,1.29,yes,yes,4.3,0.0,0.4,ties two tiles together across a seam with 2 screws
@@ -170,3 +170,4 @@ pointer_saros_hub,pointer_saros_hub.stl,pointer,1,,,,,,16.0,12.4,7.8,1.15,yes,ye
 pointer_saros_bar,pointer_saros_bar.stl,pointer,1,,,,,,138.8,6.0,2.4,1.98,yes,yes,8.3,0.0,0.4,slides through its hub as the pin in its tip follows the spiral groove; lift the tip to set it back to the start
 fit_test_board,fit_test_board.stl,test,1,,,,,,68.0,14.0,4.0,3.26,yes,yes,8.2,0.0,0.4,"print first. From the cut corner: press hole for a 3 mm pin, running hole for a 3 mm pin, press hole for a 2 mm pin, slot for a 2 mm pin, sliding hexagon, push-fit hexagon, bearing for a tube"
 fit_test_plug,fit_test_plug.stl,test,1,,,,,,6.9,6.0,18.0,0.51,yes,yes,0.3,0.0,0.4,"print first. Its three steps go in the board's last three holes: the wide hexagon should slide, the narrow one should push in and stay, the round end should turn freely"
+fit_test_mesh,fit_test_mesh.stl,test,1,,,,,,50.5,16.0,8.6,2.61,yes,yes,7.5,0.0,0.4,"print first, with the gears h2 and i1: one on each post, they should turn each other freely all the way round, with a little play between the teeth and no tight spot"

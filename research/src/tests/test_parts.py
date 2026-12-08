@@ -12,11 +12,11 @@ from unittest import mock
 import zipfile
 
 import numpy as np
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 import trimesh
 
 from antikythera import layout, parts, sim
-from antikythera.solid import circle, extrude, gear_polygon
+from antikythera.solid import Assembly, circle, extrude, gear_polygon, moved, rz, to_manifold, tr
 
 
 RESEARCH = os.path.join(os.path.dirname(__file__), os.pardir, os.pardir)
@@ -91,6 +91,8 @@ class TestDesign(unittest.TestCase):
 
     def test_gear_checks(self):
         self.assertIn('Tooth sweep on 37 meshing pairs: worst overlap 0.0000 mm2 ', self.printed)
+        self.assertRegex(self.printed, r'Printed 0\.075 mm fat on every tooth surface, axles 0\.1 mm close: worst overlap 0\.0000 mm2 '
+                         r'\(\w+~\w+\); contact ratios 1\.45 to 1\.76\n')
         self.assertIn('Axles of meshing pairs: farthest from the distance their teeth need 0.0000 mm ', self.printed)
         found = re.search(r'Crown gear a1: teeth ([\d.]+) mm thick at the root, ([\d.]+) mm at mid-height, ([\d.]+) mm near the tip',
                           self.printed)
@@ -121,6 +123,32 @@ class TestDesign(unittest.TestCase):
         self.assertEqual(gears['d2']['arbor'], 'D')
         for name, row in gears.items():
             self.assertEqual(int(row['teeth']), layout.Z[name], name)
+
+    def test_mesh_test_rig(self):
+        # The test piece for the teeth, with its two gears on its posts and turned through three teeth: nothing collides,
+        # and the teeth pass with the play they were given
+        folder = os.path.join(self.folder, 'build', 'parts')
+        rows = {row['part']: row for row in self.manifest}
+        self.assertEqual(rows['fit_test_mesh']['kind'], 'test')
+        reach = float(rows['gear_h2_15t']['module_mm']) * (15 + 60) / 2
+        assembly = Assembly()
+        assembly.frame('fixed', lambda t: np.eye(4), axis='rig')
+        assembly.frame('h', lambda t: tr(0, 0, 3.4) @ rz(-math.tau * t), axis='h')
+        assembly.frame('i', lambda t: tr(reach, 0, 3.4) @ rz(math.pi + math.pi / 60 + math.tau * t / 4), axis='i')
+        for name, frame in (('fit_test_mesh', 'fixed'), ('gear_h2_15t', 'h'), ('gear_i1_60t', 'i')):
+            mesh = trimesh.load_mesh(os.path.join(folder, name + '.stl'))
+            if frame != 'fixed':
+                # A part's file is centered on its outline for printing; a gear goes on its post by its bore, the
+                # smallest hole in it
+                loops = [Polygon(loop) for loop in to_manifold(mesh).slice(2.0).to_polygons()]
+                bore = min(loops, key=lambda loop: loop.area).centroid
+                mesh = moved(mesh, tr(-bore.x, -bore.y, 0))
+            assembly.part(name, mesh, 'test')
+            assembly.place(name, frame)
+        times = [step / 150 for step in range(31)]
+        self.assertEqual(assembly.collisions(times, tolerance=0.01), ([], 3 * 31))
+        gaps = {frozenset((first, second)): gap for gap, _, first, second in assembly.tight_spots(times, 0.5, set())}
+        self.assertAlmostEqual(gaps[frozenset(('gear_h2_15t', 'gear_i1_60t'))], 0.188, delta=0.005)
 
     def test_summary(self):
         pieces = sum(int(row['qty']) for row in self.manifest)
@@ -207,9 +235,29 @@ class TestFaults(unittest.TestCase):
         with design() as folder:
             code, _, _, problems = generate(folder, '--steps', '0', '--backlash', '-0.5')
         self.assertEqual(code, 1)
-        self.assertIn('a1: teeth only 0.92 mm thick at mid-height', problems)
+        self.assertEqual(sum('a1: teeth only ' in problem for problem in problems), 1)
         self.assertIn('teeth of b2 and c1 interfere (overlap 3.474 mm2)', problems)
         self.assertEqual(sum('interfere' in problem for problem in problems), 37)
+        self.assertEqual(sum('would bind' in problem for problem in problems), 0)
+
+    def test_teeth_too_close_for_a_printer(self):
+        # The clearance of releases 0.1 to 0.3: right on paper, but with no room for a printer's error
+        with design() as folder:
+            code, printed, _, problems = generate(folder, '--steps', '0', '--backlash', '0.10')
+        self.assertEqual(code, 1)
+        self.assertIn('Tooth sweep on 37 meshing pairs: worst overlap 0.0000 mm2 ', printed)
+        self.assertIn('teeth of b2 and c1 would bind if printed 0.075 mm fat with their axles 0.1 mm close (overlap 0.354 mm2)', problems)
+        self.assertEqual(sum('would bind' in problem for problem in problems), 37)
+        self.assertEqual(len(problems), 37)
+
+    def test_contact_ratio(self):
+        # Every pair has between 1.45 and 1.76 teeth in mesh, so a demand for 1.5 fails some pairs and not others
+        with design() as folder, mock.patch.object(parts, 'CONTACT_MIN', 1.5):
+            code, _, _, problems = generate(folder, '--steps', '0')
+        self.assertEqual(code, 1)
+        self.assertIn('teeth of p2 and q1 have a contact ratio of only 1.45', problems)
+        self.assertTrue(0 < len(problems) < 37)
+        self.assertEqual({problem.split(' have ')[1][:24] for problem in problems}, {'a contact ratio of only '})
 
     def test_small_bed(self):
         def change(meta):
@@ -238,7 +286,7 @@ class TestFaults(unittest.TestCase):
         self.assertEqual(problems, [
             'the axles of c2 and d1 are 34.03 mm apart; their teeth need 33.12 mm',
             'the axles of d2 and e2 are 71.58 mm apart; their teeth need 73.14 mm',
-            'gear_d2_127t and gear_e2_32t_tube overlap by 36.7 mm3 (at 0.010 years)'
+            'gear_d2_127t and gear_e2_32t_tube overlap by 30.8 mm3 (at 0.010 years)'
         ])
         self.assertRegex(printed, r'3 positions, \d+ pair tests, 1 overlapping pairs\n')
 
@@ -331,6 +379,15 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(parts.bore_radius(('round', 2.0)), 2.0)
         self.assertAlmostEqual(parts.bore_shape(('hex', 6.0)).area, 6.0 * 6.0 * math.sqrt(3) / 2)
         self.assertAlmostEqual(parts.bore_radius(('hex', 6.0)), 6.0 / math.sqrt(3))
+
+    def test_contact_ratio(self):
+        # Two standard 20-tooth gears of module 1: about 1.56 with full-height teeth; these teeth are 0.05 shorter
+        first = gear_polygon(20, 1.0, 0.0, 0.1)[1]
+        self.assertAlmostEqual(parts.contact_ratio(first, first, 20.0, 1.0), 1.4913, places=3)
+        # Farther apart, less of each tooth takes part
+        self.assertAlmostEqual(parts.contact_ratio(first, first, 20.3, 1.0), 1.2091, places=3)
+        large = gear_polygon(60, 1.0, 0.0, 0.1)[1]
+        self.assertGreater(parts.contact_ratio(first, large, 40.0, 1.0), parts.contact_ratio(first, first, 20.0, 1.0))
 
     def test_tooth_overlap(self):
         first, second = gear_polygon(20, 1.0, 0.0, 0.1)[0], gear_polygon(30, 1.0, 0.0, 0.1)[0]
