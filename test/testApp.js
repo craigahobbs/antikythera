@@ -2,12 +2,11 @@
 
 import * as THREE from 'three';
 import {gearPlace, layerDepth, scenarios} from '../lib/index.js';
-import {antikytheraApp} from '../lib/app.js';
+import {startPage, testPage} from './page.js';
 import {strict as assert} from 'node:assert';
 import process from 'node:process';
 import {setImmediate} from 'node:timers';
 import test from 'node:test';
-import {testPage} from './page.js';
 
 
 const GLOW = 0x5a3d08;
@@ -58,7 +57,7 @@ function openApp(context, {seen = true, zone = 'UTC', now = Date.UTC(2024, 2, 1,
         window.localStorage.setItem('antikythera-help', 'seen');
     }
     const voice = testVoice();
-    antikytheraApp(window, {'renderer': page.renderer, 'loadVoice': voice.load});
+    startPage(page, voice.load);
 
     const app = {
         page,
@@ -471,6 +470,129 @@ test('antikytheraApp, views, pulling apart and plates', (context) => {
     assert.deepEqual(plates.map((plate) => plate.visible), [false, false, false]);
     byId('frame').click();
     assert.deepEqual(plates.map((plate) => plate.visible), [true, true, true]);
+});
+
+
+// The camera's distance from the middle of the front dial, which the front view looks at, and its angle round the
+// upright axis, in degrees: 0 from the front, positive from the reader's right
+function cameraPlace(camera) {
+    const offset = camera.position.clone().sub(new THREE.Vector3(0, -40, layerDepth('dial', 0)));
+    return {'distance': offset.length(), 'round': Math.atan2(offset.x, offset.z) * 180 / Math.PI, 'height': offset.y};
+}
+
+
+test('antikytheraApp, the mouse turns the view', (context) => {
+    const {page, byId, run} = openApp(context);
+    const {camera} = page.renderer;
+    const view = byId('view');
+    const start = cameraPlace(camera);
+    assert.ok(Math.abs(start.round) < 0.1 && Math.abs(start.height) < 1);
+
+    // The page gave the renderer its own canvas
+    assert.equal(page.rendererOptions.canvas, view);
+
+    // Dragging a quarter of the view's height to the right brings the camera a quarter turn round to the left, at
+    // the same distance
+    page.drag(view, [[600, 400], [700, 400], [800, 400]]);
+    run(8);
+    let place = cameraPlace(camera);
+    assert.ok(Math.abs(place.round + 90) < 0.5, String(place.round));
+    assert.ok(Math.abs(place.distance - start.distance) < 0.5);
+    assert.ok(Math.abs(place.height) < 1);
+
+    // Dragging up brings the camera down, to look from below
+    page.drag(view, [[600, 400], [600, 300]]);
+    run(8);
+    place = cameraPlace(camera);
+    assert.ok(place.height < -800, String(place.height));
+    assert.ok(Math.abs(place.distance - start.distance) < 0.5);
+});
+
+
+test('antikytheraApp, the wheel zooms, and every move is drawn', (context) => {
+    const {page, byId, run} = openApp(context);
+    const {camera} = page.renderer;
+    const view = byId('view');
+    const start = cameraPlace(camera);
+
+    // Away from the user is closer. The controls move the camera as the wheel turns, and the picture must follow.
+    let {drawn} = page.renderer;
+    page.wheel(view, [600, 400], -300);
+    run(1);
+    const near = cameraPlace(camera);
+    assert.ok(near.distance < 0.9 * start.distance, String(near.distance));
+    assert.ok(Math.abs(near.round) < 0.1);
+    assert.ok(page.renderer.drawn > drawn);
+
+    // Toward the user is farther
+    ({drawn} = page.renderer);
+    page.wheel(view, [600, 400], 300);
+    run(1);
+    assert.ok(Math.abs(cameraPlace(camera).distance - start.distance) < 0.5);
+    assert.ok(page.renderer.drawn > drawn);
+
+    // Nothing is drawn while nothing moves
+    ({drawn} = page.renderer);
+    run(1);
+    assert.equal(page.renderer.drawn, drawn);
+
+    // The camera stops at the limits
+    for (let turn = 0; turn < 40; turn++) {
+        page.wheel(view, [600, 400], -300);
+    }
+    run(1);
+    assert.ok(Math.abs(cameraPlace(camera).distance - 120) < 0.5);
+    for (let turn = 0; turn < 80; turn++) {
+        page.wheel(view, [600, 400], 300);
+    }
+    run(1);
+    assert.ok(Math.abs(cameraPlace(camera).distance - 4200) < 0.5);
+});
+
+
+test('antikytheraApp, a finger turns the view and two fingers zoom', (context) => {
+    const {page, byId, run} = openApp(context, {'narrow': true});
+    const {camera} = page.renderer;
+    const view = byId('view');
+    const start = cameraPlace(camera);
+
+    // One finger, a quarter of the view's height to the left: the camera comes a quarter turn round to the right
+    page.swipe(view, [[600, 400], [500, 400], [400, 400]]);
+    assert.equal(byId('tip').hidden, true);
+    run(8);
+    let place = cameraPlace(camera);
+    assert.ok(Math.abs(place.round - 90) < 0.5, String(place.round));
+    assert.ok(Math.abs(place.distance - start.distance) < 0.5);
+
+    // Two fingers moving apart to twice their distance: half as far away
+    let {drawn} = page.renderer;
+    page.swipe(view, [[500, 400], [450, 400], [400, 400]], [[700, 400], [750, 400], [800, 400]]);
+    run(1);
+    place = cameraPlace(camera);
+    assert.ok(Math.abs(place.distance - start.distance / 2) < 0.5, String(place.distance));
+    assert.ok(page.renderer.drawn > drawn);
+
+    // And together again
+    ({drawn} = page.renderer);
+    page.swipe(view, [[400, 400], [500, 400]], [[800, 400], [700, 400]]);
+    run(1);
+    assert.ok(Math.abs(cameraPlace(camera).distance - start.distance) < 0.5);
+    assert.ok(page.renderer.drawn > drawn);
+});
+
+
+test('antikytheraApp, a finger turns the crank', (context) => {
+    const {page, text, byId, run} = openApp(context);
+
+    // The crank is 80 wide with its center at (140, 740): a quarter turn clockwise
+    page.swipe(byId('crank'), [[180, 740], [168, 768], [140, 780]]);
+    run(1);
+    assert.equal(text('dateLine'), '21 March 2024');
+
+    // The mouse, the same way, a quarter turn more
+    page.drag(byId('crank'), [[140, 780], [112, 768], [100, 740]]);
+    run(1);
+    assert.equal(text('dateLine'), '9 April 2024');
 });
 
 

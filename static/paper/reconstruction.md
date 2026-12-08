@@ -522,9 +522,11 @@ machine turns at the rate in the gear table, and that every gear is stopped from
 its axle, apart from the few gears that push onto their sleeves and stay by friction. The two bevel gears of the
 Moon-phase ball have simplified teeth and are left out of the collision test.
 
-These are tests of shape. They say nothing about friction, about how accurately a given printer
-makes a hole, or about whether the machine can be assembled in the order planned. Nothing has
-been printed.
+These are tests of shape. They say nothing about friction, about the strength of the smallest
+teeth, about how much play the tooth clearance leaves in the pointers, about how accurately a
+given printer makes a hole, or about whether the machine can be assembled in the order planned.
+The printer's error that the teeth are checked against is this project's estimate, not a
+measurement. Nothing has been printed.
 
 ### The Browser Model
 
@@ -652,6 +654,10 @@ during the project.
    gear's back face, which left the teeth very slightly unlike one another; the flank now
    widens toward the root. Several small faults in the programs were corrected with no effect on
    the parts, among them a test for loose gears that could miss a thin stop.
+17. **Browser model.** With the machine at rest, turning the mouse wheel or pinching moved the
+   camera but drew no new picture until something else changed. The tests had never turned
+   the wheel. They now use the mouse, the wheel and fingers as a browser sends them, start the
+   model with the page's own script, and check that everything the page loads is published.
 
 
 ## 10. How to Dispute This Record

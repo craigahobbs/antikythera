@@ -58,8 +58,12 @@ Two more modules are the application itself, and they do need a page:
 - `app.js` - the controls, readouts, scenarios and read-aloud around the scene
 
 They are tested like the rest, in a simulated page ([jsdom](https://github.com/jsdom/jsdom#readme))
-with a stand-in for the WebGL renderer. What those tests cannot see is the picture itself, so
-look at the application in a browser (`make run`) after changing how anything is drawn.
+with a stand-in for the WebGL renderer, and no browser is needed. To keep that close to a real
+one, the tests start the application by running the page's own script through the page's import
+map; the mouse, the wheel and fingers send the events a browser sends, to three.js's own
+controls; and `test/testSite.js` checks that every module the page loads and every link on the
+site is something the site publishes. What the tests cannot see is the picture itself, so look
+at the application in a browser (`make run`) after changing how anything is drawn.
 
 
 ## Development
