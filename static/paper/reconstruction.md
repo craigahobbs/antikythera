@@ -707,7 +707,13 @@ No published source read for this check gives measured positions for c, d, e, f,
 from the X-ray data; Price's descriptions and plans are the published record used here, and
 they predate the X-ray work. Efstathiou and others (*Mechanism and Machine Theory* 52, 2012)
 report distances between axles measured on the X-ray data. That paper could not be read for
-this check, and its numbers would supersede Price's.
+this check, and its numbers would supersede Price's. A student thesis (Tsigkros 2015) copies
+the paper's table of the 27 surviving gears, with tooth counts and tip and root radii, but not
+its distances. At second hand, then: every tooth count is that of Table S8, and the middle of
+each tip and root radius agrees with Table S8 within 0.1 mm for 25 of the 27 gears. The two that
+differ are f1 (14.1 mm against 13.2) and b3 (8.4 mm against 8.7). Both studies measured the same
+X-ray data, so the agreement shows that the two teams read the scans alike, not that the
+readings are right.
 
 **Order in depth.** Gears on one axle are numbered from the front in the published scheme, and
 Price observed that on axles g and h the smaller gear is the one nearer the back dial. The
@@ -993,6 +999,7 @@ The JavaScript tests run with `make commit` in the project repository.
 - Freeth, Bitsakis, Moussas, Seiradakis, Tselikas, Mangou, Zafeiropoulou, Hadland, Bate, Ramsey, Allen, Crawley, Hockley, Malzbender, Gelb, Ambrisco and Edmunds, ["Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism"](https://doi.org/10.1038/nature05357), *Nature* 444 (2006).
 - Freeth, Jones, Steele and Bitsakis, ["Calendars with Olympiad display and eclipse prediction on the Antikythera Mechanism"](https://doi.org/10.1038/nature07130), *Nature* 454 (2008).
 - Freeth, ["Eclipse prediction on the ancient Greek astronomical calculating machine known as the Antikythera Mechanism"](https://doi.org/10.1371/journal.pone.0103275), *PLoS ONE* 9 (2014).
+- Efstathiou, Basiakoulis, Efstathiou, Anastasiou and Seiradakis, ["Determination of the gears geometrical parameters necessary for the construction of an operational model of the Antikythera Mechanism"](https://doi.org/10.1016/j.mechmachtheory.2012.01.020), *Mechanism and Machine Theory* 52 (2012). Not read for this record; its table of gears is known here from Tsigkros 2015.
 - Evans, Carman and Thorndike, ["Solar Anomaly and Planetary Displays in the Antikythera Mechanism"](https://doi.org/10.1177/002182861004100101), *Journal for the History of Astronomy* 41 (2010).
 - Freeth and Jones, ["The Cosmos in the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/4/), *ISAW Papers* 4 (2012).
 - Freeth, Higgon, Dacanalis, MacDonald, Georgakopoulou and Wojcik, ["A Model of the Cosmos in the ancient Greek Antikythera Mechanism"](https://doi.org/10.1038/s41598-021-84310-w), *Scientific Reports* 11 (2021), with Supplementary Information.
@@ -1001,6 +1008,7 @@ The JavaScript tests run with `make commit` in the project repository.
 - Jones, ["The Epoch Dates of the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17), *ISAW Papers* 17 (2020).
 - Meeus, *Astronomical Algorithms*, 2nd edition (1998).
 - Price, *Gears from the Greeks: The Antikythera Mechanism, a Calendar Computer from ca. 80 B.C.* (1974).
+- Tsigkros, [*Mathematical aspects of the Antikythera Mechanism*](http://dynamics.mi.fu-berlin.de/preprints/TsigkrosBachelorarbeit%202015-02-04.pdf), bachelor's thesis, Freie Universität Berlin (2015). Table 3 reproduces the gear table of Efstathiou and others 2012.
 - Voulgaris, Mouratidis and Vossinakis, ["Reconstructing the lost eclipse events of the Saros spiral applying the Draconic gearing on the Antikythera Mechanism"](https://arxiv.org/abs/2208.10997), arXiv:2208.10997 (2022). Page 22 gives the pin distance of the Moon's pin and slot.
 - Voulgaris, Mouratidis and Vossinakis, ["The Initial Calibration Date of the Antikythera Mechanism after the Saros spiral mechanical Apokatastasis"](https://arxiv.org/abs/2203.15045), *Almagest* 14.1 (2023).
 - Woan and Bayley, ["An Improved Calendar Ring Hole-Count for the Antikythera Mechanism: A Fresh Analysis"](https://arxiv.org/abs/2403.00040), *Horological Journal* (2024).
