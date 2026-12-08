@@ -64,9 +64,9 @@ The project ran in four steps. The order matters, because each step constrains t
 2. **Restoration.** Lost lines were written to fit the gaps: the right number of lines, the
    surviving words in their places, arithmetic that closes, and the wording of parallel
    surviving passages. Every word was graded S, R or C.
-3. **Design.** The restored text was read as a specification of the displays. The gearing behind
-   the main wheel follows the surviving gears. The gearing in front follows the 2021 published
-   model. The project's own planetary gear trains from an earlier draft were dropped.
+3. **Design.** The restored text was read as a specification of the displays, not of the gears.
+   The gearing behind the main wheel follows the surviving gears and, since release 0.5 of the
+   parts, their published positions. The gearing in front follows the 2021 published model. The project's own planetary gear trains from an earlier draft were dropped.
 4. **Test.** A simulator carries exact rational gear ratios through every mesh, including gears
    that ride on other gears. It checks each output against its target, compares the pointers with
    modern positions, and compares the day counts a user would read off the machine with the day
@@ -931,6 +931,13 @@ during the project.
    And section 7 explained the small eclipse spiral by the hour dial sitting "closer to its
    center than the original's did", for which there was no source. What remains different
    from the fragments is listed in section 7 and in M8.
+24. **What the paper's title claimed.** The paper was titled "Rebuilt from Its Own
+   Instructions" and opened by asking whether building "the machine the writing describes" gives
+   a device that works, answering yes. That overstated the text's part. The gears are the
+   published reconstruction, which its authors fitted to the same inscriptions, so a working
+   machine is not a test of the restored text. The text decides the displays, and is checked
+   against the machine afterward (section 6). The title, the opening, the method and the
+   pages' descriptions now say so.
 
 
 ## 10. How to Dispute This Record

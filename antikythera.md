@@ -1,4 +1,4 @@
-# The Antikythera Mechanism, Rebuilt from Its Own Instructions
+# The Antikythera Mechanism, Rebuilt
 
 **[3D working model](app/index.html)** ·
 **[Printable parts](downloads/antikythera-parts-v0.5.zip)** ·
@@ -11,13 +11,21 @@ the Sun, the Moon and the planets stood in the sky on any day you chose. You tur
 the heavens turned with it. Nothing else like it survives from the ancient world, and nothing as
 complicated is known again for more than a thousand years.
 
-This project asks a simple question. The machine was covered in writing, including what looks
-like a user's guide. If we take that writing seriously, fill in its gaps as carefully as we can,
-and then build the machine the writing describes, do we get a device that works?
+Scholars have spent a century working out how it was built. This project takes their published
+reconstruction and builds the whole machine from it, in a form anyone can use. The gears that
+survive stand where the studies of the fragments put them, as nearly as printable teeth allow, and
+the lost front follows the design published by Freeth and colleagues in 2021. You can turn the handle in your web browser, download
+the parts to 3D-print it, and check every step, because each claim is marked with the evidence
+behind it.
 
-The answer so far is yes, on a computer. This page explains the machine, what is known about it,
-what this project guessed, and how to try the result yourself. To have the page read to you, open
-the menu at the upper right and choose "Read aloud".
+The machine was also covered in writing, including what looks like a user's guide. Most of it is
+lost. The project fills in the missing text, marking every guess as a guess, and asks whether the
+machine as built agrees with what the writing says. Mostly it does. Where it does not, as with one
+of the numbers for Mars, the difference hints at where the numbers on the machine came from.
+
+The machine works, on a computer. Nobody has printed it yet. This page explains the machine, what
+is known about it, what this project guessed, and how to try the result yourself. To have the
+page read to you, open the menu at the upper right and choose "Read aloud".
 
 [![The working model in a web browser, front view](app-front.png)](app/index.html)
 
@@ -128,8 +136,9 @@ about. So the project went in this order.
    work out what each lost section must have covered and how many lines it had.
 2. **Fill in the missing text.** Write the lost lines so that they fit the gaps, the surviving
    words, the arithmetic and the reading order. Mark every invented word as invented.
-3. **Build what the text describes.** Use the restored text as the specification for the machine:
-   which displays it had, what each one showed, and what numbers it was built on.
+3. **Build the machine.** Take the gears from the published reconstruction, and use the text
+   for what gears alone cannot settle: which displays the machine had, what each one showed,
+   and what numbers it was built on.
 4. **Check it.** Turn the design into exact gear ratios, run it against the real sky, and see
    whether the numbers a user would read off the machine match the numbers written on it.
 

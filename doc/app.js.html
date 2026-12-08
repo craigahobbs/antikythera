@@ -39,6 +39,10 @@ import {createScene} from './scene.js';
 
 const CRANK_TURNS_PER_YEAR = 223 / 48;
 const UNIX_EPOCH = 2440587.5;
+
+// The screens that app.css lays out for a phone, upright and on its side
+const PHONE_UPRIGHT = '(max-width: 760px) and (min-height: 501px)';
+const PHONE_SIDEWAYS = '(max-height: 500px)';
 const frontBodies = [
     ['sun', 'Sun'], ['moon', 'Moon'], ['mercury', 'Mercury'], ['venus', 'Venus'], ['mars', 'Mars'],
     ['jupiter', 'Jupiter'], ['saturn', 'Saturn']
@@ -310,15 +314,27 @@ export function antikytheraApp(window, {renderer, loadVoice}) {
         button.addEventListener('click', () => scene.setView(button.dataset.view));
     }
     byId('frame').addEventListener('change', (event) => scene.setFrameVisible(event.currentTarget.checked));
-    for (const name of ['tours', 'readout']) {
-        byId(`${name}Fold`).addEventListener('click', (event) => {
-            const open = byId(name).classList.toggle('closed') === false;
-            event.currentTarget.setAttribute('aria-expanded', String(open));
+    const fold = (name, open) => {
+        byId(name).classList.toggle('closed', !open);
+        byId(`${name}Fold`).setAttribute('aria-expanded', String(open));
+    };
+    for (const [name, other] of [['tours', 'readout'], ['readout', 'tours']]) {
+        byId(`${name}Fold`).addEventListener('click', () => {
+            const open = byId(name).classList.contains('closed');
+            fold(name, open);
+
+            // On a phone held upright the two panels share one sheet (app.css), so opening one folds the other
+            if (open &amp;&amp; window.matchMedia(PHONE_UPRIGHT).matches) {
+                fold(other, false);
+            }
         });
     }
-    if (window.matchMedia('(max-width: 760px)').matches) {
-        byId('readout').classList.add('closed');
-        byId('readoutFold').setAttribute('aria-expanded', 'false');
+    // On a phone the machine shows first: upright, both panels start folded; on its side, the scenarios stay open
+    if (window.matchMedia(PHONE_UPRIGHT).matches) {
+        fold('tours', false);
+    }
+    if (window.matchMedia(`${PHONE_UPRIGHT}, ${PHONE_SIDEWAYS}`).matches) {
+        fold('readout', false);
     }
 
 
