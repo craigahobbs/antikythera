@@ -98,8 +98,8 @@ committed layout, assemble the machine and move it through 120 positions looking
 check the gears: tooth clearances as designed and as a printer might make them (every tooth surface 0.075 mm
 fat, the axles 0.1 mm close), contact ratios, the distance between the axles of every meshing pair, and the
 rate of every arbor against the gear table. They then plant faults (an axle moved, teeth too fat, too thin or
-with too little room for a printer, a bore too wide, a wrong ratio, a bed too small) and require the checks to
-catch each one. The root `make commit` runs all
+with too little room for a printer, a bore too wide, a wrong ratio, a bed too small, a dial too large) and
+require the checks to catch each one. The root `make commit` runs all
 of it.
 
 The programs need `numpy`, `shapely`, `trimesh`, `mapbox-earcut`, `manifold3d` and `ephem`; `make commit`
@@ -114,16 +114,18 @@ build/venv/system/bin/python3 -m antikythera.export_js   # lib/gearData.js, lib/
 build/venv/system/bin/python3 -m antikythera.eclipse_marks  # the 49 eclipse marks of the inscriptions page, checked against their source
 ~~~
 
-`antikythera.parts` fails if any check fails. Add `--zip ../static/downloads/antikythera-parts-v0.4.zip`
+`antikythera.parts` fails if any check fails. Add `--zip ../static/downloads/antikythera-parts-v0.5.zip`
 to pack a release (the parts, the two lists, pictures of the assembly, `parts_readme.md` as its
 README, and the source); `make parts` at the root does the same with `PARTS_ARGS`.
 
-The positions of the gears (`layout.csv`, `layout_meta.json`) came from
-`python3 -m antikythera.layout --scale 1.85 --min-module 0.92 --bed 250`. The program was given the
-distances between meshing gears, not the positions seen in the fragments, so behind the main wheel
-the arrangement is its own and differs from the original's; section 7 of the reconstruction record
-lists the differences, and `TODO.md` has the rebuild. Its search does not give
-the same answer on every computer, so running it again makes a different design, and everything made
-from it (`lib/layoutData.js`, the parts, the zip) would have to be regenerated and rechecked. It
-writes into the folder given by `--out`; do not point it at `research/` unless you mean to replace
-the design.
+The positions of the gears (`layout.csv`, `layout_meta.json`) come from
+`build/venv/system/bin/python3 -m antikythera.layout --out DIR`, which writes the same two files on any computer
+(and `layout.svg`, the drawing that `static/paper/layout.png` was made from). Behind the main wheel the program
+builds the arrangement published for the fragments: the axles on the center line, the directions of the trains
+beside the main axle and the sides of the small dials are written into it as facts with their sources, and the
+distances between meshing gears do the rest. Section 7 of the reconstruction record compares the result with
+the published measurements. In front of the main wheel, where nothing survives, it uses an arrangement that a
+search once found and that is now written into the program. `--search` runs that search again. It does not give
+the same answer on every computer, so its result is a different design, and everything made from it
+(`lib/layoutData.js`, the parts, the zip) would have to be regenerated and rechecked: do not point `--search`
+at `research/` unless you mean to replace the design.

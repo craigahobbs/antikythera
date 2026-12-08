@@ -4,8 +4,8 @@
 Run from the research directory:
     python3 -m antikythera.export_js
 
-It reads layout.csv and layout_meta.json as they are. Do not rerun the layout program first: its search gives a
-different arrangement on different computers.
+It reads layout.csv and layout_meta.json as they are: the layout program wrote them, and writes the same again when
+it is run without --search.
 """
 import argparse
 import csv
@@ -66,6 +66,8 @@ def main(argv=None):
         info = {
             "scale": meta["scale"], "layerPitch": meta["layer_pitch"],
             "metonicDial": [r3(v) for v in meta["dials"]["metonic"]], "sarosDial": [r3(v) for v in meta["dials"]["saros"]],
+            "dialStart": meta["dial_start_deg"], "subDialRadius": r3(meta["subdial_radius"]),
+            "backPlate": [r3(v) for v in meta["back_plate"]],
             "kAxisRadius": r3(meta["k_axis_radius"]), "strapDirection": meta["strap_direction_deg"],
             "spokes": meta["spokes_deg"],
             "pillars": [[n, r3(x), r3(y)] for n, x, y in meta["pillars"]],

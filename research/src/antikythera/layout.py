@@ -11,15 +11,18 @@ Gear data come from sim.py. Sizes and positions use:
     through b1, arbors on spokes A, B, C, the Strap and Circular Plate (CP),
     nine layers between b1 and the Strap, five between the Strap and the CP,
     one in front of the CP; epicycle distances and pin offsets from Table S9.
-Arbor positions that the paper does not give (most of the back gearing, idlers,
-angles on the CP) are found here by search, subject to: exact mesh distances,
-no two gears overlapping in a layer, no arbor passing through another gear,
-both back dials on the vertical centre line, and the published stack order.
+Behind b1 the axles stand where the fragments have them, as far as that is
+published (see "Back module" below): nothing there is searched for. In front
+of b1 the paper leaves the idlers and the angles on the CP open. Those were
+found by search, subject to exact mesh distances, no two gears overlapping in
+a layer and no arbor passing through another gear, and the result is kept
+here (FRONT_DESIGN), because the search does not give the same result on
+every machine.
 
 Outputs: layout.csv, layout_meta.json and the picture layout.svg (in the --out folder), and a printed report.
-The search does not give the same result on every machine: write to a folder of its own (--out), not over a
-layout.csv and layout_meta.json that parts have been made from.
-Usage:  python3 -m antikythera.layout [--scale 1.85] [--iters 40000] [--out FOLDER]
+Run as it is, the program writes the design that the parts are made from. With --search it looks for the front
+gearing again: write that to a folder of its own (--out), not over files that parts have been made from.
+Usage:  python3 -m antikythera.layout [--scale 1.85] [--search [--iters 40000]] [--out FOLDER]
 """
 import argparse
 import csv
@@ -191,36 +194,85 @@ class Model:
 # ---------------------------------------------------------------------------
 # Back module: everything behind b1. Layers: F1, F2 in front of the Main
 # Plate (F1 next to b1), B1..B7 behind it (B1 next to the plate).
+#
+# The axles stand where the fragments have them, as far as that is published. Nothing here is searched for. Lengths
+# are original mm and directions are seen from the front; the sources describe the dials from the back, so their
+# left and right are swapped here. The reconstruction record (section 7, "Agreement with the Published
+# Measurements") gives each source with its page.
+#   * g, b, m and n on the vertical centre line (Wright 2005; the 2016 edition, general preface 1.5).
+#   * b, c and d in one line, 14 degrees left of straight down (Price 1974).
+#   * e, l and f to the right of that line: e below the right-hand spoke, l beside b with b-l-m nearly a right
+#     angle, f beside g and a little above it (Price 1974).
+#   * the games dial o level with n, on the left; its lost twin q the same on the right (the 2016 edition).
+#   * the hour dial i up and to the left of g, with h below the two (the drawing in Freeth et al. 2008; Price 1974).
+#   * on g and on h the smaller gear is the one nearer the back plate (Price 1974): g1, then g2 and h1, then h2 and i1.
+#   * the calendar spiral starts on the inside at the bottom and the eclipse spiral on the inside at the top, and
+#     both pointers turn clockwise seen from the back (Freeth et al. 2008).
+# What decides a distance that the sources also give is the size of the gears as printed: where a pair of gears is
+# larger than scale (set_modules), its axles stand further apart than in the fragments.
 # ---------------------------------------------------------------------------
-BACK_VARS = ["thE", "yN", "yG", "sM", "sL", "thC", "sD", "sF", "thO", "thP", "thQ", "thH", "thI", "zHI"]
-BACK_BOUNDS = [(-180, 180), (55, 79), (60, 100), (-1, 1), (-1, 1), (-180, 180), (-1, 1), (-1, 1),
-               (-180, 180), (-180, 180), (-180, 180), (-180, 180), (-180, 180), (-1, 1)]
+BACK = {
+    "bcd": -104.0,          # the direction of c and d from b, degrees
+    "yG": 79.5,             # g below b
+    "nq": 25.0,             # q from n: the distance measured from n to o, the surviving one of the pair
+    "gi": 26.6,             # i from g ...
+    "gi_up": 17.0,          # ... and its direction above the horizontal, degrees
+    "pitch_m": 7.4,         # between the turns of the calendar spiral's groove (measured: 7.3 to 7.5)
+    "pitch_s": 8.2,         # between the turns of the eclipse spiral's groove (measured: 8.2)
+    "rsub": 7.5,            # the radius of a small dial
+    "room": 2.0,            # between a small dial and the groove that passes it
+    "plate_half": 85.5,     # half the width of the back plate (measured: 171 across)
+    "plate_end": 85.75,     # from the centre of a spiral to the near end of the plate (measured at the bottom)
+}
 LZ = {"b1": 3, "F1": 2, "F2": 1, "B1": -1, "B2": -2, "B3": -3, "B4": -4, "B5": -5, "B6": -6, "B7": -7}
 BACKPLATE = -8
+SPIRALS = {"metonic": ("N", 270.0, 5, "pitch_m", ("O", "Q")),      # arbor, where the groove starts (degrees), turns,
+           "saros": ("G", 90.0, 4, "pitch_s", ("I",))}             # pitch, the small dials inside it
 
 
-def build_back(x, shaft=SHAFT, cl=CL):
-    v = dict(zip(BACK_VARS, x))
+def meet_by(p1, r1, p2, r2, key):
+    """The intersection of two circles for which `key` is greater; returns (point, violation in mm)."""
+    (a, viol), (b, _) = meet(p1, r1, p2, r2, 1), meet(p1, r1, p2, r2, -1)
+    return (a if key(a) >= key(b) else b), viol
+
+
+def spiral_sense(arbor):
+    """The way a back pointer turns, seen from the front: 1 anticlockwise, -1 clockwise (b1 turns clockwise)."""
+    return 1 if S.RATE[arbor] < 0 else -1
+
+
+def groove_start(centre, start_deg, sense, pitch, dials, reach):
+    """The least radius at which a spiral groove can start, so that it passes each of the small dials at `dials`
+    with `reach` (the dial's radius and the room beside it) between the dial's centre and the groove. The groove
+    starts in the direction start_deg and moves out by `pitch` in each turn."""
+    r0 = 0.0
+    for p in dials:
+        turned = ((math.degrees(math.atan2(p[1] - centre[1], p[0] - centre[0])) - start_deg) * sense) % 360 / 360
+        r0 = max(r0, dist(centre, p) + reach - pitch * turned)
+    return r0
+
+
+def build_back(shaft=SHAFT, cl=CL, facts=None):
+    v = dict(BACK, **(facts or {}))
     m = Model(shaft, cl)
     B = (0.0, 0.0)
-    N, Gp = (0.0, v["yN"]), (0.0, -v["yG"])
-    E = pol(cd("e1", "b3"), v["thE"])
-    Mp, e1 = meet(E, cd("m3", "e3"), N, cd("m2", "n1"), v["sM"])
-    L, e2 = meet(B, cd("b2", "l1"), Mp, cd("l2", "m1"), v["sL"])
-    C = pol(cd("b2", "c1"), v["thC"])
-    Dp, e3 = meet(C, cd("c2", "d1"), E, cd("d2", "e2"), v["sD"])
-    F, e4 = meet(E, cd("e4", "f1"), Gp, cd("f2", "g1"), v["sF"])
-    O = add(N, pol(cd("n2", "o1"), v["thO"]))
-    Pa = add(N, pol(cd("n3", "p1"), v["thP"]))
-    Q = add(Pa, pol(cd("p2", "q1"), v["thQ"]))
-    Hh = add(Gp, pol(cd("g2", "h1"), v["thH"]))
-    I = add(Hh, pol(cd("h2", "i1"), v["thI"]))
-    m.pen_extra = 20 * (e1 + e2 + e3 + e4)
-    zhi = "B1" if v["zHI"] < 0 else "B7"
+    C = pol(cd("b2", "c1"), v["bcd"])
+    Dp = pol(cd("b2", "c1") + cd("c2", "d1"), v["bcd"])
+    E, e1 = meet_by(B, cd("e1", "b3"), Dp, cd("d2", "e2"), lambda p: p[0])
+    reach = cd("m3", "e3") ** 2 - E[0] ** 2                 # m on the centre line, above e
+    Mp, e2 = (0.0, E[1] + math.sqrt(max(reach, 0.0))), math.sqrt(max(-reach, 0.0))
+    N, Gp = (0.0, Mp[1] + cd("m2", "n1")), (0.0, -v["yG"])
+    L, e3 = meet_by(B, cd("b2", "l1"), Mp, cd("l2", "m1"), lambda p: p[0])
+    F, e4 = meet_by(E, cd("e4", "f1"), Gp, cd("f2", "g1"), lambda p: p[0])
+    O, Q = add(N, (-cd("n2", "o1"), 0.0)), add(N, (v["nq"], 0.0))
+    Pa, e5 = meet_by(N, cd("n3", "p1"), Q, cd("p2", "q1"), lambda p: p[1])
+    I = add(Gp, pol(v["gi"], 180 - v["gi_up"]))
+    Hh, e6 = meet_by(Gp, cd("g2", "h1"), I, cd("h2", "i1"), lambda p: -p[1])
+    m.pen_extra = 20 * (e1 + e2 + e3 + e4 + e5 + e6)
     lay = {"b1": "b1", "b2": "F1", "c1": "F1", "l1": "F1", "c2": "F2", "d1": "F2", "l2": "F2", "m1": "F2",
            "e1": "B1", "b3": "B1", "m2": "B1", "n1": "B1", "e2": "B2", "d2": "B2", "n2": "B2", "o1": "B2",
            "e4": "B3", "f1": "B3", "n3": "B3", "p1": "B3", "e3": "B4", "m3": "B4", "p2": "B4", "q1": "B4",
-           "e5": "B5", "f2": "B5", "g1": "B5", "e6": "B6", "g2": "B6", "h1": "B6", "h2": zhi, "i1": zhi}
+           "e5": "B5", "f2": "B5", "g1": "B5", "e6": "B6", "g2": "B6", "h1": "B6", "h2": "B7", "i1": "B7"}
     pos = {"B": B, "C": C, "D": Dp, "E": E, "E3": E, "E6": E, "B3": B, "L": L, "M": Mp, "N": N, "O": O,
            "Pa": Pa, "Q": Q, "F": F, "G": Gp, "H": Hh, "I": I}
     axis = {"E3": "e", "E6": "e", "E": "e", "B3": "b", "B": "b"}
@@ -241,22 +293,21 @@ def build_back(x, shaft=SHAFT, cl=CL):
     sweep = cd("e5", "k1") + rt("k2")
     m.disk("k1 sweep", E, sweep, LZ["B5"], "e")
     m.disk("k2 sweep", E, sweep, LZ["B6"], "e")
-    # dial geometry
-    rsub = 9.0
-    rin_m = max(dist(N, O), dist(N, Q)) + rsub + 2
-    rout_m = rin_m + 5 * 7.4
-    rin_s = dist(Gp, I) + rsub + 2
-    rout_s = rin_s + 4 * 8.5
-    gap = v["yN"] + v["yG"] - rout_m - rout_s - 4
-    m.soft = (max(0, -gap) * 5                                  # dials must not overlap
-              + 0.3 * dist(Q, (2 * N[0] - O[0], O[1]))          # games and 76-year dials side by side
-              + 0.5 * abs(O[1] - N[1])
-              + 0.3 * abs(dist(Gp, I) - 20)
-              + 0.02 * (rout_m + rout_s)
-              + 0.05 * max(abs(p[0]) for p in pos.values())
-              + (0 if zhi == "B1" else 2))
-    m.info = {"pos": pos, "lay": lay, "rin_m": rin_m, "rout_m": rout_m, "rin_s": rin_s, "rout_s": rout_s, "gap": gap,
-              "sweep": sweep, "layers_behind": 7 if zhi == "B7" else 6}
+    # The dials. A groove starts as near its centre as the small dials inside it allow. Its scale lies along its
+    # outer side, one pitch wide, so a dial reaches one pitch beyond its groove just before the groove's end and
+    # only to the groove just after it. The two grooves end facing each other on the centre line; turning the same
+    # way, each has its wider side facing the other's narrower one.
+    dials = {}
+    for name, (arbor, start, turns, pitch, subs) in SPIRALS.items():
+        rin = groove_start(pos[arbor], start, spiral_sense(arbor), v[pitch], [pos[n] for n in subs], v["rsub"] + v["room"])
+        dials[name] = (rin, rin + turns * v[pitch])
+    pitches = (v["pitch_m"], v["pitch_s"])
+    wide = max(pitches) if spiral_sense("N") == spiral_sense("G") else sum(pitches)
+    gap = N[1] - Gp[1] - dials["metonic"][1] - dials["saros"][1] - wide
+    m.info = {"pos": pos, "lay": lay, "rin_m": dials["metonic"][0], "rout_m": dials["metonic"][1],
+              "rin_s": dials["saros"][0], "rout_s": dials["saros"][1], "gap": gap, "sweep": sweep, "layers_behind": 7,
+              "rsub": v["rsub"], "starts": {name: spec[1] for name, spec in SPIRALS.items()},
+              "plate": (v["plate_half"], Gp[1] - v["plate_end"], N[1] + v["plate_end"])}
     return m
 
 
@@ -269,6 +320,9 @@ FRONT_VARS = ["thME", "sMEI", "thVE", "sVEI", "strap", "th52", "th64", "sSU", "a
               "aMA", "sMAI", "zMA", "zJU", "zSA"]
 FRONT_BOUNDS = [(-180, 180), (-1, 1), (-180, 180), (-1, 1), (-1, 1), (-180, 180), (-180, 180), (-1, 1),
                 (-180, 180), (-1, 1), (-180, 180), (-1, 1), (-180, 180), (-1, 1), (-1, 1), (-1, 1), (-1, 1)]
+# what the search found in 2026, at 1.85 times the original size with a 0.92 mm smallest module: the design
+FRONT_DESIGN = [-27.254442085016024, -1, 147.79768448982372, 1, 1, 119.68047726536224, -82.1468019437013, 1,
+                -21.98982292220454, 1, 17.212982032754507, -1, -177.17574871203163, 1, 1, 1, -1]
 FZ = {f"s{i}": i for i in range(1, 10)}
 FZ.update({"strap": 10, "c1": 11, "c2": 12, "c3": 13, "c4": 14, "c5": 15, "cp": 16, "p1": 17})
 S9 = S.S9_INNER
@@ -564,14 +618,14 @@ def draw(back, front, k, path):
     """Write the picture of a layout to the SVG file `path`: behind b1, on b1 up to the Strap, on the Circular Plate."""
     bi = back.info
     N, Gp = bi["pos"]["N"], bi["pos"]["G"]
-    W = max(bi["rout_m"], bi["rout_s"]) + 6
-    top, bot = N[1] + bi["rout_m"] + 6, Gp[1] - bi["rout_s"] - 6
-    pan = Panel(0, (-W * k - 15, W * k + 15, bot * k - 15, top * k + 15), "Behind b1, seen from the front (dotted red: back dials)")
+    W, bot, top = bi["plate"]
+    pan = Panel(0, (-W * k - 15, W * k + 15, bot * k - 15, top * k + 15),
+                "Behind b1, seen from the front (dotted red: the grooves' ends and the small dials)")
     for cen, rin, rout in ((N, bi["rin_m"], bi["rout_m"]), (Gp, bi["rin_s"], bi["rout_s"])):
         for r in (rin, rout):
             pan.circle("dial", (cen[0] * k, cen[1] * k), r * k, DIAL)
     for nm in ("O", "Q", "I"):
-        pan.circle("dial", (bi["pos"][nm][0] * k, bi["pos"][nm][1] * k), 9 * k, SUBDIAL)
+        pan.circle("dial", (bi["pos"][nm][0] * k, bi["pos"][nm][1] * k), bi["rsub"] * k, SUBDIAL)
     pan.parts(back, k, set(range(BACKPLATE, 4)), -7, 3)
     pan.rect("plate", (-W * k, bot * k), 2 * W * k, (top - bot) * k, PLATE)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {PAGE_W} {PAGE_H}" font-family="sans-serif">',
@@ -620,8 +674,10 @@ def main(argv=None):
     ap.add_argument("--min-module", type=float, default=0.92, help="smallest printed tooth module, mm (default 0.92)")
     ap.add_argument("--hub", type=float, default=3.6, help="printed radius of an arbor with its sleeve, mm")
     ap.add_argument("--bed", type=float, default=250.0, help="usable print bed, mm (square)")
-    ap.add_argument("--iters", type=int, default=40000)
-    ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--search", action="store_true", help="look again for the gearing in front of b1, in place of the "
+                    "design's (the result differs from machine to machine)")
+    ap.add_argument("--iters", type=int, default=40000, help="steps of that search (default 40000)")
+    ap.add_argument("--seed", type=int, default=3, help="its random seed (default 3)")
     ap.add_argument("--layer", type=float, default=5.0, help="printed layer pitch in mm (gear + spacer)")
     ap.add_argument("--out", default=".", help="the folder to write layout.csv, layout_meta.json and layout.svg to "
                     "(default: here)")
@@ -630,20 +686,19 @@ def main(argv=None):
     set_modules(a.min_module / k)
     shaft = a.hub / k           # arbor radius and clearance at the printed size, in original mm
     cl = 0.75 / k
-    xb = search(lambda x: build_back(x, shaft, cl), BACK_BOUNDS, a.iters, a.seed)
-    xf = search(lambda x: build_front(x, shaft, cl), FRONT_BOUNDS, a.iters, a.seed)
-    back, front = build_back(xb, shaft, cl), build_front(xf, shaft, cl)
+    xf = search(lambda x: build_front(x, shaft, cl), FRONT_BOUNDS, a.iters, a.seed) if a.search else FRONT_DESIGN
+    back, front = build_back(shaft, cl), build_front(xf, shaft, cl)
     nb, eb = report("Behind b1 (lunar train, back dials)", back, k)
     nf, ef = report("In front of b1 (Cosmos gearing)", front, k)
     bi, fi = back.info, front.info
     print("\n=== Result ===")
-    print("back variables: ", {n: round(v, 1) for n, v in zip(BACK_VARS, xb)})
+    print("back axles (original mm):", {n: (round(p[0], 1), round(p[1], 1)) for n, p in bi["pos"].items()
+                                        if n not in ("B", "B3", "E3", "E6")})
     print("front variables:", {n: round(v, 1) for n, v in zip(FRONT_VARS, xf)})
     print(f"Metonic dial centre {bi['pos']['N'][1]:.1f} mm above b, Saros centre {-bi['pos']['G'][1]:.1f} mm below (original scale)")
-    print(f"Metonic spiral radius {bi['rin_m']:.1f}-{bi['rout_m']:.1f}, Saros {bi['rin_s']:.1f}-{bi['rout_s']:.1f}; "
-          f"gap between dials {bi['gap']+4:.1f}")
-    W = 2 * (max(bi["rout_m"], bi["rout_s"]) + 6)
-    Hh = bi["pos"]["N"][1] + bi["rout_m"] - bi["pos"]["G"][1] + bi["rout_s"] + 12
+    print(f"Metonic groove radius {bi['rin_m']:.1f}-{bi['rout_m']:.1f}, Saros {bi['rin_s']:.1f}-{bi['rout_s']:.1f}; "
+          f"gap between the dials' scales {bi['gap']:.1f}")
+    W, Hh = 2 * bi["plate"][0], bi["plate"][2] - bi["plate"][1]
     print(f"Back plate {W:.0f} x {Hh:.0f} mm original (surviving plate about 171 x 316) -> {W*k:.0f} x {Hh*k:.0f} mm printed")
     print(f"Pin-train layers on the CP: {fi['ztrain']}; true Sun epicycle {fi['sun_i']:.1f} mm from centre")
     nl = bi["layers_behind"] + 2 + 1 + 9 + 5 + 1
@@ -655,6 +710,7 @@ def main(argv=None):
             "front": {n_: [p[0] * k, p[1] * k] for n_, p in fi["pos"].items()},
             "back_layers": bi["lay"], "dials": {"metonic": [bi["rin_m"] * k, bi["rout_m"] * k],
                                                 "saros": [bi["rin_s"] * k, bi["rout_s"] * k]},
+            "dial_start_deg": bi["starts"], "subdial_radius": bi["rsub"] * k, "back_plate": [v * k for v in bi["plate"]],
             "cp_train_layers": fi["ztrain"], "strap_direction_deg": fi["sdir"],
             "pillars": [[n_, p[0] * k, p[1] * k] for n_, p, _, _ in fi["pillars"]],
             "spokes_deg": SPOKE, "k_axis_radius": cd("e5", "k1") * k}
@@ -668,7 +724,7 @@ def main(argv=None):
     print(f"Printed tooth modules {mods[0]:.2f} to {mods[-1]:.2f} mm; largest gears: "
           + ", ".join(f"{g} {d:.0f} mm" for d, g in big) + f"; bed {a.bed:.0f} mm: "
           + ("all gears fit" if big[0][0] <= a.bed - 5 else "LARGEST GEAR DOES NOT FIT"))
-    print("RESULT:", "no collisions" if nb + nf == 0 and eb + ef < 1e-6 else "UNRESOLVED CONFLICTS")
+    print("RESULT:", "no collisions" if nb + nf == 0 and eb + ef < 1e-6 and bi["gap"] >= 0 else "UNRESOLVED CONFLICTS")
 
 
 if __name__ == "__main__":  # pragma: no cover

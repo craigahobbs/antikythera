@@ -1,6 +1,7 @@
 """
-Tests of the layout solver. The numbers expected here were taken from the program before it was put under test, so
-they hold its results where they were. Nothing writes outside a temporary folder: the committed layout.csv and
+Tests of the layout program. Most of the numbers expected here were taken from the program itself, so they hold
+its results where they are; what the back gearing must agree with in the published studies is tested as such
+(TestBuildBack.test_published). Nothing writes outside a temporary folder: the committed layout.csv and
 layout_meta.json, which the printable parts are made from, are only read.
 """
 import contextlib
@@ -21,17 +22,17 @@ from antikythera import layout
 RESEARCH = os.path.join(os.path.dirname(__file__), os.pardir, os.pardir)
 SVG = "{http://www.w3.org/2000/svg}"
 
-# The committed design (research/layout_meta.json), as the variables that build it. It was made at 1.85 times the
-# original size with a 0.92 mm smallest module, a 3.6 mm hub and 0.75 mm of clearance (printed mm).
+# The committed design (research/layout_meta.json) was made at 1.85 times the original size with a 0.92 mm smallest
+# module, a 3.6 mm hub and 0.75 mm of clearance (printed mm). Behind b1 it is built from the published arrangement;
+# in front of b1 from these variables, which a search found.
 K = 1.85
 FLOOR, HUB, CLEAR = 0.92 / K, 3.6 / K, 0.75 / K
-DESIGN_BACK = [-16.32868124968985, 69.13339445018913, 83.10512703934066, -1, 1, -148.3892176718115, -1, -1,
-               1.8584133797732387, 141.41243669311928, -145.33181824300493, -103.27391757552901, 138.36139165457723, -1]
 DESIGN_FRONT = [-27.254442085016024, -1, 147.79768448982372, 1, 1, 119.68047726536224, -82.1468019437013, 1,
                 -21.98982292220454, 1, 17.212982032754507, -1, -177.17574871203163, 1, 1, 1, -1]
 
-# Variables chosen by hand, inside their bounds: layouts full of collisions
-BACK_A = [30.0, 60.0, 70.0, 1, -1, 100.0, 1, -1, 45.0, -45.0, 90.0, -90.0, 135.0, 1]
+# The back arrangement with three of its lengths changed: the dials too near their neighbours, and too near each other
+CROWDED = {"yG": 62.0, "nq": 12.0, "gi": 12.0}
+# Front variables chosen by hand, inside their bounds: layouts full of collisions
 FRONT_A = [0.0, -1, 180.0, -1, -1, 0.0, 90.0, -1, 0.0, 1, 90.0, -1, 180.0, 1, -1, -1, 1]
 FRONT_B = [0.0, -1, 180.0, -1, -1, 60.0, 90.0, 1, 0.0, 1, 90.0, -1, 180.0, 1, 1, 1, -1]
 
@@ -41,6 +42,7 @@ STRAP_GEARS = ["f51", "me2", "ve2", "f49", "dr2", "dr3", "dr4", "me3", "me4", "m
 CP_GEARS = ["f56", "x52", "su3", "x64", "sa3", "sa4", "sa5", "sa6", "sa7", "ju3", "ju4", "ju5", "ju6", "ju7", "ma3", "ma4",
             "ma5", "ma6", "ma7"]
 
+# What the program prints for the design, and with planetary gearing chosen by hand at another size
 STDOUT_DESIGN = """
 === Behind b1 (lunar train, back dials) ===
 parts checked: 48; collisions: 0; closure or boundary error: 0.000 mm
@@ -49,16 +51,14 @@ parts checked: 48; collisions: 0; closure or boundary error: 0.000 mm
 parts checked: 82; collisions: 0; closure or boundary error: 0.000 mm
 
 === Result ===
-back variables:  {'thE': -16.3, 'yN': 69.1, 'yG': 83.1, 'sM': -1, 'sL': 1, 'thC': -148.4, 'sD': -1, 'sF': -1, 'thO': 1.9, \
-'thP': 141.4, 'thQ': -145.3, 'thH': -103.3, 'thI': 138.4, 'zHI': -1}
-front variables: {'thME': -27.3, 'sMEI': -1, 'thVE': 147.8, 'sVEI': 1, 'strap': 1, 'th52': 119.7, 'th64': -82.1, 'sSU': 1, \
-'aSA': -22.0, 'sSAI': 1, 'aJU': 17.2, 'sJUI': -1, 'aMA': -177.2, 'sMAI': 1, 'zMA': 1, 'zJU': 1, 'zSA': -1}
-Metonic dial centre 69.1 mm above b, Saros centre 83.1 mm below (original scale)
-Metonic spiral radius 40.3-77.3, Saros 30.8-64.8; gap between dials 10.1
-Back plate 167 x 306 mm original (surviving plate about 171 x 316) -> 308 x 567 mm printed
+back axles (original mm): {'C': (-6.1, -24.6), 'D': (-10.5, -42.0), 'E': (14.1, -11.0), 'L': (18.5, 17.4), 'M': (0.0, 49.5), 'N': (0.0, 67.2), 'O': (-29.1, 67.2), 'Pa': (13.0, 80.5), 'Q': (25.0, 67.2), 'F': (20.8, -73.4), 'G': (0.0, -79.5), 'H': (-17.7, -88.7), 'I': (-25.4, -71.7)}
+front variables: {'thME': -27.3, 'sMEI': -1, 'thVE': 147.8, 'sVEI': 1, 'strap': 1, 'th52': 119.7, 'th64': -82.1, 'sSU': 1, 'aSA': -22.0, 'sSAI': 1, 'aJU': 17.2, 'sJUI': -1, 'aMA': -177.2, 'sMAI': 1, 'zMA': 1, 'zJU': 1, 'zSA': -1}
+Metonic dial centre 67.2 mm above b, Saros centre 79.5 mm below (original scale)
+Metonic groove radius 33.0-70.0, Saros 34.4-67.2; gap between the dials' scales 1.2
+Back plate 171 x 318 mm original (surviving plate about 171 x 316) -> 316 x 589 mm printed
 Pin-train layers on the CP: {'Mars': 'c3', 'Jupiter': 'c5', 'Saturn': 'c5'}; true Sun epicycle 46.6 mm from centre
-Layers: 6 behind the Main Plate, 2 + b1 in front of it, 9 to the Strap, 5 to the CP, 1 in front = 24
-Printed depth at 5 mm per layer plus plates: about 142 mm; largest gear b1 241 mm across
+Layers: 7 behind the Main Plate, 2 + b1 in front of it, 9 to the Strap, 5 to the CP, 1 in front = 25
+Printed depth at 5 mm per layer plus plates: about 147 mm; largest gear b1 241 mm across
 Wrote layout.csv (64 gears placed), layout_meta.json, layout.svg
 Printed tooth modules 0.91 to 1.07 mm; largest gears: b1 241 mm, e3 207 mm, e4 183 mm; bed 250 mm: all gears fit
 RESULT: no collisions
@@ -66,15 +66,7 @@ RESULT: no collisions
 
 STDOUT_CONFLICTS = """
 === Behind b1 (lunar train, back dials) ===
-parts checked: 48; collisions: 23; closure or boundary error: 0.000 mm
-   overlap 24.40 mm (61.00 printed): e4 / p1
-   overlap 23.19 mm (57.99 printed): d2 / n2
-   overlap 20.37 mm (50.93 printed): c2 / l2
-   overlap 16.54 mm (41.34 printed): e3 / p2
-   overlap 14.99 mm (37.46 printed): e3 / arbor Pa
-   overlap 14.79 mm (36.98 printed): c1 / l1
-   overlap 13.56 mm (33.89 printed): d2 / arbor M
-   overlap 12.05 mm (30.13 printed): e4 / arbor Pa
+parts checked: 48; collisions: 0; closure or boundary error: 0.000 mm
 
 === In front of b1 (Cosmos gearing) ===
 parts checked: 84; collisions: 26; closure or boundary error: 121.187 mm
@@ -88,13 +80,11 @@ parts checked: 84; collisions: 26; closure or boundary error: 121.187 mm
    overlap  6.42 mm (16.04 printed): ju7 / arbor maI
 
 === Result ===
-back variables:  {'thE': 30.0, 'yN': 60.0, 'yG': 70.0, 'sM': 1, 'sL': -1, 'thC': 100.0, 'sD': 1, 'sF': -1, 'thO': 45.0, \
-'thP': -45.0, 'thQ': 90.0, 'thH': -90.0, 'thI': 135.0, 'zHI': 1}
-front variables: {'thME': 0.0, 'sMEI': -1, 'thVE': 180.0, 'sVEI': -1, 'strap': -1, 'th52': 0.0, 'th64': 90.0, 'sSU': -1, \
-'aSA': 0.0, 'sSAI': 1, 'aJU': 90.0, 'sJUI': -1, 'aMA': 180.0, 'sMAI': 1, 'zMA': -1, 'zJU': -1, 'zSA': 1}
-Metonic dial centre 60.0 mm above b, Saros centre 70.0 mm below (original scale)
-Metonic spiral radius 36.7-73.7, Saros 24.2-58.2; gap between dials -2.0
-Back plate 159 x 274 mm original (surviving plate about 171 x 316) -> 399 x 685 mm printed
+back axles (original mm): {'C': (-5.9, -23.8), 'D': (-9.8, -39.4), 'E': (14.9, -9.9), 'L': (19.5, 14.9), 'M': (0.0, 46.4), 'N': (0.0, 64.1), 'O': (-25.7, 64.1), 'Pa': (12.9, 74.9), 'Q': (25.0, 64.1), 'F': (20.5, -72.3), 'G': (0.0, -79.5), 'H': (-16.8, -85.8), 'I': (-25.4, -71.7)}
+front variables: {'thME': 0.0, 'sMEI': -1, 'thVE': 180.0, 'sVEI': -1, 'strap': -1, 'th52': 0.0, 'th64': 90.0, 'sSU': -1, 'aSA': 0.0, 'sSAI': 1, 'aJU': 90.0, 'sJUI': -1, 'aMA': 180.0, 'sMAI': 1, 'zMA': -1, 'zJU': -1, 'zSA': 1}
+Metonic dial centre 64.1 mm above b, Saros centre 79.5 mm below (original scale)
+Metonic groove radius 32.6-69.7, Saros 34.4-67.2; gap between the dials' scales -1.5
+Back plate 171 x 315 mm original (surviving plate about 171 x 316) -> 428 x 788 mm printed
 Pin-train layers on the CP: {'Mars': 'c1', 'Jupiter': 'c1', 'Saturn': 'c1'}; true Sun epicycle -46.8 mm from centre
 Layers: 7 behind the Main Plate, 2 + b1 in front of it, 9 to the Strap, 5 to the CP, 1 in front = 25
 Printed depth at 6 mm per layer plus plates: about 172 mm; largest gear b1 325 mm across
@@ -125,7 +115,7 @@ class LayoutTestCase(unittest.TestCase):
     def design(self):
         """The committed design, built again from its variables."""
         layout.set_modules(FLOOR)
-        return layout.build_back(DESIGN_BACK, HUB, CLEAR), layout.build_front(DESIGN_FRONT, HUB, CLEAR)
+        return layout.build_back(HUB, CLEAR), layout.build_front(DESIGN_FRONT, HUB, CLEAR)
 
     def only(self, items):
         """The one item of a list."""
@@ -179,7 +169,9 @@ class TestModules(LayoutTestCase):
             self.assertEqual({(b, a) for a, b in pairs}, pairs)
         self.assertEqual(layout.FZ["s9"] + 1, layout.FZ["strap"])
         self.assertEqual(sorted(layout.FZ.values()), list(range(1, 18)))
-        self.assertEqual(len(layout.BACK_VARS), len(layout.BACK_BOUNDS))
+        self.assertEqual(layout.FRONT_DESIGN, DESIGN_FRONT)
+        self.assertEqual(sorted(layout.LZ.values()), [-7, -6, -5, -4, -3, -2, -1, 1, 2, 3])
+        self.assertEqual(layout.BACKPLATE, layout.LZ["B7"] - 1)
         self.assertEqual(len(layout.FRONT_VARS), len(layout.FRONT_BOUNDS))
         self.assertEqual([layout.tube_r(n) for n in (1, 5, 10)], [2.5, 4.5, 7.0])
 
@@ -413,24 +405,109 @@ class TestBuildBack(LayoutTestCase):
         back, _ = self.design()
         self.assertEqual(len(back.parts), 48)
         self.assertEqual(back.collisions(), [])
-        self.assertEqual((back.pen_extra, back.penalty()), (0.0, 0.0))
-        self.assertAlmostEqual(back.soft, 5.012585714547759, delta=1e-9)
+        self.assertEqual((back.pen_extra, back.penalty(), back.soft), (0.0, 0.0, 0.0))
         info = back.info
-        self.assertEqual(list(info), ["pos", "lay", "rin_m", "rout_m", "rin_s", "rout_s", "gap", "sweep", "layers_behind"])
-        self.assertClose([info[n] for n in ("rin_m", "rout_m", "rin_s", "rout_s", "gap", "sweep", "layers_behind")],
-                         [40.336834501764386, 77.33683450176439, 30.773455606741145, 64.77345560674115, 6.128231381024236,
-                          39.588, 6])
-        self.assertClose(info["pos"]["E"], (17.177997681708458, -5.0325337204254135))
-        self.assertClose(info["pos"]["M"], (12.838545479399636, 56.977977963149826))
-        self.assertEqual((info["pos"]["B"], info["pos"]["N"], info["pos"]["G"]),
-                         ((0.0, 0.0), (0.0, DESIGN_BACK[1]), (0.0, -DESIGN_BACK[2])))
-        self.assertEqual((info["lay"]["h2"], info["lay"]["i1"]), ("B1", "B1"))
+        self.assertEqual(list(info), ["pos", "lay", "rin_m", "rout_m", "rin_s", "rout_s", "gap", "sweep", "layers_behind", "rsub",
+                                      "starts", "plate"])
+        self.assertClose([info[n] for n in ("rin_m", "rout_m", "rin_s", "rout_s", "gap", "sweep", "layers_behind", "rsub")],
+                         [33.04189189189189, 70.0418918918919, 34.437222222222225, 67.23722222222221, 1.2273734983339786,
+                          39.588, 7, 7.5])
+        self.assertClose(info["pos"]["E"], (14.111273966504676, -11.012808317692965))
+        self.assertClose(info["pos"]["L"], (18.452193557944167, 17.39987995475756))
+        self.assertClose(info["pos"]["H"], (-17.652727589934884, -88.66889151829523))
         # it is the committed design
         meta = json.loads(committed("layout_meta.json"))
         self.assertClose({n: [p[0] * K, p[1] * K] for n, p in info["pos"].items()}, meta["back"])
         self.assertEqual(info["lay"], meta["back_layers"])
         self.assertClose([info["rin_m"] * K, info["rout_m"] * K, info["rin_s"] * K, info["rout_s"] * K],
                          meta["dials"]["metonic"] + meta["dials"]["saros"])
+        self.assertEqual(info["starts"], meta["dial_start_deg"])
+        self.assertClose([info["rsub"] * K, *(v * K for v in info["plate"])], [meta["subdial_radius"], *meta["back_plate"]])
+
+    def test_published(self):
+        # What has been published about where the axles stand (original mm; the sources are in section 7 of the
+        # reconstruction record). Directions are seen from the front, so the dials' left and right are swapped.
+        back, _ = self.design()
+        pos, lay = back.info["pos"], back.info["lay"]
+
+        def direction(start, end):                        # of one axle from another, degrees anticlockwise from the right
+            return math.degrees(math.atan2(pos[end][1] - pos[start][1], pos[end][0] - pos[start][0]))
+
+        def angle(one, corner, other):                    # at the corner, between the other two
+            return layout.apart(direction(corner, one), direction(corner, other))
+        # g, b, m and n on the centre line, in that order from the bottom; g 79.5 below b
+        self.assertEqual([pos[n][0] for n in ("G", "B", "M", "N")], [0.0] * 4)
+        self.assertEqual(pos["G"], (0.0, -79.5))
+        self.assertTrue(pos["G"][1] < 0 < pos["M"][1] < pos["N"][1])
+        # b, c and d in one line, 14 degrees left of straight down
+        self.assertAlmostEqual(direction("B", "C"), -90 - 14, delta=1e-9)
+        self.assertAlmostEqual(direction("B", "D"), -90 - 14, delta=1e-9)
+        # e below the right-hand spoke (at four o'clock), l to the right of b, the angle b-l-m near a right angle
+        self.assertAlmostEqual(direction("B", "E"), -38.0, delta=0.1)
+        self.assertGreater(pos["L"][0], 0)
+        self.assertAlmostEqual(angle("B", "L", "M"), 103.4, delta=0.1)
+        # f beside g and a little above it, on the other side from i
+        self.assertAlmostEqual(direction("G", "F"), 16.5, delta=0.1)
+        self.assertAlmostEqual(180 - direction("G", "I"), 17.0, delta=1e-9)
+        self.assertAlmostEqual(layout.dist(pos["G"], pos["I"]), 26.6, delta=1e-9)
+        self.assertLess(pos["H"][1], min(pos["G"][1], pos["I"][1]))
+        # the games dial level with n on the left (the right, seen from the back), its twin the same on the other side
+        self.assertEqual((pos["O"][1], pos["Q"][1]), (pos["N"][1], pos["N"][1]))
+        self.assertLess(pos["O"][0], 0)
+        self.assertAlmostEqual(pos["Q"][0], 25.0, delta=1e-9)
+        # the distances that the sources give, against the design's: larger where the gears are larger than scale
+        for a, b, published, design in (("N", "G", 145.5, 146.71), ("B", "N", 65.0, 67.21), ("B", "M", 47.0, 49.53),
+                                        ("N", "O", 25.0, 29.09)):
+            self.assertAlmostEqual(layout.dist(pos[a], pos[b]), design, delta=0.005)
+            self.assertLess(abs(design - published), 4.1)
+        # on g and on h the smaller gear is nearer the back plate, and the last pair stands next to it
+        order = [layout.LZ[lay[g]] for g in ("f1", "f2", "g1", "g2", "h1", "h2", "i1")]
+        self.assertEqual(order, [-3, -5, -5, -6, -6, -7, -7])
+        self.assertEqual(back.info["layers_behind"], 7)
+        # both spiral pointers turn clockwise seen from the back; the games pointer the other way
+        self.assertEqual([layout.spiral_sense(a) for a in ("N", "G", "Q", "I", "O")], [1, 1, 1, 1, -1])
+        self.assertEqual(back.info["starts"], {"metonic": 270.0, "saros": 90.0})
+
+    def test_dials(self):
+        # A groove starts as near its centre as the small dials inside it allow: where it passes one, a quarter or
+        # three quarters of a turn from its start, it has moved out by that share of its pitch
+        back, _ = self.design()
+        info, pos, facts = back.info, back.info["pos"], layout.BACK
+        reach = facts["rsub"] + facts["room"]
+        self.assertAlmostEqual(info["rin_m"], layout.dist(pos["N"], pos["O"]) + reach - 0.75 * facts["pitch_m"], delta=1e-9)
+        self.assertGreater(info["rin_m"], layout.dist(pos["N"], pos["Q"]) + reach - 0.25 * facts["pitch_m"])
+        self.assertAlmostEqual(info["rin_s"], 26.6 + reach - (90 - 17) / 360 * facts["pitch_s"], delta=1e-9)
+        self.assertAlmostEqual(info["rout_m"] - info["rin_m"], 5 * 7.4, delta=1e-9)
+        self.assertAlmostEqual(info["rout_s"] - info["rin_s"], 4 * 8.2, delta=1e-9)
+        # the scales, one pitch wide outside the grooves, face each other with the wider side of one against the
+        # narrower side of the other
+        self.assertAlmostEqual(info["gap"], layout.dist(pos["N"], pos["G"]) - info["rout_m"] - info["rout_s"] - 8.2, delta=1e-9)
+        self.assertGreater(info["gap"], 1.0)
+        # were the two pointers to turn opposite ways, the wide sides of both scales would meet, and they would not fit
+        with mock.patch.object(layout, "spiral_sense", side_effect=lambda arbor: 1 if arbor == "N" else -1):
+            other = layout.build_back(HUB, CLEAR).info
+        self.assertLess(other["gap"], 0)
+        # the plate: 171 mm wide, and as far beyond each dial's centre as the fragments have it at the bottom
+        self.assertEqual(info["plate"], (85.5, -79.5 - 85.75, pos["N"][1] + 85.75))
+        for name, rout in (("metonic", info["rout_m"]), ("saros", info["rout_s"])):
+            pitch = facts["pitch_" + name[0]]
+            self.assertLess(rout + 0.75 * pitch, info["plate"][0], name)          # the scale at its widest, to the side
+            self.assertLess(rout + 0.5 * pitch, 85.75, name)                      # and toward the plate's end
+
+    def test_groove_start(self):
+        # two small dials 30 mm to the left and 20 mm to the right of the centre, each needing 10 mm; a groove of
+        # pitch 8 from the bottom. Turning anticlockwise it passes the right one after a quarter turn; clockwise, the left.
+        dials = [(-30.0, 0.0), (20.0, 0.0)]
+        self.assertAlmostEqual(layout.groove_start((0, 0), 270.0, 1, 8.0, dials, 10.0), 40 - 6, delta=1e-9)
+        self.assertAlmostEqual(layout.groove_start((0, 0), 270.0, -1, 8.0, dials, 10.0), 40 - 2, delta=1e-9)
+        self.assertAlmostEqual(layout.groove_start((5, 5), 270.0, 1, 8.0, [(25.0, 5.0)], 10.0), 30 - 2, delta=1e-9)
+        self.assertEqual(layout.groove_start((0, 0), 90.0, 1, 8.0, [], 10.0), 0.0)
+
+    def test_meet_by(self):
+        above, viol = layout.meet_by((0, 0), 5, (6, 0), 5, lambda p: p[1])
+        below, _ = layout.meet_by((0, 0), 5, (6, 0), 5, lambda p: -p[1])
+        self.assertClose([above, below, viol], [(3.0, 4.0), (3.0, -4.0), 0.0])
+        self.assertEqual(layout.meet_by((0, 0), 5, (12, 0), 5, lambda p: p[1])[1], 2.0)
 
     def test_design_parts(self):
         back, _ = self.design()
@@ -453,7 +530,7 @@ class TestBuildBack(LayoutTestCase):
             "arbor b": (-1, 4, thick), "arbor C": (1, 2, thin), "arbor L": (1, 2, thin), "arbor D": (-2, 1, thin),
             "arbor M": (-4, 1, thin), "arbor e": (-6, -1, thick), "arbor N": (-8, -1, thin), "arbor O": (-8, -2, thin),
             "arbor F": (-5, -3, thin), "arbor Pa": (-4, -3, thin), "arbor Q": (-8, -4, thin), "arbor G": (-8, -5, thin),
-            "arbor H": (-6, -1, thin), "arbor I": (-8, -1, thin)})
+            "arbor H": (-7, -6, thin), "arbor I": (-8, -7, thin)})
         # the room that the lunar pin-and-slot gears sweep around axis e
         E = back.info["pos"]["E"]
         self.assertEqual([(p["n"], p["p"], p["r"], p["lo"], p["ax"]) for p in back.parts if p["k"] == "zone"],
@@ -461,47 +538,43 @@ class TestBuildBack(LayoutTestCase):
         self.assertEqual(back.info["sweep"], layout.cd("e5", "k1") + layout.rt("k2"))
 
     def test_crowded(self):
-        # the default arbor radius and clearance, the exeligmos gears at the far back (layer B7)
-        m = layout.build_back(BACK_A)
+        # the default arbor radius and clearance, at the original's tooth sizes
+        m = layout.build_back(facts=CROWDED)
         self.assertEqual((m.r_shaft, m.cl), (1.25, 0.4))
         self.assertEqual(len(m.parts), 48)
-        col = m.collisions()
-        self.assertEqual(len(col), 23)
-        self.assertClose(sorted(col, reverse=True)[:3], [(24.501446961831704, "e4", "p1", -3), (22.60617900826005, "d2", "n2", -2),
-                                                         (20.471957685729215, "c2", "l2", 1)])
-        self.assertAlmostEqual(m.penalty(), 221.22237529470652, delta=1e-9)
+        self.assertClose(sorted(m.collisions(), reverse=True), [
+            (3.5999999999999996, "q1", "arbor N", -4), (3.124666666666668, "i1", "arbor G", -7),
+            (0.205372697530116, "g1", "k1 sweep", -5)], delta=1e-9)
+        self.assertAlmostEqual(m.penalty(), 6.930039364196784, delta=1e-9)
         self.assertEqual(m.pen_extra, 0.0)
-        self.assertAlmostEqual(m.soft, 48.45431410612734, delta=1e-9)
         info = m.info
-        self.assertClose([info["pos"][n] for n in ("E", "M", "L", "D", "F", "I")], [
-            (15.501854727741451, 8.949999999999998), (-17.4114140640881, 56.92997389443104),
-            (0.4885176709285508, 24.547996748466907), (-7.494012767245017, 39.952420520872636),
-            (-7.154699166472602, -49.51341219633503), (-11.525840533340723, -76.37415946665928)])
-        self.assertClose([info[n] for n in ("rin_m", "rout_m", "rin_s", "rout_s", "gap", "sweep", "layers_behind")],
-                         [35.375, 72.375, 24.170987392993815, 58.170987392993815, -4.5459873929938155, 39.588, 7])
-        self.assertEqual((info["lay"]["h2"], info["lay"]["i1"]), ("B7", "B7"))
-        shafts = {p["n"]: (p["lo"], p["hi"], p["r"]) for p in m.parts if p["k"] == "shaft"}
-        self.assertEqual((shafts["arbor b"], shafts["arbor H"], shafts["arbor I"]), ((-1, 4, 2.5), (-7, -6, 1.25), (-8, -7, 1.25)))
+        self.assertEqual((info["pos"]["G"], info["pos"]["Q"][0]), ((0.0, -62.0), 12.0))
+        self.assertAlmostEqual(layout.dist(info["pos"]["G"], info["pos"]["I"]), 12.0, delta=1e-9)
+        self.assertLess(info["gap"], 0)                    # and the two dials' scales overlap
+        self.assertEqual(layout.BACK["yG"], 79.5)          # the design's own lengths are as they were
 
     def test_arbor_and_clearance(self):
         layout.set_modules(FLOOR)
-        m = layout.build_back(BACK_A, HUB, CLEAR)
+        m = layout.build_back(HUB, CLEAR, CROWDED)
         self.assertEqual((m.r_shaft, m.cl), (HUB, CLEAR))
-        self.assertEqual(len(m.collisions()), 24)
-        self.assertAlmostEqual(m.penalty(), 307.67475000387924, delta=1e-9)
-        self.assertAlmostEqual(m.pen_extra, 32.34793247690618, delta=1e-9)
-        self.assertAlmostEqual(m.soft, 83.22930362604977, delta=1e-9)
+        self.assertEqual(len(m.collisions()), 4)
+        self.assertAlmostEqual(m.penalty(), 14.75595898791325, delta=1e-9)
 
     def test_out_of_reach(self):
-        # the Metonic dial too far up for the train to reach it: the miss is charged, 20 per mm
-        m = layout.build_back(BACK_A[:1] + [200.0] + BACK_A[2:])
-        self.assertAlmostEqual(m.pen_extra, 3338.9889633339476, delta=1e-9)
-        self.assertAlmostEqual(m.penalty(), 3348.4968970650343, delta=1e-9)
-        self.assertAlmostEqual(m.soft, 25.715592827524976, delta=1e-9)
-        self.assertClose(m.info["pos"]["M"], (7.102679699938232, 112.46421924953087))
-        miss = layout.dist(m.info["pos"]["E"], m.info["pos"]["N"]) - layout.cd("m3", "e3") - layout.cd("m2", "n1")
-        self.assertAlmostEqual(miss, 115.81402432911512, delta=1e-9)
-        self.assertGreater(m.pen_extra, 20 * miss)             # and the trains that hang on that one miss too
+        # the eclipse dial too far down for f to reach it, q and i too far out for p and h: each miss is charged, 20 per mm
+        m = layout.build_back(facts={"yG": 200.0, "nq": 60.0, "gi": 60.0})
+        self.assertEqual(m.collisions(), [])
+        pos = m.info["pos"]
+        misses = [layout.dist(pos["E"], pos["G"]) - layout.cd("e4", "f1") - layout.cd("f2", "g1"),
+                  60.0 - layout.cd("n3", "p1") - layout.cd("p2", "q1"), 60.0 - layout.cd("g2", "h1") - layout.cd("h2", "i1")]
+        self.assertTrue(all(miss > 0 for miss in misses))
+        self.assertAlmostEqual(m.pen_extra, 20 * sum(misses), delta=1e-9)
+        self.assertAlmostEqual(m.penalty(), 3181.2257959462568, delta=1e-9)
+        # an arrangement that cannot be built says so: m cannot reach the centre line from an e that far to the side
+        with mock.patch.dict(layout.MOD, {"e1": 5.0, "b3": 5.0}):
+            m = layout.build_back()
+        self.assertGreater(abs(m.info["pos"]["E"][0]), layout.cd("m3", "e3"))
+        self.assertGreater(m.pen_extra, 0)
 
 
 class TestBuildFront(LayoutTestCase):
@@ -758,10 +831,6 @@ class TestSearch(LayoutTestCase):
         self.assertEqual(layout.search(build, bounds, iters, seed), best)
         return best
 
-    def test_back(self):
-        best = self.check_search(layout.build_back, layout.BACK_BOUNDS, 300, 3)
-        self.assertNotEqual(layout.search(layout.build_back, layout.BACK_BOUNDS, 300, 4), best)
-
     def test_front(self):
         self.check_search(layout.build_front, layout.FRONT_BOUNDS, 300, 3)
 
@@ -924,8 +993,7 @@ class TestDraw(LayoutTestCase):
         self.frames = [e for e in self.root.findall(SVG + "rect") if e.get("class") == "frame"]
         # the printed mm that each panel shows
         bi = self.back.info
-        self.W = max(bi["rout_m"], bi["rout_s"]) + 6
-        self.top, self.bottom = bi["pos"]["N"][1] + bi["rout_m"] + 6, bi["pos"]["G"][1] - bi["rout_s"] - 6
+        self.W, self.bottom, self.top = bi["plate"]
         R = (65.0 + 9) * K
         self.views = [(-self.W * K - 15, self.W * K + 15, self.bottom * K - 15, self.top * K + 15), (-R, R, -R, R), (-R, R, -R, R)]
 
@@ -969,7 +1037,7 @@ class TestDraw(LayoutTestCase):
     def test_panels(self):
         self.assertEqual((len(self.groups), len(self.frames)), (3, 3))
         titles = [e for e in self.root if e.get("class") == "title"]
-        self.assertEqual([t[0].text for t in titles], ["Behind b1, seen from the front (dotted red: back dials)",
+        self.assertEqual([t[0].text for t in titles], ["Behind b1, seen from the front (dotted red: the grooves' ends and the small dials)",
                                                        "On b1, up to the Strap (Moon, nodes, Mercury, Venus)",
                                                        "On the Circular Plate (Sun, Mars, Jupiter, Saturn)"])
         right = 0.0
@@ -1061,7 +1129,7 @@ class TestDraw(LayoutTestCase):
         N, G = bi["pos"]["N"], bi["pos"]["G"]
         dials = self.shapes(0, "dial")
         expected = ([(N, bi["rin_m"]), (N, bi["rout_m"]), (G, bi["rin_s"]), (G, bi["rout_s"])] +
-                    [(bi["pos"][n], 9) for n in ("O", "Q", "I")])
+                    [(bi["pos"][n], 7.5) for n in ("O", "Q", "I")])
         self.assertEqual(len(dials), 7)
         for c, (center, r) in zip(dials, expected):
             self.assertCircle(0, c, (center[0] * K, center[1] * K), r * K)
@@ -1125,11 +1193,11 @@ class TestDraw(LayoutTestCase):
         across = [(int(e[0].text), float(e.get("x"))) for e in numbers if e.get("text-anchor") == "middle"]
         up = [(int(e[0].text), float(e.get("y"))) for e in numbers if e.get("text-anchor") == "end"]
         self.assertEqual([v for v, _ in across], [-150, -100, -50, 0, 50, 100, 150] + [-100, -50, 0, 50, 100] * 2)
-        self.assertEqual([v for v, _ in up], list(range(-250, 251, 50)) + [-100, -50, 0, 50, 100] * 2)
+        self.assertEqual([v for v, _ in up], list(range(-300, 251, 50)) + [-100, -50, 0, 50, 100] * 2)
         for n, (v, x) in enumerate(across):
             self.assertAlmostEqual(x, self.at(0 if n < 7 else 1 if n < 12 else 2, (v, 0))[0], delta=0.02)
         for n, (v, y) in enumerate(up):
-            self.assertAlmostEqual(y, self.at(0 if n < 11 else 1 if n < 16 else 2, (0, v))[1], delta=0.02)
+            self.assertAlmostEqual(y, self.at(0 if n < 12 else 1 if n < 17 else 2, (0, v))[1], delta=0.02)
 
     def test_scale(self):
         # at another size the picture fills the same frames, and the caption says so
@@ -1195,36 +1263,30 @@ class TestMain(LayoutTestCase):
         return out.getvalue()
 
     def test_design(self):
-        # With the search standing aside, the program writes the committed design again. (The search itself does not
-        # give the same result on every machine, which is why the committed files must never be written over.)
+        # Run with no arguments but the folder, the program writes the committed design again: there is no search
         before = (committed("layout.csv"), committed("layout_meta.json"))
-        with tempfile.TemporaryDirectory() as tmp, \
-             mock.patch.object(layout, "search", side_effect=[DESIGN_BACK, DESIGN_FRONT]) as search:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(layout, "search") as search:
             stdout = self.run_main(["--out", tmp])
             self.assertEqual(sorted(os.listdir(tmp)), ["layout.csv", "layout.svg", "layout_meta.json"])
             with open(os.path.join(tmp, "layout_meta.json"), encoding="utf-8") as f:
-                meta = json.load(f)
+                meta_text = f.read()
             with open(os.path.join(tmp, "layout.csv"), encoding="utf-8", newline="") as f:
                 table = f.read()
             root = ElementTree.parse(os.path.join(tmp, "layout.svg")).getroot()
         self.assertEqual(stdout, STDOUT_DESIGN)
-        self.assertClose(meta, json.loads(before[1]))
-        self.assertSameTable(table)
+        self.assertEqual(search.call_args_list, [])
+        self.assertEqual((table, meta_text), before)
         self.assertEqual(len(root.findall(f"{SVG}g/{SVG}circle[@class='gear']")), 64)
-        # the search was asked for both halves with the default effort and seed, at the printed arbor size and clearance
-        self.assertEqual([c.args[1:] for c in search.call_args_list], [(layout.BACK_BOUNDS, 40000, 3), (layout.FRONT_BOUNDS, 40000, 3)])
-        for (build, *_), x, parts in zip((c.args for c in search.call_args_list), (DESIGN_BACK, DESIGN_FRONT), (48, 82)):
-            m = build(x)
-            self.assertEqual((m.r_shaft, m.cl, len(m.parts), m.penalty()), (HUB, CLEAR, parts, 0.0))
         # the modules stay as main set them; the arbor radius and clearance of the module are not touched
         self.assertEqual(layout.MOD["b2"], FLOOR)
         self.assertEqual((layout.SHAFT, layout.CL), (1.25, 0.4))
         self.assertEqual((committed("layout.csv"), committed("layout_meta.json")), before)
 
     def test_conflicts(self):
-        argv = ["--scale", "2.5", "--min-module", "1.1", "--hub", "4", "--bed", "200", "--layer", "6", "--iters", "7", "--seed", "9"]
+        argv = ["--scale", "2.5", "--min-module", "1.1", "--hub", "4", "--bed", "200", "--layer", "6", "--search", "--iters", "7",
+                "--seed", "9"]
         with tempfile.TemporaryDirectory() as tmp, \
-             mock.patch.object(layout, "search", side_effect=[BACK_A, FRONT_A]) as search, \
+             mock.patch.object(layout, "search", return_value=FRONT_A) as search, \
              mock.patch.object(layout, "draw") as draw:
             stdout = self.run_main(argv + ["--out", tmp])
             self.assertEqual(sorted(os.listdir(tmp)), ["layout.csv", "layout_meta.json"])
@@ -1235,23 +1297,30 @@ class TestMain(LayoutTestCase):
             (back, front, k, path), = (c.args for c in draw.call_args_list)
             self.assertEqual((k, path), (2.5, os.path.join(tmp, "layout.svg")))
         self.assertEqual(stdout, STDOUT_CONFLICTS)
-        self.assertEqual([c.args[1:] for c in search.call_args_list], [(layout.BACK_BOUNDS, 7, 9), (layout.FRONT_BOUNDS, 7, 9)])
+        # the search was asked for the front alone, with the effort and seed given, at the printed arbor size and clearance
+        (build, *rest), = (c.args for c in search.call_args_list)
+        self.assertEqual(rest, [layout.FRONT_BOUNDS, 7, 9])
+        m = build(FRONT_A)
+        self.assertEqual((m.r_shaft, m.cl, len(m.parts)), (1.6, 0.3, 84))
         self.assertEqual((back.r_shaft, back.cl, front.r_shaft, front.cl), (1.6, 0.3, 1.6, 0.3))
-        self.assertEqual((len(back.collisions()), len(front.collisions())), (23, 26))
+        self.assertEqual((len(back.collisions()), len(front.collisions())), (0, 26))
         self.assertEqual((layout.MOD["b2"], layout.MOD["h2"]), (0.4814285714285715, 1.1 / 2.5))       # a floor of 0.44 mm
         meta = json.loads(text)
         self.assertTrue(text.startswith('{\n "scale": 2.5,\n "min_module": 1.1,\n "hub": 4.0,\n "bed": 200.0,\n "layer_pitch": 6.0,\n'
                                         ' "back": {\n'))
         self.assertEqual(list(meta), ["scale", "min_module", "hub", "bed", "layer_pitch", "back", "front", "back_layers", "dials",
-                                      "cp_train_layers", "strap_direction_deg", "pillars", "spokes_deg", "k_axis_radius"])
+                                      "dial_start_deg", "subdial_radius", "back_plate", "cp_train_layers", "strap_direction_deg",
+                                      "pillars", "spokes_deg", "k_axis_radius"])
         self.assertEqual(meta["back"], {n: [p[0] * 2.5, p[1] * 2.5] for n, p in back.info["pos"].items()})
         self.assertEqual(meta["front"], {n: [p[0] * 2.5, p[1] * 2.5] for n, p in front.info["pos"].items()})
-        self.assertClose(meta["back"]["C"], [-10.658897248434041, 60.449610182217214])
-        self.assertClose(meta["back"]["N"], [0.0, 150.0])
+        self.assertClose(meta["back"]["C"], [-14.849684355969611, -59.55883088394841])
+        self.assertClose(meta["back"]["N"], [0.0, 160.15317277552975])
         self.assertEqual(meta["back_layers"]["h2"], "B7")
         self.assertEqual(meta["dials"], {"metonic": [back.info["rin_m"] * 2.5, back.info["rout_m"] * 2.5],
                                          "saros": [back.info["rin_s"] * 2.5, back.info["rout_s"] * 2.5]})
-        self.assertClose(meta["dials"]["metonic"], [91.85, 184.35], delta=1e-9)
+        self.assertClose(meta["dials"]["metonic"], [81.625, 174.125], delta=1e-9)
+        self.assertEqual(meta["dial_start_deg"], {"metonic": 270.0, "saros": 90.0})
+        self.assertClose([meta["subdial_radius"], *meta["back_plate"]], [18.75, 213.75, -413.125, 374.52817277552975], delta=1e-9)
         self.assertEqual((meta["cp_train_layers"], meta["strap_direction_deg"]), ({"Mars": "c1", "Jupiter": "c1", "Saturn": "c1"}, -41.0))
         self.assertEqual([p[0] for p in meta["pillars"]], ["short pillar"] * 4 + ["long pillar"] * 4)
         self.assertEqual(meta["spokes_deg"], {"A": 60.0, "B": -30.0, "C": -120.0, "D": 150.0})
@@ -1262,6 +1331,15 @@ class TestMain(LayoutTestCase):
                                    "tip_radius_printed_mm": "162.562", "x_printed_mm": "0.000", "y_printed_mm": "0.000",
                                    "source": "surviving (Table S8)"})
 
+    def test_dials_overlap(self):
+        # With a wider Metonic spiral nothing collides, but the two dials' scales would run into each other: not a design
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(layout.BACK, {"pitch_m": 8.0}):
+            stdout = self.run_main(["--out", tmp])
+        expected = STDOUT_DESIGN.replace("Metonic groove radius 33.0-70.0, Saros 34.4-67.2; gap between the dials' scales 1.2",
+                                         "Metonic groove radius 32.6-72.6, Saros 34.4-67.2; gap between the dials' scales -1.3")
+        self.assertEqual(stdout, expected.replace("RESULT: no collisions", "RESULT: UNRESOLVED CONFLICTS"))
+        self.assertEqual(stdout.count("collisions: 0;"), 2)
+
     def test_search_into_current_folder(self):
         # the real search, kept short; with no --out the files go to the current folder, here a temporary one
         cwd = os.getcwd()
@@ -1269,7 +1347,7 @@ class TestMain(LayoutTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             os.chdir(tmp)
             self.assertEqual(os.path.realpath(os.getcwd()), os.path.realpath(tmp))
-            stdout = self.run_main(["--iters", "60", "--seed", "5"])
+            stdout = self.run_main(["--search", "--iters", "60", "--seed", "5"])
             self.assertEqual(sorted(os.listdir(tmp)), ["layout.csv", "layout.svg", "layout_meta.json"])
             with open("layout_meta.json", encoding="utf-8") as f:
                 meta = json.load(f)
@@ -1279,20 +1357,19 @@ class TestMain(LayoutTestCase):
             os.chdir(cwd)
         self.assertEqual({n: meta[n] for n in ("scale", "min_module", "hub", "bed", "layer_pitch")},
                          {"scale": 1.85, "min_module": 0.92, "hub": 3.6, "bed": 250.0, "layer_pitch": 5.0})
-        # the same search again gives the layout that was written
-        xb = layout.search(lambda x: layout.build_back(x, HUB, CLEAR), layout.BACK_BOUNDS, 60, 5)
+        # the same search again gives the layout that was written; the back is the design's, whatever the search finds
         xf = layout.search(lambda x: layout.build_front(x, HUB, CLEAR), layout.FRONT_BOUNDS, 60, 5)
-        back, front = layout.build_back(xb, HUB, CLEAR), layout.build_front(xf, HUB, CLEAR)
-        self.assertEqual(meta["back"], {n: [p[0] * K, p[1] * K] for n, p in back.info["pos"].items()})
+        back, front = layout.build_back(HUB, CLEAR), layout.build_front(xf, HUB, CLEAR)
+        self.assertNotEqual(xf, DESIGN_FRONT)
+        self.assertEqual(meta["back"], json.loads(committed("layout_meta.json"))["back"])
         self.assertEqual(meta["front"], {n: [p[0] * K, p[1] * K] for n, p in front.info["pos"].items()})
-        self.assertIn(f"back variables:  { {n: round(v, 1) for n, v in zip(layout.BACK_VARS, xb)} }\n", stdout)
         self.assertIn(f"front variables: { {n: round(v, 1) for n, v in zip(layout.FRONT_VARS, xf)} }\n", stdout)
-        self.assertIn(f"parts checked: 48; collisions: {len(back.collisions())}; closure or boundary error: {back.pen_extra / 20:.3f} mm\n",
-                      stdout)
+        self.assertIn("parts checked: 48; collisions: 0; closure or boundary error: 0.000 mm\n", stdout)
         self.assertIn("\nWrote layout.csv (64 gears placed), layout_meta.json, layout.svg\n", stdout)
         self.assertIn("; bed 250 mm: all gears fit\n", stdout)
         # sixty steps are far too few to clear a layout
-        self.assertGreater(len(back.collisions()) + len(front.collisions()), 0)
+        self.assertEqual(back.collisions(), [])
+        self.assertGreater(len(front.collisions()), 0)
         self.assertTrue(stdout.endswith("RESULT: UNRESOLVED CONFLICTS\n"))
         self.assertEqual([r["gear"] for r in rows], BACK_GEARS + STRAP_GEARS + CP_GEARS)
         self.assertEqual([float(r["x_printed_mm"]) for r in rows[:32]],

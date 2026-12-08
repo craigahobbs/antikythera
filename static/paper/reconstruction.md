@@ -1,7 +1,7 @@
 # Reconstruction Record
 
 [Back to the paper](#url=antikythera.md) · [The inscriptions, restored](#url=inscriptions.md) ·
-[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.4.zip)
+[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.5.zip)
 
 This page lists every inference and every conjecture in the project, with the evidence for each
 and the way each could be shown wrong. It is written for historians of science and of technology
@@ -35,7 +35,7 @@ published translations, not an independent reading of the Greek.
 
 | Source | Taken from it |
 |---|---|
-| Price 1974 (*Gears from the Greeks*) | Where the surviving axles stand on the main fragment. Used only to check the design (section 7) |
+| Price 1974 (*Gears from the Greeks*) | Where the surviving axles stand on the main fragment. Used to check the design and, since release 0.5 of the parts, to place the gears behind the main wheel (section 7) |
 | Freeth and others 2006 (*Nature* 444) and its Supplementary Information | Gear scheme behind the main wheel; lunar pin-and-slot on the e3 turntable; eclipse dial; the measured radii of the surviving gears |
 | Freeth, Jones, Steele, Bitsakis 2008 (*Nature* 454) | Calendar spiral, month names, games dial, hour dial |
 | Carman and Evans 2014; Freeth 2014 (*PLoS ONE* 9) | Eclipse dial structure; start of the eclipse cycle in 205 BC |
@@ -342,16 +342,23 @@ None of the following is a historical claim.
 - A layer spacing of 5 mm. That is 2.7 mm at the original's size, where the 2021 model has
   about 1.7 mm (nine layers in 15.0 mm), so the machine is deeper in proportion than the
   original.
-- Where the axles stand behind the main wheel was chosen by the layout program, which was
-  given the distances between meshing gears and not the positions seen in the fragments. The
-  result is not the original's arrangement, and neither is the order of some gears in depth.
-  Both are set out under Agreement with the Published Measurements in section 7.
+- Where the axles stand behind the main wheel follows the published arrangement, which is
+  compared with the design under Agreement with the Published Measurements in section 7. Three
+  things there are this design's choice. The lost 76-year dial is put 25 mm from the calendar
+  dial's center, the mirror image of the games dial's measured distance. The hour dial's place
+  is read off a published drawing, not a measurement. And the order of the gears from front to
+  back differs from the published diagram in four places.
+- The axle of the hour dial is a 2 mm steel pin where the other axles are 3 mm, because in the
+  printed machine the teeth of d2 pass 2.3 mm from its center.
 - Positions of the 32 proposed gears on the main wheel were chosen by the layout program to
   avoid collisions, within the published arrangement of four spokes, a strap and a circular
   plate, which the design follows.
 - The two spiral dials are even spirals; the original's were drawn as half circles about two
-  centers. Their sizes follow from the room the small dials inside them need, not from the
-  fragments.
+  centers. They are smaller than the original's, the calendar spiral by about 5 mm in radius
+  and the eclipse spiral by about 8 mm. On the original the two scales overlap where the dials
+  face each other. A printed plate cannot carry two scales in one place, so the design ends
+  each scale at the line between the dials. The three small dials have a radius of 7.5 mm so
+  that each fits inside the first turn of its spiral.
 - In the browser model, dials are set to a date from mean elements, and the gears are then
   driven only by exact ratios.
 - The printed machine is an open frame: a main plate, a back plate with the two spiral dials
@@ -371,8 +378,8 @@ None of the following is a historical claim.
 - Dial lettering is simplified: numbers and English names. The eclipse dial marks the 49
   eclipse months of T9 with Σ and Η and leaves out the hours and index letters.
 
-Release 0.4 of the printable parts is the whole machine: 172 different parts, 235 pieces, with
-48 steel pins and 100 screws. Nothing has been printed. What the computer checked is listed
+Release 0.5 of the printable parts is the whole machine: 174 different parts, 239 pieces, with
+48 steel pins and 102 screws. Nothing has been printed. What the computer checked is listed
 under Fit in Space in section 7.
 
 
@@ -577,7 +584,7 @@ The thresholds are the simulator's own and are stated in its source.
 ### Fit in Space
 
 The layout program finds no collision among the 69 gears, their axles, the eight pillars and the
-swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 309 mm
+swept paths of the followers, at 1.85 times original size. The back plate comes out 171 by 318 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference, and confirms that the axles of each pair stand the distance apart that
 their teeth need and that each pair always has a tooth in mesh (a contact ratio of 1.45 to 1.76).
@@ -585,15 +592,15 @@ Since release 0.4 it repeats the sweep with the gears as a printer might make th
 surface 0.075 mm too fat and the two axles 0.1 mm too close, and they still clear. Each tooth is
 0.2 mm thinner than a perfect fit to allow that.
 
-Since release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
-48 steel pins, and puts them together as a machine that moves the way the gear trains require,
+Since release 0.2 the parts generator also builds every part as a solid, now 236 printed pieces
+and 48 steel pins, and puts them together as a machine that moves the way the gear trains require,
 each gear turned to the exact angle its teeth demand. It moves that machine to 120 positions
 spread over 76 years and, in every one, tests each piece against every piece that moves
 against it, looking for two that occupy the same space. It finds none.
 The test was itself tested: a gear turned half a tooth out of place, and posts put where a
 wheel passes, were both reported. Since then the checks are tested every time the programs
 change: faults are planted in a copy of the design (an axle moved, teeth too fat or too thin, a
-hole too wide, a wrong gear ratio, a print bed too small) and each must be reported. The generator also confirms that every axle of the assembled
+hole too wide, a wrong gear ratio, a print bed too small, a dial too large for its place) and each must be reported. The generator also confirms that every axle of the assembled
 machine turns at the rate in the gear table, and that every gear is stopped from sliding along
 its axle, apart from the few gears that push onto their sleeves and stay by friction. The two bevel gears of the
 Moon-phase ball have simplified teeth and are left out of the collision test.
@@ -607,7 +614,10 @@ measurement. Nothing has been printed.
 ### Agreement with the Published Measurements
 
 In December 2026 the design was compared, part by part, with what has been published about the
-fragments. The design's numbers below are taken from the layout files and divided by the scale of
+fragments. The comparison found that the gears behind the main wheel had been arranged by a
+search and did not stand where the fragments have them (section 9, entry 18). Release 0.5 of the
+parts rebuilt that half of the machine from the published arrangement, and what follows compares
+the rebuilt design. The design's numbers below are taken from the layout files and divided by the scale of
 1.85, so everything is in millimeters at the original's size. Each published number was read in
 the source named, not recalled. "Seen from the back" and "seen from the front" matter here: the
 dials are described from the back, the gears mostly from the front.
@@ -624,10 +634,13 @@ dials are described from the back, the gears mostly from the front.
   Mercury's and Venus's circles 36.0 and 27.8 mm from the center. The three axle holes on the
   spokes are within 1 mm of the published ones (32.0 against 31.6, 24.7 against 25.6, 27.6
   against 27.0).
-- The two back dials and the main axle are on one vertical line, and the small hour dial is on
-  the published side of the eclipse dial.
+- Behind the main wheel the axles stand as published, within the limits set out below: the
+  same axles on the center line, the same trains on the same sides, the small dials on their
+  published sides, and the gears of the eclipse train in the original's order from front to
+  back.
 - The calendar spiral's turns are 7.4 mm apart, against a measured 7.3 to 7.5. The eclipse
-  spiral's are 8.5 mm apart, against 8.2 ± 0.5.
+  spiral's are 8.2 mm apart, the value the edition adopts (8.2 ± 0.5). Both spirals start where
+  the original's do.
 
 **Gear sizes.** The layout gives every set of meshing gears one tooth size, taken from the
 measured radii, and then holds every tooth size to what a 0.2 mm nozzle can print (M8). The
@@ -650,71 +663,93 @@ meshing axles grow with them:
 | l and m | 37.1 | 37.1 |
 | n and o | 24.4 (25.0 ± 1 measured) | 29.1 |
 
-**Where the axles stand.** This is the largest difference. The layout program was given the
-distances above and told to keep the two back dials on the center line. Everything else about
-the arrangement behind the main wheel it found by a search for any arrangement without
-collisions. It was not given the positions seen in the fragments, and it did not find them.
+**Where the axles stand.** The layout program no longer searches for this half of the machine.
+It is given a short list of facts from the sources and builds the rest from the distances
+between meshing gears. The facts are: g, b, m and n on the vertical center line; g 79.5 mm
+below b; b, c and d in one line, 14 degrees left of straight down seen from the front; on which
+side of its neighbors each of e, l, f and h stands; the games dial level with n on its published
+side, and the lost 76-year dial opposite it; and the hour dial's place beside g. Everything
+else in the table is a result, and can be compared with what was published.
 
 | What | Published | Design |
 |---|---|---|
-| Axles on the vertical center line | g, b, m and n (Wright 2005, p. 9; the 2016 general preface, Fig. 1.5) | g, b and n; m is 12.8 mm to one side |
-| b to g | 79.5 (2016 general preface, p. 26); 78.0 (Price, p. 15) | 83.1 |
-| b to m | 47 (2016 general preface, p. 26) | 58.4 |
-| b to n | 65, partly inferred (the same); 63.0 (Price, p. 15) | 69.1 |
-| g to n, the two dial centers | 145.5 ± 2 (the same, p. 27); 150 in the 2008 model | 152.2 |
-| Games dial (axle o) | Level with n, on its right seen from the back (2016 edition: general preface, p. 26; back dials, p. 142) | Level with n, on its left seen from the back |
-| 76-year dial (axle q, lost) | Conjectured on the left seen from the back (the same) | On the right |
-| Hour dial (axle i) | Right of g seen from the back (the same), "slightly above" it (Price, p. 45) | Right of g, 7 mm below it |
-| c and d | Nearly in line with b, along a line "about 14° to the left of the central axis" (Price, pp. 30, 42) | c is 58 degrees and d 25 degrees to the left of straight down, seen from the front |
-| e | Under the main wheel's spoke "in the four o'clock position", seen from the front (Price, p. 32) | Between three and four o'clock, 16 degrees below level |
-| l | Right of center seen from the front; b, l and m make "a right angle" (Price, p. 36) | Left of center; the angle is 138 degrees |
-| f | Beside g and "slightly above it", on the other side from i (Price, p. 45) | 20 mm above g, on the same side as i |
+| Axles on the vertical center line | g, b, m and n (Wright 2005, p. 9; the 2016 general preface, Fig. 1.5) | g, b, m and n (given) |
+| b to g | 79.5 (2016 general preface, p. 26); 78.0 (Price, p. 15) | 79.5 (given) |
+| b to m | 47 (2016 general preface, p. 26) | 49.5 |
+| b to n | 65, partly inferred (the same); 63.0 (Price, p. 15) | 67.2 |
+| g to n, the two dial centers | 145.5 ± 2 (the same, p. 27); 150 in the 2008 model | 146.7 |
+| Games dial (axle o) | Level with n, on its right seen from the back (2016 edition: general preface, p. 26; back dials, p. 142); 25.0 ± 1 from n | Level with n, on its right seen from the back (given); 29.1 from n |
+| 76-year dial (axle q, lost) | Conjectured on the left seen from the back (the same); drawn about 21 from n in the 2008 Supplementary Notes, Fig. 15 | On the left, 25.0 from n (this design's choice) |
+| Hour dial (axle i) | Right of g seen from the back (2016 edition, the same), "slightly above" it (Price, p. 45); drawn about 26.6 from g and 17 degrees above level in the 2008 Supplementary Notes, Fig. 25 | As drawn in 2008 (given) |
+| c and d | Nearly in line with b, along a line "about 14° to the left of the central axis" (Price, pp. 30, 42) | In line with b, 14 degrees left of straight down, seen from the front (given) |
+| e | Under the main wheel's spoke "in the four o'clock position", seen from the front (Price, p. 32) | 38 degrees below level, 8 degrees past four o'clock |
+| l | Right of center seen from the front; b, l and m make "a right angle" (Price, p. 36) | Right of center; the angle is 103 degrees |
+| f | Beside g and "slightly above it", on the other side from i (Price, p. 45) | 21.7 from g and 6 mm above it, on the other side from i |
 
-The games dial and the 76-year dial have changed places, and the trains to the left and right
-of the main axle are not where the main fragment has them. No published source read for this
-check gives measured positions for c, d, e, f, h, i or l from the X-ray data; Price's
-descriptions and plan are the published record used here, and they predate the X-ray work.
-Efstathiou and others (*Mechanism and Machine Theory* 52, 2012) report distances between axles
-measured on the X-ray data. That paper could not be read for this check, and its numbers would
-supersede Price's.
+The two numbers taken from the 2008 drawings were measured on the printed figures by this
+project. They are a draftsman's placing of the dials, not a measurement of the fragments, and
+they are used because nothing better was found.
 
-The published arrangement can be built. With the design's own gear sizes, putting b, c and d in
-line 14 degrees left of the center line, m and n on the center line, g at 79.5 mm and the small
-dials on their published sides fixes every surviving axle, and the layout program's collision
-test passes, provided the last pair of gears (h2 and i1) sits next to the back plate, where the
-original has it. Rebuilding the printable design that way is the next piece of work.
+Where a result differs from the published value, the cause is the size of the gears. The
+distance from b to m is the sum of two meshes, and the gears in them are larger than scale, so m
+and n stand 2.5 and 2.2 mm too high. The games dial is 4 mm too far from n because its gear o1
+is 19 percent oversize. The direction of e follows from three distances; with the published
+radii it would be 35 degrees below level, so most of the 8 degrees is the looseness of "four
+o'clock" and the rest is the oversize gears. The distance between the two dial centers, which
+was 152.2 in release 0.4, is now within the edition's error.
+
+Price's plans of the gearing (his Figs. 29 to 31) carry no dimensions. Read off them by this
+project, his axles are all within 6 mm of the design's, and six of the eleven within 3. That is
+a rough check and no more.
+
+No published source read for this check gives measured positions for c, d, e, f, h, i or l
+from the X-ray data; Price's descriptions and plans are the published record used here, and
+they predate the X-ray work. Efstathiou and others (*Mechanism and Machine Theory* 52, 2012)
+report distances between axles measured on the X-ray data. That paper could not be read for
+this check, and its numbers would supersede Price's.
 
 **Order in depth.** Gears on one axle are numbered from the front in the published scheme, and
 Price observed that on axles g and h the smaller gear is the one nearer the back dial. The
-design keeps that order except in three places. It puts h2 and i1 in the first layer behind the
-main plate, in front of h1, not last. It puts e4 in front of e3, where the published diagrams
-have it behind, level with the gears of the Moon's pin and slot. And it puts the games dial's
-gear o1 in the second layer, where the published diagrams have it in the fourth or fifth. The published diagrams
-are schematic, so only the first of these is certainly against the fragments.
+design has g1, then g2 with h1, then h2 with i1 next to the back plate, in seven layers behind
+the main plate, as in Fig. S20 of the 2021 Supplementary Information. It differs from that
+figure in four places. It puts e4 and f1 in the third layer, in front of e3 and m3 in the
+fourth, where the figure has them the other way round. It puts the games dial's gears, n2 and
+o1, in the second layer, where the figure has them in the fifth. The gears of the lost 76-year
+train are one layer farther back than drawn. And the gears of the Moon's pin and slot fill the
+fifth and sixth layers, not the fourth and fifth. The figure is a schematic, so none of these
+is certainly against the fragments.
 
 **Dials and plates.**
 
 | What | Published | Design |
 |---|---|---|
-| Calendar spiral, start | Inside, at the bottom (2008 Supplementary Notes, p. 9) | Inside, at the top in the printed parts and at the side in the browser model |
-| Eclipse spiral, start | Inside, at the top (2008 Supplementary Notes, Fig. 25) | Inside, at the top in the printed parts and at the side in the browser model |
+| Calendar spiral, start | Inside, at the bottom (2008 Supplementary Notes, p. 9) | Inside, at the bottom, in the parts and in the browser model |
+| Eclipse spiral, start | Inside, at the top (2008 Supplementary Notes, Fig. 25) | Inside, at the top, in both |
 | Shape of both spirals | Half circles about two centers, 3.7 mm apart on the calendar dial and 3 to 4.5 mm on the eclipse dial (Anastasiou and others 2014) | Even spirals |
-| Calendar spiral, pointer's slot | Radius 43 to 73 on the right-hand side (2016 general preface, Table 1.1) | Groove from 40.3 to 77.3 |
-| Eclipse spiral, pointer's slot | Outer radius 73 ± 2 (the same, p. 29) | Groove from 30.8 to 64.8 |
-| Back plate | 171 wide, 313 to 316 tall (the same, p. 32) | 167 by 309 |
+| Calendar spiral, pointer's slot | Radii 73, 65, 58, 51 and 43 on the right-hand side seen from the back (2016 general preface, Table 1.1) | 68.2, 60.8, 53.4, 46.0 and 38.6 on that side; the groove runs from 33.0 to 70.0 |
+| Eclipse spiral, pointer's slot | Radii 69, 60.7 and 52.7 on the right-hand side, and 73 ± 2 at its largest, on the left (the same, pp. 28-29) | 61.1, 52.9 and 44.7 on the right and 65.2 at its largest on the left; the groove runs from 34.4 to 67.2 |
+| Where the two spirals face each other | The outer slots' radii add up to 146 ± 3, against 145.5 ± 2 between the centers: "Within the errors, the slots would indeed intersect" (the same, p. 32) | The ends of the two grooves are 9.4 apart, and the scales outside them share an edge |
+| Small dials | No size found in any source read; drawn with a radius of about 12 (games, 76-year) and 13 (hour) in the 2008 Supplementary Notes, Figs. 15 and 25 | Radius 7.5 |
+| Back plate | 171 wide, 313 to 316 tall (the same, p. 32) | 171 by 318 |
 | Zodiac scale on the front | Radius 66 to 73, with the day ring outside it to 81 (2016 edition, front dial, p. 74) | Radius 52 to 60, day ring to 66 |
 | Main wheel to strap | 15.0 (2021) | 35.1, from the 5 mm layers |
 | Moon's pin and slot | Axles 1.1 apart, pin at 9.6 (2006, Fig. 6) or 9.9 (Voulgaris and others 2022) | 1.1 and 10.0 |
 
-The eclipse spiral is smaller than the original's because the design's hour dial sits closer
-to its center than the original's did. The front dial is smaller so that its pointers stay
-short. The sizes of the three small dials are this project's; no source read gives them.
+Both spirals are smaller than the original's, the calendar spiral by about 5 mm in radius and
+the eclipse spiral by about 8. On the original the scale lies outside the slot, and the scales
+of the two dials overlap where the dials face each other. The design does not engrave one scale
+over another: it sizes the spirals so that the two scales meet along the line between the dials,
+and that is the whole of the difference. The small dials are smaller than drawn in 2008 so that
+each fits inside the first turn of its smaller spiral. The front dial is smaller so that its
+pointers stay short.
 
 **What this does and does not affect.** Every ratio, every pointer's rate and every reading on
-the dials depends on tooth counts alone, and those are the published ones. The differences are
-in where the gears stand and how large some of them are. Someone who builds the printed machine
-gets the mechanism's working, not a likeness of the original's back gearing, and the papers now
-say so.
+the dials depends on tooth counts alone, and those are the published ones. The differences that
+remain are in how large some gears and dials are, in a few millimeters of position that follow
+from those sizes, and in the depth of the machine. Someone who builds the printed machine gets
+the original's back gearing as far as it has been published, at these sizes, and not a
+measured copy: the positions beside the main axle rest on Price's descriptions, one small dial
+is lost, and nothing has been printed.
 
 ### The Browser Model
 
@@ -880,6 +915,21 @@ during the project.
 22. **Gear count of the 2021 model.** M2 said the published front gearing has 32 gears. That
    is this project's count of the gears it lists for it. The paper says 34 in front of the
    main wheel.
+23. **The back gearing rebuilt (parts release 0.5).** This corrects what entry 18 reported. The
+   layout program no longer searches for the gears behind the main wheel. It builds them from
+   the published arrangement, and the parts, the browser model and the pictures were made
+   again from the result: g, b, m and n on the center line, c and d in line with b, the trains
+   beside the main axle on their published sides, the games dial and the hour dial where the
+   sources put them, and h2 and i1 next to the back plate. The machine has seven layers behind
+   the main plate, not six, and the plates are 171 by 318 mm at the original's size. Three
+   further faults were found and fixed on the way. The calendar spiral started at the top in
+   the printed parts and at the side in the browser model; the two programs each held their
+   own starting direction, and neither had the original's. Both now read it from the layout
+   file, and it is the original's: the bottom for the calendar spiral, the top for the eclipse
+   spiral. The eclipse spiral's turns were 8.5 mm apart and are now 8.2, the edition's value.
+   And section 7 explained the small eclipse spiral by the hour dial sitting "closer to its
+   center than the original's did", for which there was no source. What remains different
+   from the fragments is listed in section 7 and in M8.
 
 
 ## 10. How to Dispute This Record
@@ -916,10 +966,12 @@ build/venv/system/bin/python3 -m antikythera.export_js
 `make commit` installs what the programs need (numpy, shapely, trimesh, mapbox-earcut, manifold3d
 and ephem) and runs their tests, which build every part and run every check described above. The
 three programs read the layout stored in `layout.csv` and `layout_meta.json` and give the same
-results on any computer. The layout itself came from
-`antikythera.layout --scale 1.85 --min-module 0.92 --bed 250`. That program searches at
-random and settles on a different, equally valid arrangement on a different computer, so
-running it again makes a different design, which the printable parts would no longer match.
+results on any computer. The layout itself comes from `antikythera.layout`, which writes the
+same two files on any computer. Behind the main wheel it builds the published arrangement from
+the facts listed in section 7, each of which is written in the program with its source. In
+front of the main wheel, where nothing survives, it uses an arrangement that a random search
+once found. Run with `--search` it looks again, and settles on a different, equally valid
+arrangement on a different computer, which the printable parts would no longer match.
 
 The JavaScript tests run with `make commit` in the project repository.
 

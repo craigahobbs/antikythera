@@ -144,13 +144,26 @@ test('update, the gears and pointers turn clockwise seen from the front', () => 
     }
     near(parts['Moon-phase ball'].parent.rotation.x, (180 - outputs.elongation) * RADIANS, 'phase');
 
-    // A spiral pointer reaches farther out with each turn; the games pointer turns the other way
+    // A spiral pointer reaches farther out with each turn. The calendar's starts at the bottom of its dial and the
+    // eclipse pointer at the top of its own, as on the fragments; the games pointer starts at the top and turns the
+    // other way.
     const [inner, outer] = layoutInfo.metonicDial;
     const calendar = parts['Calendar pointer'];
+    assert.deepEqual(layoutInfo.dialStart, {'metonic': 270, 'saros': 90});
     near(calendar.scale.x, inner + (outer - inner) * outputs.metonic / 5, 'calendar reach');
-    near(calendar.parent.rotation.z, outputs.metonic * 2 * Math.PI, 'calendar turn');
-    near(parts['Games pointer'].scale.x, 16, 'games reach');
-    near(parts['Games pointer'].parent.rotation.z, -outputs.games * 2 * Math.PI, 'games turn');
+    near(calendar.parent.rotation.z, 1.5 * Math.PI + outputs.metonic * 2 * Math.PI, 'calendar turn');
+    near(parts['Eclipse pointer'].parent.rotation.z, 0.5 * Math.PI + outputs.saros * 2 * Math.PI, 'eclipse turn');
+    near(parts['Games pointer'].scale.x, layoutInfo.subDialRadius - 1, 'games reach');
+    near(parts['Games pointer'].parent.rotation.z, 0.5 * Math.PI - outputs.games * 2 * Math.PI, 'games turn');
+
+    // At the start of its cycle each spiral pointer lies along the first dividing line of its scale
+    const start = mechanismState(createSetting(julianDay(2024, 4, 8.5)), 0);
+    scene.update({...start, 'outputs': {...start.outputs, 'metonic': 0, 'saros': 0}}, toothClocking(start));
+    settle(scene, page);
+    near(place(calendar).x, gearPlace('n1').x, 'calendar start x');
+    assert.ok(place(calendar).y < gearPlace('n1').y);
+    near(place(parts['Eclipse pointer']).x, gearPlace('g1').x, 'eclipse start x');
+    assert.ok(place(parts['Eclipse pointer']).y > gearPlace('g1').y);
 });
 
 
@@ -321,7 +334,7 @@ test('pick, the part under the pointer', () => {
     scene.setView('lunar');
     settle(scene, page);
     const behind = scene.pick(...onScreen(calendar, page));
-    assert.equal(behind, null);
+    assert.notEqual(behind && behind.title, 'Calendar pointer');
     scene.setView('front');
     settle(scene, page);
 

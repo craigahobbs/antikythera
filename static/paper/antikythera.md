@@ -1,7 +1,7 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
 **[3D working model](app/index.html)** ·
-**[Printable parts](downloads/antikythera-parts-v0.4.zip)** ·
+**[Printable parts](downloads/antikythera-parts-v0.5.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
 **[GitHub](https://github.com/craigahobbs/antikythera)**
@@ -259,22 +259,40 @@ and so do the 28 measured gear sizes the design starts from. The front of the ma
 the 2021 design closely: the four spokes, the strap, the pillars and the planets' axles are
 where that study puts them, to within a millimeter at the original's size.
 
-**The gears behind the main wheel are not where the fragments have them.** This was the main
-finding. The program that arranged the gears was told how far apart each meshing pair must be,
-and nothing else about where the originals sit. It found an arrangement that works, and it is a
-different one. Two of the small dials on the back have changed sides. An axle that belongs on
-the center line is off it. The last pair of gears in one train sits at the front of the stack,
-where the original has it at the back. An earlier version of this paper said the arrangement
-came from the X-ray studies. That was wrong. The dials still show what they should, because
-that depends only on tooth counts. But the back of this model is not a picture of the
-original's gearing. The published arrangement has since been tried in the layout program, and
-it fits. Rebuilding the printable design around it is the next job. One limit of the check
-itself: for the gears beside the main axle the published positions come from Price's account of
-1974\. A 2012 study that measured them on the X-ray data could not be read.
+**The gears behind the main wheel were not where the fragments have them.** This was the main
+finding. The program that arranged the gears had been told how far apart each meshing pair must
+be, and nothing else about where the originals sit. It found an arrangement that works, and it
+was a different one. Two of the small dials on the back had changed sides. An axle that belongs
+on the center line was off it. The last pair of gears in one train sat at the front of the
+stack, where the original has it at the back. An earlier version of this paper said the
+arrangement came from the X-ray studies. That was wrong. The dials showed what they should,
+because that depends only on tooth counts. But the back of the model was not a picture of the
+original's gearing.
+
+**So the back of the machine was rebuilt.** Since release 0.5 of the parts, the gears behind
+the main wheel are placed by the published description, not by a search. The main axle, the
+centers of the two big dials and one axle between them stand on one vertical line. The trains
+to the left and right of the main axle are on the sides, and close to the directions, that
+Price described. The small dials are on the sides where the fragments have them. The gears of the
+eclipse train come in the original's order from front to back. Both spirals start where the
+original's do: the calendar's on the inside at the bottom, the eclipse dial's on the inside at
+the top. The working model in the browser shows the same arrangement. Once those things are
+fixed, the gear sizes leave almost nothing to choose, and the whole machine was put together in
+the computer again and turned through 76 years without any part touching another.
+
+Three limits remain, and they are stated wherever the design is described. The published
+positions of the gears beside the main axle come from Price's account of 1974, which has few
+measurements; a 2012 study that measured them on the X-ray data could not be read. One small
+dial, for the 76-year cycle, is lost entirely, and its place is the editors' conjecture. And
+the two spiral dials are smaller than scale, the calendar spiral by about 7 percent and the
+eclipse spiral by about 11. On the original their scales overlap where the two dials face each
+other; a printed plate cannot carry two scales in one place, so here each stops at the line
+between them.
 
 **Some gears are larger than scale.** The original's finest teeth are too fine to print even
 at 1.85 times their size. Ten gears were given coarser teeth and came out up to 19 percent too
-large, which also pushes their axles apart.
+large, which also pushes their axles apart. That is why, even after the rebuilding, some axles
+stand a few millimeters from where a true copy would have them.
 
 **Three findings this project had claimed were already in print.** The comparison of the front
 cover's day counts with a circle on a circle, for Jupiter, Mars and Venus, is in the commentary
@@ -316,18 +334,18 @@ changes.
 
 ## Print It
 
-**[Download the parts, release 0.4 (zip, about 14 MB).](downloads/antikythera-parts-v0.4.zip)**
+**[Download the parts, release 0.5 (zip, about 14 MB).](downloads/antikythera-parts-v0.5.zip)**
 
 The design is sized for a good home 3D printer: a bed of at least 245 mm square, and a 0.2 mm
 nozzle for the gear teeth. To make the teeth printable, everything is 1.85 times the size of the
-original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm, printed
+original. The main wheel comes out 240 mm across, and the back plate about 32 by 59 cm, printed
 in six tiles.
 
-Please read this before you print. **Release 0.4 is the whole machine, and nobody has built it
+Please read this before you print. **Release 0.5 is the whole machine, and nobody has built it
 yet.**
 
-- It contains all 69 gears, the plates, the dials, the pointers and the handle: 172 different
-  parts, 235 pieces in all. You also need 48 short steel pins and 100 small screws. The zip has
+- It contains all 69 gears, the plates, the dials, the pointers and the handle: 174 different
+  parts, 239 pieces in all. You also need 48 steel pins and 102 small screws. The zip has
   a parts list, a hardware list, pictures of the assembled machine and notes on how it goes
   together.
 - Every shape was checked by computer. The whole machine was assembled in the computer and
@@ -336,12 +354,13 @@ yet.**
   question.
 - It is an open frame, not a copy of the original's wooden case. The dials carry numbers and
   English names in place of the Greek inscriptions.
-- It shows how the mechanism works, not how the original looked inside. The gears behind the
-  main wheel turn as the original's did, but they are not arranged as the fragments show, and
-  the finest of them are larger than scale. See How the Design Was Verified.
+- Behind the main wheel the gears stand where the published studies of the fragments put
+  them. It is still not an exact copy: the finest gears are larger than scale, the two spiral
+  dials are smaller, and the machine is deeper from front to back. See How the Design
+  Was Verified.
 - The zip includes two small test pieces. Print them first. One has every kind of hole in the
   machine, and the other holds a pair of gears with teeth about as fine as any, so you can tune your
-  printer before printing 235 pieces. The teeth are cut with room to spare for a home printer:
+  printer before printing 239 pieces. The teeth are cut with room to spare for a home printer:
   each surface can come out 0.075 mm too fat and the gears still turn.
 
 ![The design: the whole machine, the gears with the plates taken away, and the back with the back plate taken off](parts.png)
@@ -357,8 +376,9 @@ and adds reasoning on top of them.
 
 - **Tooth counts and gear sizes** for the surviving gears come from the X-ray studies
   published in 2006, 2008 and 2021. Which gear drives which comes from them too. Where the gears
-  sit behind the main wheel does not: that arrangement is this design's own, as explained under
-  How the Design Was Verified.
+  sit behind the main wheel comes from Derek de Solla Price's study of 1974 and from the
+  measurements printed with the 2016 edition of the text, as explained under How the Design Was
+  Verified.
 - **The text** comes from the full edition of the inscriptions published in 2016, and from the
   line-by-line text of the back cover printed with the 2021 study.
 - **The planetary gearing** is the 2021 design, used as published. An earlier draft of this
@@ -377,8 +397,9 @@ check each step and disagree with it.
 ## What Is Still Open
 
 - The design has not been printed and turned by hand. Friction and loose teeth may force changes.
-- The gears behind the main wheel are not yet arranged as the fragments show, and ten of them
-  are larger than scale.
+- Ten gears behind the main wheel are larger than scale, and the two spiral dials are
+  smaller. Where the gears beside the main axle stand rests on a description of 1974. Newer
+  measurements exist that this project could not read.
 - The printable design is an open frame. A case, its doors and the inscribed cover plates are not
   designed.
 - The restored text is a reasoned guess. A newly read letter on a fragment could overturn any

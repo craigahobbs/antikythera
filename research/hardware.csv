@@ -10,6 +10,7 @@ item,length_mm,qty,where
 2 mm steel pin,9.8,1,"Moon pin, pressed into k1, runs in k2's slot"
 2 mm steel pin,13.8,1,"Jupiter pin, pressed into ju5, runs in ju6's slot"
 2 mm steel pin,14.5,1,"Mercury pin, pressed into its disk, runs in the follower's slot"
+2 mm steel pin,47.2,1,"arbor I, pressed into the main plate"
 3 mm steel pin,10.3,1,"arbor JUI, pressed into the Circular Plate"
 3 mm steel pin,10.3,1,"arbor SAI, pressed into the Circular Plate"
 3 mm steel pin,13.8,1,"arbor MEI, pressed into the Strap"
@@ -26,18 +27,17 @@ item,length_mm,qty,where
 3 mm steel pin,22.8,1,"Moon-phase pin: mp1, the cap's bearing, the ball"
 3 mm steel pin,23.9,1,"arbor DRE, pressed into b1"
 3 mm steel pin,26.6,1,"Mars stud, pressed into the Circular Plate"
-3 mm steel pin,38,1,"arbor F, pressed into the main plate, through the back plate"
-3 mm steel pin,38,1,"arbor H, pressed into the main plate, through the back plate"
-3 mm steel pin,38,1,"arbor Pa, pressed into the main plate, through the back plate"
-3 mm steel pin,38,1,"axis e, pressed into the main plate, through the back plate"
-3 mm steel pin,42.2,1,"arbor G, pressed into the main plate"
-3 mm steel pin,42.2,1,"arbor I, pressed into the main plate"
-3 mm steel pin,42.2,1,"arbor N, pressed into the main plate"
-3 mm steel pin,42.2,1,"arbor O, pressed into the main plate"
-3 mm steel pin,42.2,1,"arbor Q, pressed into the main plate"
-3 mm steel pin,43.2,1,"arbor M, pressed into the back plate"
+3 mm steel pin,43,1,"arbor F, pressed into the main plate, through the back plate"
+3 mm steel pin,43,1,"arbor H, pressed into the main plate, through the back plate"
+3 mm steel pin,43,1,"arbor Pa, pressed into the main plate, through the back plate"
+3 mm steel pin,43,1,"axis e, pressed into the main plate, through the back plate"
+3 mm steel pin,47.2,1,"arbor G, pressed into the main plate"
+3 mm steel pin,47.2,1,"arbor N, pressed into the main plate"
+3 mm steel pin,47.2,1,"arbor O, pressed into the main plate"
+3 mm steel pin,47.2,1,"arbor Q, pressed into the main plate"
 3 mm steel pin,47.5,1,"arbor ME1, pressed into b1"
 3 mm steel pin,47.5,1,"arbor VE1, pressed into b1"
+3 mm steel pin,48.2,1,"arbor M, pressed into the back plate"
 3 mm steel pin,54,4,"short pillar, b1 to the Strap"
 3 mm steel pin,84,4,"long pillar, b1 to the Circular Plate"
 3 mm steel pin,169,1,"Moon rod, from b3 to the Moon cap"
@@ -46,4 +46,4 @@ M3 x 10 screw,,2,crank block to the main plate
 M3 x 10 screw,,4,f56 to the front plate
 M3 x 10 screw,,8,front posts
 M3 x 6 screw,,4,calendar ring clips
-M3 x 6 screw,,58,plate straps
+M3 x 6 screw,,60,plate straps
