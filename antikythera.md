@@ -198,10 +198,81 @@ are worse: typically four degrees off for Mercury, Jupiter and Saturn, and at ti
 thirty degrees off for Mars. This is not a fault in the model. Simple circles cannot follow the
 stretched orbits of Mercury and Mars, and the original would have had the same errors.
 
-One result is worth pointing out. The planet tables on the front cover give the days between a
+One result needs a caution. The planet tables on the front cover give the days between a
 planet's turning points. For Jupiter the surviving text gives 139 days from standing still to
-meeting the Sun, and 8 + 104 + 8 = 120 days from one standstill to the next. The model, built only
-from gear ratios, gives 139.1 and 120.6.
+meeting the Sun, and 8 + 104 + 8 = 120 days from one standstill to the next. The model gives 139.1
+and 120.6. That looks like proof that the gearing is right, and it is not. The size of Jupiter's
+circle in the model is the modern value, and the real Jupiter averages the same numbers, so any
+sound design would agree. For Mars the text gives 82 days of backward motion, and no circle on a
+circle can give more than 77. The scholars who edited the text noticed both in 2016. The Mars
+number suggests that the cover's numbers came from a table or from watching the sky, not from
+turning the machine.
+
+
+## How the Design Was Verified
+
+A design like this can be wrong in two ways. It can fail to work. Or it can work and still not
+be the machine that was found. The tests above are about the first. In December 2026 the design
+was checked for the second, against the main published studies of the fragments.
+
+The check followed fixed rules, so that it could not simply confirm what the project already
+believed.
+
+- **Describe the design from its own files.** Every position and size was taken from the files
+  the parts are made from, and brought back to the size of the original.
+- **Take the published numbers from the publications.** Each tooth count, radius, distance and
+  reading was looked up in the study that reports it and quoted with its page. Nothing was
+  filled in from memory. The sources run from Derek de Solla Price's study of 1974 through the
+  X-ray studies of 2006 and 2008 and the edition of the text of 2016 to the planetary design of
+  2021.
+- **Compare part by part, and explain every difference.** A difference with no known cause
+  counts as a mistake until it has one.
+- **Do every sum again by another route.** The day counts and ratios were worked out again
+  without the project's own programs.
+- **Ask what each agreement is worth.** If the real sky would give the same number, the
+  agreement says nothing about the machine.
+
+This is what it found.
+
+**The numbers that make the machine work are the published ones.** Every tooth count matches,
+and so do the 28 measured gear sizes the design starts from. The front of the machine follows
+the 2021 design closely: the four spokes, the strap, the pillars and the planets' axles are
+where that study puts them, to within a millimeter at the original's size.
+
+**The gears behind the main wheel are not where the fragments have them.** This was the main
+finding. The program that arranged the gears was told how far apart each meshing pair must be,
+and nothing else about where the originals sit. It found an arrangement that works, and it is a
+different one. Two of the small dials on the back have changed sides. An axle that belongs on
+the center line is off it. The last pair of gears in one train sits at the front of the stack,
+where the original has it at the back. An earlier version of this paper said the arrangement
+came from the X-ray studies. That was wrong. The dials still show what they should, because
+that depends only on tooth counts. But the back of this model is not a picture of the
+original's gearing. The published arrangement has since been tried in the layout program, and
+it fits. Rebuilding the printable design around it is the next job. One limit of the check
+itself: for the gears beside the main axle the published positions come from Price's account of
+1974. A 2012 study that measured them on the X-ray data could not be read.
+
+**Some gears are larger than scale.** The original's finest teeth are too fine to print even
+at 1.85 times their size. Ten gears were given coarser teeth and came out up to 19 percent too
+large, which also pushes their axles apart.
+
+**Three findings this project had claimed were already in print.** The comparison of the front
+cover's day counts with a circle on a circle, for Jupiter, Mars and Venus, is in the commentary
+of the 2016 edition. The record now credits it and says how much weight each point can bear.
+For Jupiter that is very little, as explained above.
+
+**Some of the restored text was marked wrongly.** On the inscriptions page a few words and
+numbers in the planet tables were shown as surviving when they are a scholar's restoration, or
+as this project's guess when they survive. They now follow the edition.
+
+**One sum used the wrong numbers.** The program that works out the model's day counts used
+modern sizes for the planets' orbits, not the slightly different sizes the gears are built
+with. The largest change is half a day, for Venus.
+
+The full comparison, with every published number and its source, is in section 7 of the
+[reconstruction record](#url=reconstruction.md), and each correction is in its section 9. The
+rules for the check are kept with the project, and it is to be repeated whenever the design
+changes.
 
 
 ## Try It
@@ -245,6 +316,9 @@ yet.**
   question.
 - It is an open frame, not a copy of the original's wooden case. The dials carry numbers and
   English names in place of the Greek inscriptions.
+- It shows how the mechanism works, not how the original looked inside. The gears behind the
+  main wheel turn as the original's did, but they are not arranged as the fragments show, and
+  the finest of them are larger than scale. See How the Design Was Verified.
 - The zip includes two small test pieces. Print them first. One has every kind of hole in the
   machine, and the other holds a pair of gears with teeth about as fine as any, so you can tune your
   printer before printing 235 pieces. The teeth are cut with room to spare for a home printer:
@@ -261,8 +335,10 @@ away, and the back with the back plate taken off.*
 This project does no new work on the fragments. It rests on published measurements and readings,
 and adds reasoning on top of them.
 
-- **Tooth counts and gear arrangement** for the surviving gears come from the X-ray studies
-  published in 2006, 2008 and 2021.
+- **Tooth counts and gear sizes** for the surviving gears come from the X-ray studies
+  published in 2006, 2008 and 2021. Which gear drives which comes from them too. Where the gears
+  sit behind the main wheel does not: that arrangement is this design's own, as explained under
+  How the Design Was Verified.
 - **The text** comes from the full edition of the inscriptions published in 2016, and from the
   line-by-line text of the back cover printed with the 2021 study.
 - **The planetary gearing** is the 2021 design, used as published. An earlier draft of this
@@ -272,9 +348,8 @@ and adds reasoning on top of them.
 - **The calendar and the games** follow the studies of the month names and festivals published in
   2008 and 2017.
 
-What this project adds is the restored text, the argument for its structure, a set of small
-inferences drawn from comparing the text with the gears, the printable design and the working
-model. Every one of those additions is listed, with its evidence and its weak points, in the
+What this project adds is the restored text, the argument for its structure, a comparison of
+the numbers in the text with the 2021 gearing, the printable design and the working model. Every one of those additions is listed, with its evidence and its weak points, in the
 [reconstruction record](#url=reconstruction.md). That page is written so that a historian can
 check each step and disagree with it.
 
@@ -282,6 +357,8 @@ check each step and disagree with it.
 ## What Is Still Open
 
 - The design has not been printed and turned by hand. Friction and loose teeth may force changes.
+- The gears behind the main wheel are not yet arranged as the fragments show, and ten of them
+  are larger than scale.
 - The printable design is an open frame. A case, its doors and the inscribed cover plates are not
   designed.
 - The restored text is a reasoned guess. A newly read letter on a fragment could overturn any

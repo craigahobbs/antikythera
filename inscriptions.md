@@ -44,13 +44,13 @@ If the text was planned as carefully as the gearing, it reads like a manual: a g
 
 ## How the Outline Holds Up
 
-- **One order everywhere.** The back cover and the front cover both list the planets from the Earth outward: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn. Front-cover lines 1 to 3, which come before Venus at line 4, have to be the end of Mercury's section; about six more Mercury lines are lost above them.
+- **One order everywhere.** The back cover lists the bodies from the Earth outward: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn. The front cover keeps that order for the five planets and leaves out the Sun and Moon. Front-cover lines 1 to 3, which come before Venus at line 4, have to be the end of Mercury's section; about six more Mercury lines are lost above them.
 - **Part I runs from the center outward.** Scraps survive in lines 2 to 14 ("one should understand", "below the", "at the tip", "black"), so the Moon and its black-and-white sphere fill roughly lines 9 to 16. The planets follow in 17 to 25. Line 26 has "the cosmos lies" and line 27 has "letters lying beside", so the signs and their index letters come after the planets. An earlier draft of this reconstruction ignored those scraps and put the rings and letters first. That was wrong and has been corrected.
 - **The guide reads the plate top to bottom.** Part II runs calendar spiral (lines 3 to 15), small dials (16 to 18), eclipse spiral (19 to 24). That leaves line 25 for the hour dial at the bottom, which is what a designed reading order predicts.
 - **Line budgets fit.** Part I gives the Moon about eight lines and each planet one or two. The front cover has room for 49 lines, which five planet entries fill without a heading.
 - **The star calendar has fixed slots.** The upper plate runs Α to Σ (18 entries), the lower Α to Λ and Μ to Ω (24): 42 in all, three of them sign entries per column. This reconstruction fills exactly those slots, in season order around the surviving lines.
 - **The calendar arithmetic is forced.** Year labels survive at cells 1, 39, 88, 138, 175 and 187. That fixes how many 13-month years fall in each block (2, 1, 2, 1, 0, 1). Spaced evenly, the leap years are 1, 3, 6, 9, 11, 14 and 17: 19 × 12 + 7 = 235 months.
-- **The planet arithmetic closes.** Each set of intervals must add up to the planet's cycle: Venus 224 + 68 + 68 + 224 = 584; Mars 349 + 82 + 349 = 780; Jupiter 139 + 8 + 104 + 8 + 139 = 398; Saturn 120 + 8 + 122 + 8 + 120 = 378; Mercury 36 + 22 + 22 + 36 = 116.
+- **The planet arithmetic closes.** Each set of intervals must add up to the planet's cycle. The editors of the 2016 edition used this for the surviving numbers: Venus 224 + 68 + 68 + 224 = 584; Mars 349 + 82 + 349 = 780; Jupiter 139 + 8 + 104 + 8 + 139 = 398, just short of Jupiter's cycle of nearly 399 days. This project applies the same rule to the lost ones: Saturn 120 + 8 + 122 + 8 + 120 = 378; Mercury 36 + 22 + 22 + 36 = 116.
 - **Eclipses fill the empty corners.** The surviving back-plate paragraphs are all solar and run down the right side, so the lunar ones must have been in the lost areas. Which months were marked, and with which letters, follows the published scheme of 49 marks. It fits all twenty surviving marks and the letter lists of the five surviving paragraphs.
 - **Left blank on purpose.** The hours of the lost eclipse marks (no edition restores them), the Sun and Moon on the front cover (probably never there), any maker's or owner's name, and instructions for the crank, which no surviving word supports.
 
@@ -133,21 +133,23 @@ Lines 1 to 3 survive only as the end of this section; about six lines are lost a
 
 ### Venus
 
-Lightbearer: in 462 years, \[289 returns and 462 circuits of the zodiac\]. Each return: 5\[84 days\]. From meeting the Sun, it moves out to its greatest distance in the evening: 224 days. *It stops in the evening, turns back, and* goes on to meet the Sun: 68 days. From meeting the Sun to its greatest distance in the morning: 68 days; \[from its morning stop to that greatest distance: 49 days\]. *It returns to meet the Sun: 224 days.*
+Lightbearer: in 462 years, \[289 returns and 462 circuits of the zodiac\]. Each return: 5\[84 days\]. After meeting the Sun it moves forward, *out to its* greatest distance \[in the evening\]: 224 days. It approaches the Sun *and* arrives at its evening stop. It approaches the Sun moving backward *and* meets it: \[68 days from its greatest distance\]. *From there* to its greatest distance: another 68 days. *It moves backward to its* morning stop; *then* in 49(?) days it moves forward to its greatest distance in the morning. From its greatest distance it approaches the Sun, moving forward: *224 days.*
 
 ### Mars
 
-\[Fiery One: in 284 years, 133 returns.\] *Each return: 780 days. From meeting the Sun, it moves forward to its morning stop: 349 days. It stops, and* moves backward: 82 days. From its evening stop to meeting the Sun: 349 days.
+\[Fiery One: in 284 years, 133 returns.\] Each return: a little less than \[780\] days. It begins to move forward *at its* evening stop, and moves forward as far as its morning stop. *From its evening stop* in 349 days it meets the Sun; *from there* in 349 days *it comes* to its morning stop. \[It moves backward\] 82 *days* and comes to its evening stop. *It pauses* 8(?) days, *and* again *begins* to move forward.
 
 ### Jupiter
 
-\[Blazing One: in 344 years, 315 returns.\] *Each return: 398 days.* From its evening stop to meeting the Sun: 139 days. From meeting the Sun to its morning stop: 139 days. It stands still at its morning stop: 8 days. It stands still at its evening stop: 8 days. Between them it moves backward: 104 days.
+Blazing One: \[in 344 years, 315\] returns. Each return: a little less than \[399\] days. It begins to move forward *at its* evening stop. *From there* in 139 days *it meets* the Sun, *and* in another 139 days *comes* to its morning stop. After pausing for 8 days it moves backward for \[104\] days, and again after pausing for 8 days it begins(?) *to move forward*. \[On the middle\] day of the 104 it is opposite the Sun.
 
 ### Saturn
 
-\[Shining One\]: in 442 years, \[427 returns, 15 circuits of the zodiac\]. *Each return: 378 days. From its evening stop to meeting the Sun: 120 days. From meeting the Sun to its morning stop: 120 days. It stands still at its morning stop: 8 days.* It stands still at its evening stop: 8 days. *Between them it moves backward: 122 days.*
+\[Shining One: 427\] returns in 442 \[years\], having traversed the \[zodiac 15 times\]. Each return: *378 days.* It moves forward as far as *its morning stop. From its evening stop in 120 days* it meets the Sun, *and in another 120 days comes to its morning* stop. *After pausing for 8* days *it moves backward for 122 days, and again* after pausing 8 \[days\] *it begins to move forward. On the middle day of the 122 it is* opposite the Sun.
 
-The bracketed period relations for Mercury, Mars and Jupiter are the ones Freeth and colleagues derived in 2021 to fit the gearing (confirmed against their supplementary tables); the 289 and 427 are their inferences from the surviving 462 and 442. Saturn's lost intervals are computed from the same one-epicycle gear model that reproduces Jupiter's surviving ones (139, then 8 + 104 + 8), and follow Jupiter's line order, which puts the surviving evening pause on the right line. The Venus 49 is an uncertain reading.
+The bracketed period relations for Mercury, Mars and Jupiter are the ones Freeth and colleagues derived in 2021 to fit the gearing (confirmed against their supplementary tables); the 289 and 427 are the 2016 editors' inferences from the surviving 462 and 442. Saturn's lost intervals are computed from the same one-epicycle gear model that reproduces Jupiter's surviving ones (139, then 8 + 104 + 8), and follow Jupiter's line order, which puts the surviving evening pause on the right line.
+
+A question mark is the edition's own. The edition also prints the last digit as a doubtful letter in Venus's 224 (the traces allow 221), in Mars's 82, and in the second 349 and the second 139; and the first digit of Saturn's 442. What the 82 counts is lost: "it moves backward" is the editors' restoration, from 349 + 82 + 349 = 780. The 104 survives in the last sentence of Jupiter's entry; the 104 after "moves backward for" is the editors'.
 
 
 ## The Star Calendar (Parapegma)
