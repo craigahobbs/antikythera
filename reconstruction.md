@@ -27,11 +27,8 @@ Each entry in the register carries one of six grades. The grades are also used i
 | **C** | Conjecture of this project. Plausible filler. It could easily have been otherwise. | *Italics* |
 | **E** | Engineering choice. A modern decision with no historical claim. | Stated in this record |
 
-Two cautions apply to grade S on this site. First, the English is this project's rendering of
-published translations, not an independent reading of the Greek. Second, Part II of the back
-cover text was not rechecked line by line against a printed Greek text, as Part I was. Treat a
-plain-text word in Part II as "reported as surviving" and check it against the 2016 edition
-before relying on it.
+One caution applies to grade S on this site. The English is this project's rendering of
+published translations, not an independent reading of the Greek.
 
 
 ## 2. Sources and What Was Taken from Each
@@ -45,7 +42,7 @@ before relying on it.
 | Iversen 2017 (*Hesperia* 86) | Calendar family, month order, start of year, the Halieia on the games dial |
 | Iversen and Jones 2019 (*Arch. Hist. Exact Sci.* 73) | Back plate text; the 49 eclipse marks, with their hours and index letters |
 | Jones, *ISAW Papers* 17 | Epoch dates of the calendar and eclipse dials |
-| Freeth and others 2021 (*Scientific Reports* 11) and its Supplementary Information | Tooth counts of surviving gears (Table S8); back cover text, Part I (Table S1); period relations for all five planets; the complete front gearing, 32 gears (Figs. S21, S23); pin-and-slot dimensions (Table S9); layer structure between main wheel, Strap and Circular Plate |
+| Freeth and others 2021 (*Scientific Reports* 11) and its Supplementary Information | Tooth counts of surviving gears (Table S8); back cover text, Part I (Table S1, reproduced from the 2016 edition); period relations for all five planets; the complete front gearing, 32 gears (Figs. S21, S23); pin-and-slot dimensions (Table S9); layer structure between main wheel, Strap and Circular Plate |
 | Meeus, *Astronomical Algorithms* | Mean elements of Sun, Moon and planets, used to set the model's dials to a date |
 | PyEphem | Modern positions, used only to measure the model's error |
 
@@ -112,13 +109,15 @@ by lines 26 and 27 and was corrected.
 
 ### T3. Part II of the Guide Reads the Back Plate from Top to Bottom (I)
 
-**Claim.** Lines II.3 to II.15 cover the calendar spiral, II.16 to II.19 the two small dials
+**Claim.** Lines II.2 to II.16 cover the calendar spiral, II.17 to II.19 the two small dials
 inside it, II.20 to II.24 the eclipse spiral. Line II.25 therefore covered the hour dial at the
-bottom.
+bottom. The edition's commentary divides lines 2 to 24 the same way; line 25 is this project's.
 
-**Basis.** Surviving phrases in order: "divided into 235 sections", the pointer-follower and the
-pin, "two pointers whose tips travel", "the 76 years", "the 19-year period", "divided into 223",
-"the tip of the lower pointer".
+**Basis.** Surviving phrases in order, from the edition of Bitsakis and Jones 2016: "in the
+entire spiral 235 sectors" (II.3), "the omitted days" (II.4), the bearings and their perforations
+(II.5 to II.7), the pin "pulled out" (II.15), "two pointers whose tips travel" (II.17), "the
+19-year period of the 76-year period" (II.19), "into 223 equal" (II.20), "times of eclipses"
+(II.22), "tip travels" (II.24).
 
 **Could be wrong if.** Line 25 turns out to hold something else. The content of line 25 is a
 prediction of the method, not a reading.
@@ -220,7 +219,7 @@ ones to be, by how far north the Moon passes, here into five equal bands.
 - The 76-year dial is shown with four quarters numbered 1 to 4.
 - The "little shields" of lines I.28 to I.30 are taken as catches holding the dial plate, one
   published guess among several.
-- The opening lines I.1 to I.8 and II.1 to II.2 are filler in the style of an introduction.
+- The opening lines I.1 to I.8 and II.1 are filler in the style of an introduction.
 
 ### T12. Left Out on Purpose
 
@@ -562,7 +561,12 @@ during the project.
    Moon. Its index letters disagreed with the surviving ones, and four of the five surviving
    back-plate paragraphs were missing or shown as conjecture. The table and the solar paragraphs
    were replaced with the edition of Iversen and Jones 2019 (T9).
-9. **References.** Six citations first written from memory were checked against their
+9. **Back cover, Part II.** Checked line by line against the Greek text and translation of
+   Bitsakis and Jones 2016, as Part I had been. Nine lines with surviving words had been shown
+   as wholly conjectural (2, 7 to 11, 14, 16 and 21). Five more showed words as surviving that
+   do not survive or that belong to a neighboring line (3, 6, 15, 18 and 23). Part II was
+   rewritten around the edition's words.
+10. **References.** Six citations first written from memory were checked against their
    publishers. Two titles were corrected, and the study behind the 178 BC start date in M6 was
    named.
 
