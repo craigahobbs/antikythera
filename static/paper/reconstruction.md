@@ -307,7 +307,9 @@ no gear depends on it.
 None of the following is a historical claim.
 
 - Size 1.85 times the original, so that the finest teeth print with a 0.2 mm nozzle. The
-  smallest tooth module is 0.92 mm.
+  smallest tooth module is 0.91 mm: the layout holds every module to at least 0.92 mm, and then
+  makes the teeth of one pair (dr3 and dr4, of the lunar-node train) 1 part in 112 finer,
+  because it shares its two axles with another pair whose teeth add up to 111 against its 112.
 - Involute teeth with profile shift, in place of the original's hand-filed triangular teeth.
 - Gears on one axle joined by hexagonal sleeves turning on fixed 3 mm steel pins.
 - A layer spacing of 5 mm. Layer assignments for the surviving gears follow the published
@@ -635,7 +637,8 @@ during the project.
    moved 2 mm was reported only because one of its gears then struck a neighbor. That is now a
    check of its own. A solid turned inside out would have passed the collision test, touching
    nothing. And the list of close passes between moving pieces had stopped working in release
-   0.3. The parts did not change: every file is identical to release 0.3.
+   0.3. The parts did not change: every file is identical to release 0.3. This record also gave
+   the smallest tooth module as 0.92 mm; one pair of gears is at 0.91 mm (M8).
 
 
 ## 10. How to Dispute This Record
