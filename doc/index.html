@@ -61,7 +61,8 @@ with its evidence, for historians who want to check or dispute the work.</li>
 restorations and this project's conjectures marked apart.</li>
 <li><strong>The 3D application</strong> (<code>app/</code>), a working model in the browser: turn the crank, pull the
 machine apart, point at any gear, and step through guided scenarios.</li>
-<li><strong>The printable parts</strong> (<code>downloads/</code>), STL files for a home 3D printer.</li>
+<li><strong>The printable parts</strong> (<code>downloads/</code>), STL files of the whole machine for a home 3D printer.
+Checked by computer; not yet printed by anyone.</li>
 <li><strong>The research files</strong> (<code>research/</code>), the Python scripts and data behind the design.</li>
 </ul>
 <h2>The package</h2>
@@ -104,11 +105,19 @@ and push of that clone to you.</p>
 <p>The research scripts need Python 3 with <code>numpy</code>, <code>ephem</code>, <code>matplotlib</code>, <code>shapely</code>, <code>trimesh</code>,
 <code>mapbox-earcut</code> and <code>manifold3d</code>.</p>
 <pre class="prettyprint source"><code>cd research
-python3 antikythera_sim.py --module 0.92                                # gear table, exact ratios, check against an ephemeris
-python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250  # positions, layers, collision check
-python3 antikythera_parts.py                                            # STL files and print manifest
-python3 export_js.py                                                    # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
-</code></pre></article>
+python3 antikythera_sim.py --module 0.92   # gear table, exact ratios, check against an ephemeris
+python3 antikythera_parts.py               # STL files in build/parts, print_manifest.csv, hardware.csv, check report
+python3 export_js.py                       # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
+</code></pre>
+<p><code>antikythera_parts.py</code> builds every part as a solid, assembles the machine, and moves it through
+120 positions looking for parts that collide. Add <code>--zip ../downloads/antikythera-parts-v0.2.zip</code>
+to pack a release (the parts, the two lists, pictures of the assembly, <code>parts_readme.md</code> as its
+README, and the source).</p>
+<p>The positions of the gears (<code>layout.csv</code>, <code>layout_meta.json</code>) came from
+<code>python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250</code>. Its search does not give
+the same answer on every computer, so running it again replaces the design, and everything made
+from it (<code>lib/layoutData.js</code>, the parts, the zip) has to be regenerated and rechecked. Do not run
+it unless you mean to.</p></article>
     </section>
 
 

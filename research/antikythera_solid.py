@@ -191,7 +191,7 @@ def to_manifold(mesh):
 
 def from_manifold(man):
     out = man.to_mesh()
-    return trimesh.Trimesh(vertices=np.asarray(out.vert_properties)[:, :3], faces=np.asarray(out.tri_verts), process=True)
+    return trimesh.Trimesh(vertices=np.asarray(out.vert_properties)[:, :3], faces=np.asarray(out.tri_verts), process=False)
 
 
 def bevel_gear(z, m, face, bore_r, hub_r, hub_len, backlash=0.15, cone=math.radians(45), n=6):
@@ -250,103 +250,265 @@ def swept(cutter, pose, steps):
 # Assembly
 # ---------------------------------------------------------------------------
 class Assembly:
-    """Parts to print, hardware to buy, and where each piece sits. A frame is a moving body: it has a parent
-    frame and a function of time (years) that gives its placement in the parent."""
+    """Parts to print, hardware to buy, and where each piece sits.
+
+    A frame is a moving body: a function of time (years) gives its placement. Each frame also names the axis
+    it turns about and the frame that axis is fixed in, so the collision check knows which pairs of pieces can
+    only ever meet in one way (a gear turning on a pin that is fixed in a plate) and need not be tested at
+    every step."""
 
     def __init__(self):
-        self.frames = {"fixed": (None, lambda t: np.eye(4))}
+        self.frames = {"fixed": (lambda t: np.eye(4), None, None)}
         self.parts = {}          # name -> dict(mesh, kind, note, nozzle, extra, qty)
-        self.items = []          # placed pieces: dict(name, part, frame, at, man, hardware)
-        self.mates = set()       # pairs that are meant to touch (meshing teeth)
+        self.items = []          # placed pieces
+        self.mates = set()       # pairs that are meant to touch (a press fit, a bevel pair)
 
-    # ---- frames
-    def frame(self, name, parent, fn):
-        self.frames[name] = (parent, fn)
-
-    def spin(self, name, parent, origin, rate, phase=0.0):
-        """A frame turning about a z axis at `origin` in its parent, `rate` turns a year (clockwise seen from the front)."""
-        ox, oy = origin
-        self.frame(name, parent, lambda t: tr(ox, oy) @ rz(phase - 2 * math.pi * rate * t))
+    def frame(self, name, fn, axis=None, host="fixed"):
+        self.frames[name] = (fn, axis, host)
 
     def world(self, frame, t):
-        parent, fn = self.frames[frame]
-        return fn(t) if parent is None else self.world(parent, t) @ fn(t)
+        return self.frames[frame][0](t)
 
-    # ---- parts
     def part(self, name, mesh, kind, note="", nozzle="0.4", **extra):
         if name in self.parts:
             raise ValueError(f"part {name} defined twice")
         self.parts[name] = dict(mesh=mesh, kind=kind, note=note, nozzle=nozzle, extra=extra, qty=0)
         return name
 
-    def place(self, part, frame, at=None, label=None):
+    def place(self, part, frame, at=None, label=None, round_=False):
         entry = self.parts[part]
         entry["qty"] += 1
-        self.items.append(dict(name=label or f"{part}#{entry['qty']}", part=part, frame=frame,
-                               at=np.eye(4) if at is None else at, mesh=entry["mesh"], hardware=False))
+        label = label or (part if entry["qty"] == 1 else f"{part}#{entry['qty']}")
+        self.items.append(dict(name=label, part=part, frame=frame, at=np.eye(4) if at is None else at,
+                               mesh=entry["mesh"], hardware=False, round=round_))
+        return label
 
-    def hardware(self, label, mesh, frame, at=None, what=""):
+    def hardware(self, label, mesh, frame, at=None):
         """A bought piece (steel pin, screw). It takes part in the collision check but is not printed."""
         self.items.append(dict(name=label, part=None, frame=frame, at=np.eye(4) if at is None else at, mesh=mesh,
-                               hardware=True, what=what))
+                               hardware=True, round=True))
+        return label
 
     def mate(self, a, b):
         self.mates.add(frozenset((a, b)))
 
-    # ---- checks
+    def _policy(self, a, b):
+        fa, fb = a["frame"], b["frame"]
+        if fa == fb:
+            return 1
+        for x, y in ((a, b), (b, a)):
+            fx, fy = self.frames[x["frame"]], self.frames[y["frame"]]
+            if x["round"] and ((fx[1] is not None and fx[1] == fy[1]) or fx[2] == y["frame"]):
+                return 3
+        return None
+
     def collisions(self, times, tolerance=0.05, shrink=0.03, progress=None):
         """Step the machine through `times` and report pairs of pieces whose solids overlap by more than
-        `tolerance` mm3. Pieces in the same frame are checked once. Hardware is shrunk by `shrink` mm so that
-        a pin sitting in a hole of its own size is not reported."""
+        `tolerance` mm3. Hardware is shrunk by `shrink` mm so a pin in a hole of its own size is not reported."""
         mans = []
         for item in self.items:
             mesh = item["mesh"]
             if item["hardware"]:
                 mesh = mesh.copy()
                 centre = mesh.bounds.mean(axis=0)
-                size = mesh.extents
-                mesh.vertices = centre + (mesh.vertices - centre) * (1 - 2 * shrink / np.maximum(size, 1e-6))
+                mesh.vertices = centre + (mesh.vertices - centre) * (1 - 2 * shrink / np.maximum(mesh.extents, 1e-6))
             man = to_manifold(mesh)
             if man.status().name != "NoError":
                 raise ValueError(f"{item['name']}: not a valid solid ({man.status().name})")
             mans.append(man.transform(item["at"][:3, :]))
-        local = [np.array(m.bounding_box()).reshape(2, 3) for m in mans]
-        corners = [np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]) for b in local]
-        found = {}
+        corners = []
+        for man in mans:
+            b = np.array(man.bounding_box()).reshape(2, 3)
+            corners.append(np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]))
+        policy, found, tested = {}, {}, 0
         for step, t in enumerate(times):
             mats = {f: self.world(f, t) for f in self.frames}
-            boxes = []
+            lo, hi = [], []
             for item, c in zip(self.items, corners):
                 w = (mats[item["frame"]] @ c.T).T[:, :3]
-                boxes.append((w.min(axis=0), w.max(axis=0)))
+                lo.append(w.min(axis=0))
+                hi.append(w.max(axis=0))
+            lo, hi = np.array(lo), np.array(hi)
+            order = np.argsort(lo[:, 0])
             placed = {}
-            order = sorted(range(len(self.items)), key=lambda i: boxes[i][0][0])
             for n_, i in enumerate(order):
                 for j in order[n_ + 1:]:
-                    if boxes[j][0][0] > boxes[i][1][0]:
+                    if lo[j, 0] > hi[i, 0]:
                         break
+                    if lo[i, 1] > hi[j, 1] or lo[j, 1] > hi[i, 1] or lo[i, 2] > hi[j, 2] or lo[j, 2] > hi[i, 2]:
+                        continue
                     a, b = self.items[i], self.items[j]
-                    if step > 0 and a["frame"] == b["frame"]:
-                        continue
-                    if np.any(boxes[i][0][1:] > boxes[j][1][1:]) or np.any(boxes[j][0][1:] > boxes[i][1][1:]):
-                        continue
-                    if frozenset((a["name"], b["name"])) in self.mates:
+                    key = (min(i, j), max(i, j))
+                    if key not in policy:
+                        policy[key] = 0 if frozenset((a["name"], b["name"])) in self.mates else self._policy(a, b)
+                    limit = policy[key]
+                    if limit is not None and step >= limit:
                         continue
                     for q in (i, j):
                         if q not in placed:
                             placed[q] = mans[q].transform(mats[self.items[q]["frame"]][:3, :])
+                    tested += 1
                     volume = (placed[i] ^ placed[j]).volume()
                     if volume > tolerance:
-                        key = tuple(sorted((a["name"], b["name"])))
-                        if volume > found.get(key, (0, 0))[0]:
-                            found[key] = (volume, t)
+                        pair = tuple(sorted((a["name"], b["name"])))
+                        if volume > found.get(pair, (0, 0))[0]:
+                            found[pair] = (volume, t)
             if progress:
-                progress(step, len(times), len(found))
-        return sorted(((v, t, a, b) for (a, b), (v, t) in found.items()), reverse=True)
+                progress(step, len(times), len(found), tested)
+        return sorted(((v, t, a, b) for (a, b), (v, t) in found.items()), reverse=True), tested
+
+    def tight_spots(self, times, limit=0.3, skip=()):
+        """The smallest gap between pieces that move past one another (not ones that share an axis or a frame),
+        over `times`; pairs closer than `limit` mm. `skip` is a set of name pairs to leave out (meshing teeth)."""
+        mans = [to_manifold(item["mesh"]).transform(item["at"][:3, :]) for item in self.items]
+        corners = []
+        for man in mans:
+            b = np.array(man.bounding_box()).reshape(2, 3)
+            corners.append(np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]))
+        best = {}
+        for t in times:
+            mats = {f: self.world(f, t) for f in self.frames}
+            lo, hi = [], []
+            for item, c in zip(self.items, corners):
+                w = (mats[item["frame"]] @ c.T).T[:, :3]
+                lo.append(w.min(axis=0) - limit)
+                hi.append(w.max(axis=0) + limit)
+            lo, hi = np.array(lo), np.array(hi)
+            order = np.argsort(lo[:, 0])
+            placed = {}
+            for n_, i in enumerate(order):
+                for j in order[n_ + 1:]:
+                    if lo[j, 0] > hi[i, 0]:
+                        break
+                    if lo[i, 1] > hi[j, 1] or lo[j, 1] > hi[i, 1] or lo[i, 2] > hi[j, 2] or lo[j, 2] > hi[i, 2]:
+                        continue
+                    a, b = self.items[i], self.items[j]
+                    pair = frozenset((a["name"], b["name"]))
+                    if pair in self.mates or pair in skip or self._policy(a, b) is not None:
+                        continue
+                    for q in (i, j):
+                        if q not in placed:
+                            placed[q] = mans[q].transform(mats[self.items[q]["frame"]][:3, :])
+                    gap = placed[i].min_gap(placed[j], limit)
+                    if gap < limit:
+                        key = tuple(sorted(pair))
+                        if gap < best.get(key, (9e9, 0))[0]:
+                            best[key] = (gap, t)
+        return sorted((g, t, a, b) for (a, b), (g, t) in best.items())
+
+    def loose(self, delta=1.2, t=0.0, tolerance=0.3):
+        """Which printed pieces could slide along z (the direction of nearly every axis): each is pushed `delta` mm
+        forward and back, and is held in a direction if that drives it into another piece. Returns (name, frame,
+        "front" / "back" / "both") for every piece not stopped both ways. Press and glue fits do not show up as stops."""
+        mats = {f: self.world(f, t) for f in self.frames}
+        mans = [to_manifold(item["mesh"]).transform((mats[item["frame"]] @ item["at"])[:3, :]) for item in self.items]
+        boxes = [np.array(man.bounding_box()).reshape(2, 3) for man in mans]
+        out = []
+        for i, item in enumerate(self.items):
+            if item["hardware"]:
+                continue
+            near = [j for j in range(len(mans)) if j != i and np.all(boxes[i][0] - delta <= boxes[j][1]) and
+                    np.all(boxes[j][0] <= boxes[i][1] + delta)]
+            base = sum((mans[i] ^ mans[j]).volume() for j in near)
+            free = []
+            for sign, name in ((1, "front"), (-1, "back")):
+                pushed = mans[i].translate((0.0, 0.0, sign * delta))
+                if sum((pushed ^ mans[j]).volume() for j in near) - base <= tolerance:
+                    free.append(name)
+            if free:
+                out.append((item["name"], item["frame"], "both" if len(free) == 2 else free[0]))
+        return out
 
     def scene(self, t=0.0):
-        """The whole machine as one list of placed meshes."""
-        out = []
-        for item in self.items:
-            out.append((item["name"], moved(item["mesh"], self.world(item["frame"], t) @ item["at"])))
-        return out
+        """The whole machine as a list of (name, mesh) placed at time t."""
+        return [(item["name"], moved(item["mesh"], self.world(item["frame"], t) @ item["at"])) for item in self.items]
+
+    def render(self, path, t=0.0, view=(0.0, 0.0), size=1600, hide=(), colors=None, background=(255, 255, 255)):
+        """A shaded picture of the machine, drawn with a depth buffer. view = (turn about the vertical axis, tilt) in
+        degrees; 0, 0 looks at the front. `hide` names kinds or pieces to leave out. Edges between pieces are darkened."""
+        from PIL import Image
+        colors = colors or {}
+        yaw, pitch = math.radians(view[0]), math.radians(view[1])
+        rot = (rx(pitch) @ ry(yaw))[:3, :3]
+        light = np.array([-0.35, 0.45, 0.82])
+        light /= np.linalg.norm(light)
+        tris, col, owner = [], [], []
+        for index, item in enumerate(self.items):
+            kind = "hardware" if item["hardware"] else self.parts[item["part"]]["kind"]
+            if kind in hide or item["name"] in hide:
+                continue
+            mesh = item["mesh"]
+            vary = 0.86 + 0.22 * ((index * 0.6180339887) % 1.0)      # neighbors get different tones
+            v = (self.world(item["frame"], t) @ item["at"] @ np.c_[mesh.vertices, np.ones(len(mesh.vertices))].T).T[:, :3] @ rot.T
+            f = v[np.asarray(mesh.faces)]
+            n = np.cross(f[:, 1] - f[:, 0], f[:, 2] - f[:, 0])
+            length = np.linalg.norm(n, axis=1)
+            keep = (n[:, 2] > 1e-9 * np.maximum(length, 1e-12)) & (length > 1e-12)
+            f, n = f[keep], n[keep] / length[keep][:, None]
+            base = np.array(colors.get(item["name"], colors.get(kind, (200, 170, 90))), dtype=float) * vary
+            tris.append(f)
+            col.append(base[None, :] * (0.38 + 0.62 * np.clip(n @ light, 0, 1))[:, None])
+            owner.append(np.full(len(f), index))
+        tris, col, owner = np.concatenate(tris), np.concatenate(col), np.concatenate(owner)
+        ss = 2                                                      # drawn at twice the size, then averaged
+        lo, hi = tris[:, :, :2].reshape(-1, 2).min(axis=0), tris[:, :, :2].reshape(-1, 2).max(axis=0)
+        scale = ss * (size - 40) / max(hi - lo)
+        w, h = int((hi[0] - lo[0]) * scale) + 40 * ss, int((hi[1] - lo[1]) * scale) + 40 * ss
+        w, h = w + w % 2, h + h % 2
+        px = (tris[:, :, 0] - lo[0]) * scale + 20 * ss
+        py = h - ((tris[:, :, 1] - lo[1]) * scale + 20 * ss)
+        pz = tris[:, :, 2]
+        det = (py[:, 1] - py[:, 2]) * (px[:, 0] - px[:, 2]) + (px[:, 2] - px[:, 1]) * (py[:, 0] - py[:, 2])
+        ok = np.abs(det) > 1e-9
+        px, py, pz, det, col, owner = px[ok], py[ok], pz[ok], det[ok], col[ok], owner[ok]
+        x0 = np.clip(np.floor(px.min(axis=1)).astype(int), 0, w - 1)
+        y0 = np.clip(np.floor(py.min(axis=1)).astype(int), 0, h - 1)
+        bw = np.clip(np.ceil(px.max(axis=1)).astype(int), 0, w - 1) - x0 + 1
+        bh = np.clip(np.ceil(py.max(axis=1)).astype(int), 0, h - 1) - y0 + 1
+        zbuf = np.full(w * h, -np.inf)
+        ibuf = np.full(w * h, -1, dtype=np.int64)
+
+        def draw(idx, nx, ny):                                      # triangles idx, all with a box of nx by ny pixels
+            gx = (x0[idx, None, None] + np.arange(nx)[None, None, :])
+            gy = (y0[idx, None, None] + np.arange(ny)[None, :, None])
+            cx, cy = gx + 0.5 - px[idx, 2, None, None], gy + 0.5 - py[idx, 2, None, None]
+            l0 = ((py[idx, 1] - py[idx, 2])[:, None, None] * cx + (px[idx, 2] - px[idx, 1])[:, None, None] * cy) / det[idx, None, None]
+            l1 = ((py[idx, 2] - py[idx, 0])[:, None, None] * cx + (px[idx, 0] - px[idx, 2])[:, None, None] * cy) / det[idx, None, None]
+            l2 = 1.0 - l0 - l1
+            inside = (l0 >= -1e-6) & (l1 >= -1e-6) & (l2 >= -1e-6) & (gx < w) & (gy < h)
+            z = l0 * pz[idx, 0, None, None] + l1 * pz[idx, 1, None, None] + l2 * pz[idx, 2, None, None]
+            pix = (gy * w + gx + np.zeros_like(z, dtype=np.int64))[inside]
+            z = z[inside]
+            who = (idx[:, None, None] + np.zeros(inside.shape, dtype=np.int64))[inside]
+            order = np.argsort(z, kind="stable")                    # nearest last: the last write to a pixel wins
+            pix, z, who = pix[order], z[order], who[order]
+            nearer = z > zbuf[pix]
+            zbuf[pix[nearer]] = z[nearer]
+            ibuf[pix[nearer]] = who[nearer]
+
+        small = (bw <= 24) & (bh <= 24)
+        key = bw * 100 + bh
+        for kv in np.unique(key[small]):
+            idx = np.nonzero(small & (key == kv))[0]
+            nx, ny = int(kv) // 100, int(kv) % 100
+            step = max(1, 400000 // (nx * ny))
+            for s in range(0, len(idx), step):
+                draw(idx[s:s + step], nx, ny)
+        for i in np.nonzero(~small)[0]:
+            draw(np.array([i]), int(bw[i]), int(bh[i]))
+        seen = ibuf >= 0
+        img = np.empty((w * h, 3))
+        img[:] = background
+        img[seen] = col[ibuf[seen]]
+        img, zb, ob = img.reshape(h, w, 3), np.where(seen, zbuf, zbuf[seen].min() - 50).reshape(h, w), \
+            np.where(seen, owner[np.maximum(ibuf, 0)], -1).reshape(h, w)
+        edge = np.zeros((h, w), dtype=bool)                         # an outline where the piece or the depth changes
+        for axis in (0, 1):
+            jump = (np.abs(np.diff(zb, axis=axis)) > 0.45) | (np.diff(ob, axis=axis) != 0)
+            if axis == 0:
+                edge[1:, :] |= jump
+            else:
+                edge[:, 1:] |= jump
+        img[edge] *= 0.45
+        img = img.reshape(h // ss, ss, w // ss, ss, 3).mean(axis=(1, 3))
+        Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(path)

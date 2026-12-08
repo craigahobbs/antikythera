@@ -1,7 +1,7 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
 **[3D working model](app/index.html)** ·
-**[Printable parts](downloads/antikythera-parts-v0.1.zip)** ·
+**[Printable parts](downloads/antikythera-parts-v0.2.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
 **[GitHub](https://github.com/craigahobbs/antikythera)**
@@ -224,25 +224,33 @@ from gear ratios, gives 139.1 and 120.6.
 
 ## Print It
 
-**[Download the parts, release 0.1 (zip, about 5 MB).](downloads/antikythera-parts-v0.1.zip)**
+**[Download the parts, release 0.2 (zip, about 14 MB).](downloads/antikythera-parts-v0.2.zip)**
 
 The design is sized for a good home 3D printer: a bed of at least 245 mm square, and a 0.2 mm
 nozzle for the gear teeth. To make the teeth printable, everything is 1.85 times the size of the
-original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm.
+original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm, printed
+in six tiles.
 
-Please read this before you print. **Release 0.1 is the gear set, not yet the whole machine.**
+Please read this before you print. **Release 0.2 is the whole machine, and nobody has built it
+yet.**
 
-- It contains 66 of the 69 gears, the sleeves and spacers that join them, and a test board with a
-  hole for every axle behind the main wheel, so those gears can be stacked and turned by hand as a
-  test. Only the calendar's gears are complete; the Moon and eclipse gears stop where parts are
-  still missing.
-- Not designed yet: the three crown gears, the plates that carry the planet gears, the pointers,
-  dials, case and handle. So a print of this release cannot be operated: there is no handle to
-  turn it and nothing to read.
-- Nothing has been test-printed. The shapes were checked by computer only. The zip includes a
-  small test piece to print first, and a parts list.
+- It contains all 69 gears, the plates, the dials, the pointers and the handle: 171 different
+  parts, 234 pieces in all. You also need 48 short steel pins and 100 small screws. The zip has
+  a parts list, a hardware list, pictures of the assembled machine and notes on how it goes
+  together.
+- Every shape was checked by computer. The whole machine was assembled in the computer and
+  turned through 76 years, and no two parts get in each other's way. That is all that is known.
+  Nothing has been printed, and whether one handle can turn 69 plastic gears smoothly is an open
+  question.
+- It is an open frame, not a copy of the original's wooden case. The dials carry numbers and
+  English names in place of the Greek inscriptions.
+- The zip includes a small test piece. Print it first: it has one of every kind of hole in the
+  machine, so you can tune your printer before printing 234 pieces.
 
-![A few of the parts: the main wheel, a spoked gear, two slotted gears, a joined pair and a board tile](parts.png)
+![The design: the whole machine, the gears with the plates taken away, and the back with the back plate taken off](parts.png)
+
+*The design as the parts program draws it: the whole machine, the gears with the plates taken
+away, and the back with the back plate taken off.*
 
 
 ## How Earlier Research Was Used
@@ -271,7 +279,8 @@ check each step and disagree with it.
 ## What Is Still Open
 
 - The design has not been printed and turned by hand. Friction and loose teeth may force changes.
-- The frame, pointers and case are not designed.
+- The printable design is an open frame. A case, its doors and the inscribed cover plates are not
+  designed.
 - The restored text is a reasoned guess. A newly read letter on a fragment could overturn any
   line of it.
 - The ring for the days of the year is drawn with 365 days, the usual reading. Two recent studies
