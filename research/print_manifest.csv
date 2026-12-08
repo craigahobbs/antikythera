@@ -1,22 +1,21 @@
 part,file,kind,qty,teeth,module_mm,profile_shift,layer,arbor,size_x_mm,size_y_mm,height_mm,volume_cm3,closed_mesh,fits_bed,on_bed_cm2,overhang_cm2,nozzle_mm,note
 gear_c2_48t,gear_c2_48t.stl,gear,1,48,0.920,+0.00,F2,C,45.9,45.9,4.8,5.95,yes,yes,14.7,0.0,0.2,
 gear_c1_38t,gear_c1_38t.stl,gear,1,38,0.920,+0.00,F1,C,36.7,36.6,4.8,3.68,yes,yes,9.0,0.0,0.2,
-sleeve_9p8mm,sleeve_9p8mm.stl,sleeve,2,,,,,,6.9,9.8,6.0,0.22,yes,yes,0.3,0.3,0.4,print lying down
+sleeve_9p8mm,sleeve_9p8mm.stl,sleeve,3,,,,,,6.9,9.8,6.0,0.22,yes,yes,0.3,0.3,0.4,print lying down
 gear_l2_53t,gear_l2_53t.stl,gear,1,53,0.920,+0.00,F2,L,50.5,50.5,4.8,7.28,yes,yes,18.0,0.0,0.2,
 gear_l1_38t,gear_l1_38t.stl,gear,1,38,0.920,+0.00,F1,L,36.7,36.6,4.8,3.68,yes,yes,9.0,0.0,0.2,
-gear_f1_53t,gear_f1_53t.stl,gear,1,53,0.963,+0.00,B3,F,52.8,52.8,4.8,5.71,yes,yes,14.1,0.0,0.2,push fit on the thin end of its sleeve
+gear_f1_53t,gear_f1_53t.stl,gear,1,53,0.963,+0.00,B3,F,52.8,52.8,4.8,5.68,yes,yes,14.0,0.0,0.2,
 gear_f2_30t,gear_f2_30t.stl,gear,1,30,0.956,+0.00,B5,F,30.5,30.4,4.8,2.44,yes,yes,5.9,0.0,0.2,
-sleeve_F,sleeve_F.stl,sleeve,1,,,,,,6.9,6.0,14.8,0.31,yes,yes,0.2,0.0,0.4,"print standing, thin end up; turns on its pin"
+sleeve_14p8mm,sleeve_14p8mm.stl,sleeve,1,,,,,,6.9,14.8,6.0,0.34,yes,yes,0.5,0.4,0.4,print lying down
 spacer_5mm,spacer_5mm.stl,spacer,3,,,,,,9.6,9.6,5.0,0.19,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
-slimspacer_10mm,slimspacer_10mm.stl,spacer,1,,,,,,6.0,6.0,10.0,0.20,yes,yes,0.2,0.0,0.4,slides on a 3 mm pin
-pinspacer_5p2mm,pinspacer_5p2mm.stl,spacer,1,,,,,,9.0,9.0,5.2,0.29,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
+pinspacer_10mm,pinspacer_10mm.stl,spacer,1,,,,,,9.0,9.0,10.0,0.55,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
+pinspacer_10p2mm,pinspacer_10p2mm.stl,spacer,1,,,,,,9.0,9.0,10.2,0.56,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 gear_h1_60t,gear_h1_60t.stl,gear,1,60,0.920,+0.00,B6,H,56.9,56.9,4.8,6.25,yes,yes,15.4,0.0,0.2,
-gear_h2_15t,gear_h2_15t.stl,gear,1,15,0.920,+0.12,B1,H,15.6,15.7,4.8,0.49,yes,yes,1.1,0.0,0.2,
-sleeve_29p8mm,sleeve_29p8mm.stl,sleeve,1,,,,,,6.9,29.8,6.0,0.67,yes,yes,1.0,0.8,0.4,print lying down
-spacer_20mm,spacer_20mm.stl,spacer,1,,,,,,9.6,9.6,20.0,0.78,yes,yes,0.4,0.0,0.4,slides on a hexagonal sleeve
+gear_h2_15t,gear_h2_15t.stl,gear,1,15,0.920,+0.12,B7,H,15.6,15.7,4.8,0.49,yes,yes,1.1,0.0,0.2,
+pinspacer_25mm,pinspacer_25mm.stl,spacer,1,,,,,,9.0,9.0,25.0,1.37,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 gear_p1_p2_compound,gear_p1_p2_compound.stl,gear,1,60+12,0.920,+0.29 on p2,B3+B4,Pa,56.7,56.7,9.0,6.66,yes,yes,15.6,0.3,0.2,turns directly on a 3 mm pin
 pinspacer_10p8mm,pinspacer_10p8mm.stl,spacer,1,,,,,,9.0,9.0,10.8,0.59,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-pinspacer_10p2mm,pinspacer_10p2mm.stl,spacer,2,,,,,,9.0,9.0,10.2,0.56,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
+pinspacer_15p2mm,pinspacer_15p2mm.stl,spacer,2,,,,,,9.0,9.0,15.2,0.83,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 gear_d2_127t,gear_d2_127t.stl,gear,1,127,0.920,+0.00,B2,D,118.6,118.6,4.8,14.93,yes,yes,37.1,0.0,0.2,
 gear_d1_24t,gear_d1_24t.stl,gear,1,24,0.920,+0.00,F2,D,23.8,23.8,4.8,1.44,yes,yes,3.4,0.0,0.2,push fit on the thin end of its sleeve
 sleeve_D,sleeve_D.stl,sleeve,1,,,,,,8.8,8.8,20.6,0.62,yes,yes,0.6,0.0,0.4,solid; print standing on its head; turns in the main plate
@@ -29,31 +28,34 @@ spacer_10mm,spacer_10mm.stl,spacer,1,,,,,,9.6,9.6,10.0,0.39,yes,yes,0.4,0.0,0.4,
 gear_n1_53t,gear_n1_53t.stl,gear,1,53,0.962,-0.12,B1,N,52.6,52.6,4.8,5.64,yes,yes,13.9,0.0,0.2,
 gear_n2_57t,gear_n2_57t.stl,gear,1,57,0.920,+0.00,B2,N,54.2,54.2,4.8,5.86,yes,yes,14.5,0.0,0.2,
 gear_n3_15t,gear_n3_15t.stl,gear,1,15,0.920,+0.12,B3,N,15.6,15.7,4.8,0.49,yes,yes,1.1,0.0,0.2,
-sleeve_N,sleeve_N.stl,sleeve,1,,,,,,6.9,37.4,6.0,0.78,yes,yes,0.7,1.9,0.4,print lying down; the round end takes the pointer
-tubespacer_15p2mm,tubespacer_15p2mm.stl,spacer,1,,,,,,8.4,8.4,15.2,0.37,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
-gear_o1_60t,gear_o1_60t.stl,gear,1,60,0.920,+0.00,B2,O,56.9,56.9,4.8,6.25,yes,yes,15.4,0.0,0.2,
-sleeve_O,sleeve_O.stl,sleeve,1,,,,,,6.9,32.4,6.0,0.65,yes,yes,0.4,1.9,0.4,print lying down; the round end takes the pointer
+sleeve_N,sleeve_N.stl,sleeve,1,,,,,,6.9,42.4,6.0,0.88,yes,yes,0.7,2.2,0.4,print lying down; the round end takes the pointer
 tubespacer_20p2mm,tubespacer_20p2mm.stl,spacer,1,,,,,,8.4,8.4,20.2,0.49,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
+gear_o1_60t,gear_o1_60t.stl,gear,1,60,0.920,+0.00,B2,O,56.9,56.9,4.8,6.25,yes,yes,15.4,0.0,0.2,
+sleeve_O,sleeve_O.stl,sleeve,1,,,,,,6.9,37.4,6.0,0.75,yes,yes,0.4,2.2,0.4,print lying down; the round end takes the pointer
+tubespacer_25p2mm,tubespacer_25p2mm.stl,spacer,1,,,,,,8.4,8.4,25.2,0.61,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
 pinspacer_5mm,pinspacer_5mm.stl,spacer,1,,,,,,9.0,9.0,5.0,0.27,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 gear_q1_60t,gear_q1_60t.stl,gear,1,60,0.920,-0.29,B4,Q,56.4,56.4,4.8,6.17,yes,yes,15.2,0.0,0.2,
-sleeve_Q,sleeve_Q.stl,sleeve,1,,,,,,6.9,22.4,6.0,0.45,yes,yes,0.3,1.3,0.4,print lying down; the round end takes the pointer
-tubespacer_10p2mm,tubespacer_10p2mm.stl,spacer,1,,,,,,8.4,8.4,10.2,0.25,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
+sleeve_Q,sleeve_Q.stl,sleeve,1,,,,,,6.9,27.4,6.0,0.55,yes,yes,0.3,1.6,0.4,print lying down; the round end takes the pointer
+tubespacer_15p2mm,tubespacer_15p2mm.stl,spacer,1,,,,,,8.4,8.4,15.2,0.37,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
 pinspacer_15mm,pinspacer_15mm.stl,spacer,1,,,,,,9.0,9.0,15.0,0.82,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
 gear_g1_54t,gear_g1_54t.stl,gear,1,54,0.956,+0.00,B5,G,53.4,53.4,4.8,5.76,yes,yes,14.2,0.0,0.2,
 gear_g2_20t,gear_g2_20t.stl,gear,1,20,0.920,+0.00,B6,G,20.1,20.1,4.8,0.95,yes,yes,2.2,0.0,0.2,
-sleeve_G,sleeve_G.stl,sleeve,1,,,,,,6.9,17.4,6.0,0.37,yes,yes,0.4,0.7,0.4,print lying down; the round end takes the pointer
+sleeve_G,sleeve_G.stl,sleeve,1,,,,,,6.9,22.4,6.0,0.47,yes,yes,0.4,1.1,0.4,print lying down; the round end takes the pointer
+tubespacer_5p2mm,tubespacer_5p2mm.stl,spacer,1,,,,,,8.4,8.4,5.2,0.13,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
 pinspacer_20mm,pinspacer_20mm.stl,spacer,1,,,,,,9.0,9.0,20.0,1.10,yes,yes,0.5,0.0,0.4,slides on a 3 mm pin
-gear_i1_60t,gear_i1_60t.stl,gear,1,60,0.920,-0.12,B1,I,56.7,56.7,4.8,6.22,yes,yes,15.3,0.0,0.2,
-sleeve_I,sleeve_I.stl,sleeve,1,,,,,,6.9,37.4,6.0,0.75,yes,yes,0.4,2.2,0.4,print lying down; the round end takes the pointer
-tubespacer_25p2mm,tubespacer_25p2mm.stl,spacer,1,,,,,,8.4,8.4,25.2,0.61,yes,yes,0.2,0.0,0.4,slides on the round end of a pointer sleeve
-gear_e1_32t_tube,gear_e1_32t_tube.stl,gear,1,32,1.035,+0.00,B1,E6,35.1,35.1,30.0,4.60,yes,yes,8.3,0.0,0.2,e1 with the inner tube of axis e; e6 pushes onto its hexagonal end
+gear_i1_60t,gear_i1_60t.stl,gear,1,60,0.920,-0.12,B7,I,56.7,56.7,4.8,6.22,yes,yes,15.3,0.0,0.2,
+sleeve_I,sleeve_I.stl,sleeve,1,,,,,,6.9,12.4,6.0,0.31,yes,yes,0.2,0.5,0.4,print lying down; the round end takes the pointer; turns on a 2 mm pin
+collar_2mm_pin_2p5mm,collar_2mm_pin_2p5mm.stl,spacer,1,,,,,,7.0,7.0,2.5,0.09,yes,yes,0.4,0.0,0.4,press onto a 2 mm pin
+gear_e1_32t_tube,gear_e1_32t_tube.stl,gear,1,32,1.035,+0.00,B1,E6,35.1,35.1,35.0,4.69,yes,yes,8.3,0.0,0.2,e1 with the inner tube of axis e; e6 pushes onto its hexagonal end
 gear_e2_32t_tube,gear_e2_32t_tube.stl,gear,1,32,0.920,+0.00,B2,E,31.2,31.2,19.2,3.08,yes,yes,6.2,0.0,0.2,e2 with the outer tube of axis e; e5 pushes onto its hexagonal end
 gear_e3_e4_platform,gear_e3_e4_platform.stl,gear,1,223+188,0.920,+0.00,B4+B3,E3,206.9,206.9,9.8,258.39,yes,yes,326.7,1.7,0.2,the turning platform for the Moon's pin and slot; hexagonal socket for the k1/k2 stud
 gear_e5_50t,gear_e5_50t.stl,gear,1,50,0.947,+0.00,B5,E,49.2,49.1,4.8,6.73,yes,yes,16.6,0.0,0.2,push fit on the outer tube
 gear_e6_50t,gear_e6_50t.stl,gear,1,50,0.995,-0.18,B6,E6,51.3,51.2,4.8,7.50,yes,yes,18.5,0.0,0.2,push fit on the inner tube; profile shifted to work 0.37 mm closer to k2 than standard
-stud_k1_k2,stud_k1_k2.stl,stud,1,,,,,,16.2,14.0,14.2,1.13,yes,yes,1.7,0.0,0.4,"press and glue into e3; k1 on the wide step, k2 on the narrow one, 2.035 mm off-center"
+stud_k1_k2,stud_k1_k2.stl,stud,1,,,,,,16.2,14.0,19.2,1.23,yes,yes,1.7,0.0,0.4,"press and glue into e3; k1 on the wide step, k2 on the narrow one, 2.035 mm off-center"
 gear_k1_50t,gear_k1_50t.stl,gear,1,50,0.947,+0.00,on e3,K1,49.2,49.1,4.8,7.92,yes,yes,16.5,0.0,0.2,2 mm pin hole at 18.50 mm
 gear_k2_50t,gear_k2_50t.stl,gear,1,50,0.995,-0.18,on e3,K2,51.3,51.2,4.0,7.36,yes,yes,18.4,0.0,0.2,slot for k1's pin; profile shifted like e6 (-0.18)
+tubespacer_e_5mm,tubespacer_e_5mm.stl,spacer,1,,,,,,10.0,10.0,5.0,0.21,yes,yes,0.4,0.0,0.4,"slides on the hexagonal end of axis e's inner tube, behind e6"
+studspacer_5mm,studspacer_5mm.stl,spacer,1,,,,,,8.0,8.0,5.0,0.14,yes,yes,0.3,0.0,0.4,"slides on the end of the k1/k2 stud, behind k2"
 gear_b3_32t,gear_b3_32t.stl,gear,1,32,1.035,+0.00,B1,B3,35.1,35.1,4.8,3.97,yes,yes,8.3,0.0,0.2,press and glue onto the Moon rod
 fixed_tube,fixed_tube.stl,tube,1,,,,,,23.0,19.9,28.2,4.24,yes,yes,3.3,0.0,0.4,glue into the main plate's hexagonal pocket; the main wheel turns on it; carries the fixed gears f51 and f49; the Moon rod runs through it
 gear_f51_51t,gear_f51_51t.stl,gear,1,51,0.962,+0.00,s1,FIX,50.9,50.9,4.8,7.16,yes,yes,17.7,0.0,0.2,does not turn: sits on the fixed tube
@@ -126,8 +128,8 @@ circular_plate,circular_plate.stl,plate,1,,,,,,242.4,242.4,4.0,174.30,yes,yes,43
 pillar_75p8mm,pillar_75p8mm.stl,spacer,4,,,,,,7.0,7.0,75.8,2.26,yes,yes,0.3,0.0,0.4,slides on a pillar pin between the main wheel and the plate it carries
 gear_f56_56t_hub,gear_f56_56t_hub.stl,gear,1,56,0.925,+0.00,p1,FIX,54.6,54.6,12.8,16.09,yes,yes,17.5,0.0,0.2,does not turn: screwed to the back of the front plate with 4 screws; the Circular Plate turns on its hub; the Saturn tube runs in its bore
 gear_a1_48t_crown,gear_a1_48t_crown.stl,gear,1,48,1.069,cut by b1,beside b1,A,54.3,54.3,8.4,14.73,yes,yes,22.8,0.0,0.2,"crown gear: each tooth space is the path of one b1 tooth; teeth 2.0 mm thick at the root, 0.9 mm at the tip; push fit on the crank shaft; print teeth up"
-crank_shaft,crank_shaft.stl,crank,1,,,,,,42.1,8.0,8.0,1.99,yes,yes,0.3,2.0,0.4,"print lying down; a1 on the inner hexagon, the handle on the outer one"
-crank_block,crank_block.stl,frame,1,,,,,,50.4,24.0,26.7,30.72,yes,yes,11.6,0.5,0.4,bearing for the crank shaft; 2 screws from behind the main plate
+crank_shaft,crank_shaft.stl,crank,1,,,,,,46.1,8.0,8.0,2.18,yes,yes,0.3,2.2,0.4,"print lying down; a1 on the inner hexagon, the handle on the outer one"
+crank_block,crank_block.stl,frame,1,,,,,,50.4,24.0,30.7,35.31,yes,yes,11.6,0.5,0.4,bearing for the crank shaft; 2 screws from behind the main plate
 crank_handle,crank_handle.stl,crank,1,,,,,,56.0,16.0,30.0,5.68,yes,yes,6.3,0.0,0.4,push fit on the shaft's outer hexagon
 pointer_saturn,pointer_saturn.stl,pointer,1,,,,,,129.0,34.0,3.4,2.37,yes,yes,9.7,0.0,0.4,split collar grips its tube by friction; set by hand
 pointer_jupiter,pointer_jupiter.stl,pointer,1,,,,,,124.5,31.0,3.4,2.24,yes,yes,9.3,0.0,0.4,split collar grips its tube by friction; set by hand
@@ -140,34 +142,34 @@ gear_b0_20t_bevel,gear_b0_20t_bevel.stl,gear,1,20,0.925,bevel,front,B,19.7,19.7,
 gear_mp1_20t_bevel,gear_mp1_20t_bevel.stl,gear,1,20,0.925,bevel,front,PHB,19.7,19.7,7.3,0.73,yes,yes,0.6,1.1,0.2,Moon-phase gear; press onto the 3 mm pin that carries the ball
 moon_ball,moon_ball.stl,ball,1,,,,,,11.0,11.0,9.3,0.59,yes,yes,0.4,0.1,0.4,"paint one half dark; press onto the outer end of the phase pin, flat toward the gear"
 moon_cap,moon_cap.stl,pointer,1,,,,,,112.5,27.0,8.0,4.95,yes,yes,6.4,0.6,0.4,Moon pointer and phase housing in one piece; press onto the Moon rod; print lying on its side
-plate_strap,plate_strap.stl,frame,29,,,,,,28.0,16.0,3.0,1.29,yes,yes,4.3,0.0,0.4,ties two tiles together across a seam with 2 screws
-main_plate_r1_c1,main_plate_r1_c1.stl,plate,1,,,,,,170.5,199.1,4.6,155.74,yes,yes,338.6,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-main_plate_r2_c1,main_plate_r2_c1.stl,plate,1,,,,,,170.5,160.6,4.6,124.23,yes,yes,272.7,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-main_plate_r3_c1,main_plate_r3_c1.stl,plate,1,,,,,,170.5,210.6,4.6,164.82,yes,yes,358.3,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-main_plate_r1_c2,main_plate_r1_c2.stl,plate,1,,,,,,137.5,199.1,4.6,125.68,yes,yes,273.2,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-main_plate_r2_c2,main_plate_r2_c2.stl,plate,1,,,,,,137.5,160.6,4.6,101.23,yes,yes,220.1,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-main_plate_r3_c2,main_plate_r3_c2.stl,plate,1,,,,,,137.5,210.6,4.6,132.77,yes,yes,288.6,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
-back_plate_r1_c1,back_plate_r1_c1.stl,plate,1,,,,,,170.5,199.1,3.0,98.05,yes,yes,338.2,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-back_plate_r2_c1,back_plate_r2_c1.stl,plate,1,,,,,,170.5,160.6,3.0,79.01,yes,yes,273.3,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-back_plate_r3_c1,back_plate_r3_c1.stl,plate,1,,,,,,170.5,210.6,3.0,103.52,yes,yes,357.8,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-back_plate_r1_c2,back_plate_r1_c2.stl,plate,1,,,,,,137.5,199.1,3.0,79.18,yes,yes,273.4,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-back_plate_r2_c2,back_plate_r2_c2.stl,plate,1,,,,,,137.5,160.6,3.0,63.71,yes,yes,220.3,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-back_plate_r3_c2,back_plate_r3_c2.stl,plate,1,,,,,,137.5,210.6,3.0,83.10,yes,yes,288.7,0.0,0.4,"outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, three small dials; print dial face up"
-post_back,post_back.stl,frame,12,,,,,,10.0,10.0,30.4,2.21,yes,yes,0.7,0.0,0.4,between the main plate and the back plate; a screw into each end
-front_plate_r1_c1,front_plate_r1_c1.stl,plate,1,,,,,,154.0,154.0,3.0,68.00,yes,yes,234.7,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
-front_plate_r2_c1,front_plate_r2_c1.stl,plate,1,,,,,,154.0,154.0,3.0,68.00,yes,yes,234.7,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
-front_plate_r1_c2,front_plate_r1_c2.stl,plate,1,,,,,,154.0,154.0,3.0,68.04,yes,yes,234.7,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
-front_plate_r2_c2,front_plate_r2_c2.stl,plate,1,,,,,,154.0,154.0,3.0,68.03,yes,yes,234.7,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
+plate_strap,plate_strap.stl,frame,30,,,,,,28.0,16.0,3.0,1.29,yes,yes,4.3,0.0,0.4,ties two tiles together across a seam with 2 screws
+main_plate_r1_c1,main_plate_r1_c1.stl,plate,1,,,,,,174.5,200.5,4.6,160.62,yes,yes,349.2,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+main_plate_r2_c1,main_plate_r2_c1.stl,plate,1,,,,,,174.5,166.5,4.6,131.99,yes,yes,289.6,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+main_plate_r3_c1,main_plate_r3_c1.stl,plate,1,,,,,,174.5,221.0,4.6,176.94,yes,yes,384.7,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+main_plate_r1_c2,main_plate_r1_c2.stl,plate,1,,,,,,141.5,200.5,4.6,130.23,yes,yes,283.1,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+main_plate_r2_c2,main_plate_r2_c2.stl,plate,1,,,,,,141.5,166.5,4.6,108.03,yes,yes,234.8,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+main_plate_r3_c2,main_plate_r3_c2.stl,plate,1,,,,,,141.5,221.0,4.6,143.56,yes,yes,312.1,0.0,0.4,pin holes for every arbor behind the main wheel; hexagonal pocket for the fixed tube
+back_plate_r1_c1,back_plate_r1_c1.stl,plate,1,,,,,,174.5,200.5,3.0,101.72,yes,yes,348.8,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+back_plate_r2_c1,back_plate_r2_c1.stl,plate,1,,,,,,174.5,166.5,3.0,83.82,yes,yes,290.2,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+back_plate_r3_c1,back_plate_r3_c1.stl,plate,1,,,,,,174.5,221.0,3.0,111.43,yes,yes,384.5,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+back_plate_r1_c2,back_plate_r1_c2.stl,plate,1,,,,,,141.5,200.5,3.0,82.52,yes,yes,283.2,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+back_plate_r2_c2,back_plate_r2_c2.stl,plate,1,,,,,,141.5,166.5,3.0,68.33,yes,yes,235.1,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+back_plate_r3_c2,back_plate_r3_c2.stl,plate,1,,,,,,141.5,221.0,3.0,90.23,yes,yes,311.9,0.0,0.4,"outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral (223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small dials; print dial face up"
+post_back,post_back.stl,frame,12,,,,,,10.0,10.0,35.4,2.58,yes,yes,0.7,0.0,0.4,between the main plate and the back plate; a screw into each end
+front_plate_r1_c1,front_plate_r1_c1.stl,plate,1,,,,,,158.0,158.0,3.0,71.75,yes,yes,247.2,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
+front_plate_r2_c1,front_plate_r2_c1.stl,plate,1,,,,,,158.0,158.0,3.0,71.74,yes,yes,247.2,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
+front_plate_r1_c2,front_plate_r1_c2.stl,plate,1,,,,,,158.0,158.0,3.0,71.79,yes,yes,247.2,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
+front_plate_r2_c2,front_plate_r2_c2.stl,plate,1,,,,,,158.0,158.0,3.0,71.77,yes,yes,247.2,0.0,0.4,"zodiac scale, 1 degree per mark, Aries at the top, clockwise; channel for the calendar ring"
 calendar_ring,calendar_ring.stl,dial,1,,,,,,244.0,244.0,2.0,15.01,yes,yes,84.0,0.0,0.4,Egyptian calendar: 12 months of 30 days and 5 extra days; turns by hand in its channel (a quarter day's slip a year); held by 4 clips
 ring_clip,ring_clip.stl,frame,4,,,,,,13.8,13.8,1.5,0.21,yes,yes,1.4,0.0,0.4,holds the calendar ring in its channel; one screw
 post_front,post_front.stl,frame,4,,,,,,12.0,12.0,100.4,10.75,yes,yes,1.1,0.0,0.4,between the main plate and the front plate; a screw into each end
-pointer_games,pointer_games.stl,pointer,1,,,,,,20.0,11.0,3.0,0.25,yes,yes,0.9,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
-pointer_callippic,pointer_callippic.stl,pointer,1,,,,,,20.0,11.0,3.0,0.25,yes,yes,0.9,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
-pointer_exeligmos,pointer_exeligmos.stl,pointer,1,,,,,,20.0,11.0,3.0,0.25,yes,yes,0.9,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
+pointer_games,pointer_games.stl,pointer,1,,,,,,17.1,11.0,3.0,0.23,yes,yes,0.8,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
+pointer_callippic,pointer_callippic.stl,pointer,1,,,,,,17.1,11.0,3.0,0.23,yes,yes,0.8,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
+pointer_exeligmos,pointer_exeligmos.stl,pointer,1,,,,,,17.1,11.0,3.0,0.23,yes,yes,0.8,0.0,0.4,split collar grips the round end of its sleeve by friction; set by hand
 pointer_metonic_hub,pointer_metonic_hub.stl,pointer,1,,,,,,16.0,12.4,7.8,1.15,yes,yes,2.0,0.7,0.4,grips the round end of its sleeve; the pointer bar slides through it
-pointer_metonic_bar,pointer_metonic_bar.stl,pointer,1,,,,,,162.1,6.0,2.4,2.32,yes,yes,9.7,0.0,0.4,slides through its hub as the pin in its tip follows the spiral groove; lift the tip to set it back to the start
+pointer_metonic_bar,pointer_metonic_bar.stl,pointer,1,,,,,,148.6,6.0,2.4,2.12,yes,yes,8.8,0.0,0.4,slides through its hub as the pin in its tip follows the spiral groove; lift the tip to set it back to the start
 pointer_saros_hub,pointer_saros_hub.stl,pointer,1,,,,,,16.0,12.4,7.8,1.15,yes,yes,2.0,0.7,0.4,grips the round end of its sleeve; the pointer bar slides through it
-pointer_saros_bar,pointer_saros_bar.stl,pointer,1,,,,,,138.8,6.0,2.4,1.98,yes,yes,8.3,0.0,0.4,slides through its hub as the pin in its tip follows the spiral groove; lift the tip to set it back to the start
+pointer_saros_bar,pointer_saros_bar.stl,pointer,1,,,,,,143.4,6.0,2.4,2.05,yes,yes,8.5,0.0,0.4,slides through its hub as the pin in its tip follows the spiral groove; lift the tip to set it back to the start
 fit_test_board,fit_test_board.stl,test,1,,,,,,68.0,14.0,4.0,3.26,yes,yes,8.2,0.0,0.4,"print first. From the cut corner: press hole for a 3 mm pin, running hole for a 3 mm pin, press hole for a 2 mm pin, slot for a 2 mm pin, sliding hexagon, push-fit hexagon, bearing for a tube"
 fit_test_plug,fit_test_plug.stl,test,1,,,,,,6.9,6.0,18.0,0.51,yes,yes,0.3,0.0,0.4,"print first. Its three steps go in the board's last three holes: the wide hexagon should slide, the narrow one should push in and stay, the round end should turn freely"
 fit_test_mesh,fit_test_mesh.stl,test,1,,,,,,50.5,16.0,8.6,2.61,yes,yes,7.5,0.0,0.4,"print first, with the gears h2 and i1: one on each post, they should turn each other freely all the way round, with a little play between the teeth and no tight spot"

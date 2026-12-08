@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antikythera mechanism: printable parts, release 0.4 (the whole machine).
+Antikythera mechanism: printable parts, release 0.5 (the whole machine).
 
 Reads layout.csv and layout_meta.json (written by the layout program) and writes STL files, a print
 manifest and a hardware list into ../build/parts, and a check report to the screen. The two lists are also written
@@ -22,7 +22,7 @@ whole assembly stepped through many positions looking for any two pieces that oc
 
 Nothing here has been printed. Fits (press, running, friction) are nominal and need tuning on a real printer.
 
-Usage:  python3 -m antikythera.parts [--steps 120] [--out FOLDER] [--views] [--zip ../static/downloads/antikythera-parts-v0.4.zip]
+Usage:  python3 -m antikythera.parts [--steps 120] [--out FOLDER] [--views] [--zip ../static/downloads/antikythera-parts-v0.5.zip]
         (run it from this folder)
 Requires: numpy, shapely, trimesh, mapbox-earcut, manifold3d
 """
@@ -65,7 +65,7 @@ EPS = 0.01
 ORDER = ["B7", "B6", "B5", "B4", "B3", "B2", "B1", "plate", "F2", "F1", "b1"] + [f"s{i}" for i in range(1, 10)] + \
         ["strap", "c1", "c2", "c3", "c4", "c5", "cp", "p1"]
 ZL = {name: PITCH * (i - 7) for i, name in enumerate(ORDER)}          # where each layer starts, mm in front of the main plate
-MAIN, BACK, FRONT = (0.0, 4.6), (-33.4, -30.4), (105.0, 108.0)       # the three fixed plates (z from, to)
+MAIN, BACK, FRONT = (0.0, 4.6), (-38.4, -35.4), (105.0, 108.0)       # the three fixed plates (z from, to)
 STRAP, CP = (65.0, 69.0), (95.0, 99.0)                                # the two plates carried by the main wheel
 # central tubes: bore radius, outer radius, top
 TUBE = {"T2": (1.65, 3.0, 143.2), "T3": (3.15, 4.5, 135.1), "T4": (4.65, 6.0, 131.4), "T5": (6.15, 7.5, 127.7),
@@ -345,6 +345,9 @@ def main(argv=None):
                         "block": (ring(4.0, PIN_FREE / 2), "pillar_block"),
                         "bush": (ring(4.5, 3.0 + RUN), "bushspacer"),
                         "collar": (ring(4.5, PIN_PRESS / 2), "collar"),
+                        "collar2": (ring(3.5, SMALL_PIN / 2), "collar_2mm_pin"),
+                        "inner": (ring(5.0, 3.4), "tubespacer_e"),
+                        "stud": (ring(4.0, 2.5 + RUN), "studspacer"),
                         "washer": (ring(4.5, PIN_FREE / 2), "washer")}[kind]
         length = round(z1 - z0, 1)
         name = f"{label}_{length:g}mm".replace(".", "p")
@@ -353,6 +356,8 @@ def main(argv=None):
                      "tube": "slides on the round end of a pointer sleeve",
                      "pillar": "slides on a pillar pin between the main wheel and the plate it carries",
                      "block": "under the mean Sun bar", "bush": "slides on a bushing", "collar": "press onto the end of a 3 mm pin",
+                     "collar2": "press onto a 2 mm pin", "inner": "slides on the hexagonal end of axis e's inner tube, behind e6",
+                     "stud": "slides on the end of the k1/k2 stud, behind k2",
                      "washer": "slides on a 3 mm pin"}
             define(name, prism(shape, 0, length), "spacer", note=notes[kind])
         return put(name, frame, tr(c[0], c[1], z0))
@@ -445,21 +450,17 @@ def main(argv=None):
         place_gear(high, arbor, ZL["F1"], bore=HEXB)
         hex_sleeve(arbor, ZL["F2"], ZL["F1"] + T + BOSS)
         steel(3, MAIN[0], ZL["F1"] + T + BOSS, "fixed", fixed[arbor], f"arbor {arbor}, pressed into the main plate")
-    # F: Saros train. d2's teeth pass 3.4 mm from this pin, so nothing wider than 3 mm can stand in front of f1:
-    # f1 pushes onto a thin end of its sleeve, and a slim spacer bears on the sleeve's end.
-    place_gear("f1", "F", ZL["B3"], bore=HEX2B, note="push fit on the thin end of its sleeve")
-    place_gear("f2", "F", ZL["B5"], bore=HEXB)
-    one("sleeve_F", layers((hexagon(HEX_AF).difference(circle(PIN_FREE / 2)), ZL["B5"], ZL["B3"]),
-                           (hexagon(HEX2_AF).difference(circle(PIN_FREE / 2)), ZL["B3"], ZL["B3"] + T + BOSS)),
-        "F", "sleeve", up="+z", note="print standing, thin end up; turns on its pin")
-    spacer("hex", "F", ZL["B5"] + T + BOSS + 0.1, ZL["B3"] - 0.1)
-    spacer("slim", "fixed", ZL["B3"] + T + BOSS + 0.1, -0.1, fixed["F"])
-    spacer("pin", "fixed", zb + 0.1, ZL["B5"] - 0.1, fixed["F"])
-    # H: exeligmos train
-    place_gear("h1", "H", ZL["B6"], bore=HEXB)
-    place_gear("h2", "H", ZL["B1"], bore=HEXB)
-    hex_sleeve("H", ZL["B6"], ZL["B1"] + T + BOSS)
-    spacer("hex", "H", ZL["B6"] + T + BOSS + 0.1, ZL["B1"] - 0.1)
+    # F and H: the eclipse train. On each the gear nearer the back plate is the second of the pair.
+    for arbor, first, second in (("F", "f1", "f2"), ("H", "h1", "h2")):
+        z1, z2 = ZL[rows[first]["layer"]], ZL[rows[second]["layer"]]
+        place_gear(first, arbor, z1, bore=HEXB)
+        place_gear(second, arbor, z2, bore=HEXB)
+        hex_sleeve(arbor, z2, z1 + T + BOSS)
+        if z1 - (z2 + T + BOSS) > 1:
+            spacer("hex", arbor, z2 + T + BOSS + 0.1, z1 - 0.1)
+        spacer("pin", "fixed", z1 + T + BOSS + 0.1, -0.1, fixed[arbor])
+        if z2 - zb > 1:
+            spacer("pin", "fixed", zb + 0.1, z2 - 0.1, fixed[arbor])
     # Pa: 76-year train, the 60 and 12 as one piece turning on the pin
     comp = layers((profiles["p2"][0].difference(circle(PIN_FREE / 2)), ZL["B4"], ZL["B4"] + T),
                   (circle(profiles["p2"][1]["rf"]).difference(circle(PIN_FREE / 2)), ZL["B4"] + T, ZL["B3"]),
@@ -497,19 +498,25 @@ def main(argv=None):
     spacer("pin", "fixed", zb + 0.1, ZL["B4"] - 0.1, fixed["M"])
     steel(3, BACK[0], ZL["F2"] + T + BOSS, "fixed", fixed["M"], "arbor M, pressed into the back plate")
 
-    # ---- pointer arbors: the sleeve runs out through the back plate and carries a pointer
+    # ---- pointer arbors: the sleeve runs out through the back plate and carries a pointer. Each turns on a pin
+    # from the main plate. The teeth of d2 pass 2.3 mm from the axis of i, so its pin is a 2 mm one, and what
+    # keeps its sleeve back is a collar on the pin behind d2, not a spacer that reaches to the main plate.
     z_ptr = BACK[0] - 4.2                               # where the pointer sleeves end
     for arbor, gears in (("N", ("n1", "n2", "n3")), ("O", ("o1",)), ("Q", ("q1",)), ("G", ("g1", "g2")), ("I", ("i1",))):
         zs = sorted(ZL[rows[g]["layer"]] for g in gears)
+        thin = arbor == "I"
         for g in gears:
             place_gear(g, arbor, ZL[rows[g]["layer"]], bore=HEXB)
         stepped(f"sleeve_{arbor}", arbor, [("round", 3.0, z_ptr, zs[0]), ("hex", HEX_AF, zs[0], zs[-1] + T + BOSS)],
-                PIN_FREE / 2, "lay", "print lying down; the round end takes the pointer")
+                SLOT_W / 2 if thin else PIN_FREE / 2, "lay", "print lying down; the round end takes the pointer" +
+                ("; turns on a 2 mm pin" if thin else ""))
         if zs[0] - zb > 1:
             spacer("tube", arbor, zb + 0.1, zs[0] - 0.1)
-        if -(zs[-1] + T + BOSS) > 1:
+        if thin:
+            spacer("collar2", "fixed", zs[-1] + T + BOSS + 0.1, zs[-1] + T + BOSS + 2.6, fixed[arbor])
+        elif -(zs[-1] + T + BOSS) > 1:
             spacer("pin", "fixed", zs[-1] + T + BOSS + 0.1, -0.1, fixed[arbor])
-        steel(3, z_ptr, MAIN[1], "fixed", fixed[arbor], f"arbor {arbor}, pressed into the main plate")
+        steel(2 if thin else 3, z_ptr, MAIN[1], "fixed", fixed[arbor], f"arbor {arbor}, pressed into the main plate")
 
     # ---- axis e: three bodies turning inside one another on one pin
     ze = {g: ZL[rows[g]["layer"]] for g in ("e1", "e2", "e3", "e4", "e5", "e6")}
@@ -551,6 +558,9 @@ def main(argv=None):
     place_gear("k2", "K2", ZL["B6"], bore=("round", 2.5 + RUN), boss=None, feats=[slots["k2"]],
                note=f"slot for k1's pin; profile shifted like e6 ({shift_x['k2']:+.2f})")
     steel(2, ZL["B6"], ZL["B5"] + 4.8, "K1", (rk, 0), "Moon pin, pressed into k1, runs in k2's slot")
+    # behind e6 and k2 there is a layer more before the back plate: a ring on each keeps it in its place
+    spacer("inner", "E6", zb + 0.3, ze["e6"] - 0.1)
+    spacer("stud", "E3", zb + 0.3, ZL["B6"] - 0.1, (kr + moon_offset, 0))
 
     # ---- the Moon's arbor: a rod from b3 to the front
     rod_top = 164.0
@@ -832,7 +842,7 @@ def main(argv=None):
     one("gear_a1_48t_crown", moved(a1_mesh, a1_at), "A", "gear", up="-x", nozzle="0.2", teeth=48, module_mm=f"{mod['a1']:.3f}",
         profile_shift="cut by b1", layer="beside b1", arbor="A", note="crown gear: each tooth space is the path of one b1 tooth; "
         f"teeth {a1_teeth[0]:.1f} mm thick at the root, {a1_teeth[2]:.1f} mm at the tip; push fit on the crank shaft; print teeth up")
-    block_x = (x_face + 6.6, 153.8)
+    block_x = (x_face + 6.6, meta["back_plate"][0] - 0.4)       # the bearing block ends just inside the plates' edge
     shaft_r = 4.0
     shaft_mesh = layers((hexagon(shaft_af), 0, 6.0), (circle(shaft_r), 6.0, block_x[1] - x_face + 0.8),
                         (hexagon(shaft_af), block_x[1] - x_face + 0.8, block_x[1] - x_face + 8.8))
@@ -905,9 +915,7 @@ def main(argv=None):
     # =======================================================================
     rm, rs = meta["dials"]["metonic"], meta["dials"]["saros"]
     N, G = fixed["N"], fixed["G"]
-    half_w = max(rm[1], rs[1]) + 6 * k
-    # the last cells of the calendar spiral lie one turn's width outside the end of its groove, at the top
-    top, bot = N[1] + rm[1] + (rm[1] - rm[0]) / 5 + 1.5, G[1] - rs[1] - 6 * k
+    half_w, bot, top = meta["back_plate"]
 
     # ---- back dials: spiral grooves, cells, sub-dials (all on the outer face of the back plate)
     def spiral_dial(arbor, centre, rin, rout, turns, cells, start_deg):
@@ -917,14 +925,19 @@ def main(argv=None):
         def at(s, r_extra=0.0):
             ang = math.radians(start_deg) + sgn * s
             r = rin + p * s / TAU + r_extra
-            return centre[0] + r * math.cos(ang), centre[1] + r * math.sin(ang)
+            # to a millionth of a mm: the two spirals end on one line, and their last marks must lie on it exactly
+            return round(centre[0] + r * math.cos(ang), 6), round(centre[1] + r * math.sin(ang), 6)
         groove = LineString([at(s) for s in np.linspace(0, TAU * turns, 90 * turns + 1)]).buffer(1.2)
         marks, glyphs = [], []
         ds = TAU * turns / cells
         for i in range(cells + 1):
             marks.append(LineString([at(i * ds, 2.2), at(i * ds, p - 2.2)]).buffer(0.3))
+        # the scale lies along the outer side of the groove: the ground it covers, and the ground inside the first turn
+        edge = [at(s, p) for s in np.linspace(TAU * (turns - 1), TAU * turns, 181)]
+        inside = Polygon([at(s) for s in np.linspace(0, TAU, 181)])
         return {"p": p, "sgn": sgn, "at": at, "ds": ds, "groove": groove, "marks": marks, "glyphs": glyphs, "rin": rin, "rout": rout,
-                "turns": turns, "centre": centre, "arbor": arbor, "start": math.radians(start_deg), "cells": cells}
+                "turns": turns, "centre": centre, "arbor": arbor, "start": math.radians(start_deg), "cells": cells,
+                "scale": Polygon(edge).difference(inside), "inside": inside}
 
     def label(s, height, where, up_deg):
         """Lettering for the back dials: reads correctly from behind, top toward up_deg (a direction in the machine's own
@@ -941,8 +954,12 @@ def main(argv=None):
         up = math.degrees(math.atan2(where[1] - dial["centre"][1], where[0] - dial["centre"][0]))
         return label(s, height, where, up)
 
-    metonic = spiral_dial("N", N, rm[0], rm[1], 5, 235, 90)
-    saros = spiral_dial("G", G, rs[0], rs[1], 4, 223, 90)
+    metonic = spiral_dial("N", N, rm[0], rm[1], 5, 235, meta["dial_start_deg"]["metonic"])
+    saros = spiral_dial("G", G, rs[0], rs[1], 4, 223, meta["dial_start_deg"]["saros"])
+    # the two scales end back to back on the centre line, where they share an edge; they must share no ground
+    shared = metonic["scale"].intersection(saros["scale"]).area
+    if shared > 0.01:
+        problems.append(f"the scales of the two spiral dials overlap ({shared:.0f} mm2)")
     for dial in (metonic, saros):
         for i in range(1, dial["cells"] + 1):
             if i == 1 or i % 5 == 0:
@@ -951,10 +968,12 @@ def main(argv=None):
         mark = ("Σ" if moon != "-" else "") + ("Η" if sun != "-" else "")
         saros["glyphs"].append(cell_label(saros, cell, mark, 0.34, 3.6))
     sub_art = []
-    sub_r = 9.0 * k
-    for arbor, parts_, labels in (("O", 4, "1234"), ("Q", 4, "1234"), ("I", 3, ["0", "8", "16"])):
+    sub_r = meta["subdial_radius"]
+    for arbor, parts_, labels, dial in (("O", 4, "1234", metonic), ("Q", 4, "1234", metonic), ("I", 3, ["0", "8", "16"], saros)):
         c = fixed[arbor]
         sub_art.append(ring(sub_r, sub_r - 0.6, c, 72))
+        if not dial["inside"].difference(dial["groove"]).contains(circle(sub_r + 1.0, c)):
+            problems.append(f"the small dial on {arbor} does not fit inside the first turn of its spiral")
         # the numbers run the way the pointer turns: the games pointer one way, the other two the opposite way
         sgn = 1.0 if M.angle(arbor, 1.0) > M.angle(arbor, 0.0) else -1.0
         for i in range(parts_):
@@ -1021,7 +1040,7 @@ def main(argv=None):
     k_sweep = [(fixed["E"], kr + moon_offset + profiles["k2"][1]["ra"])]
     main_back_sites = strap_sites(sx, (sy1, sy2), tips(("B1",)) + arbor_block + post_block + [((0.0, 0.0), 19.0)] +
                                   [(p, 8.0) for p in front_posts] + [(p, 6.0) for p in block_screws], (-half_w, half_w), (bot, top))
-    back_sites = strap_sites(sx, (sy1, sy2), tips(("B5", "B6")) + arbor_block + post_block + k_sweep, (-half_w, half_w), (bot, top))
+    back_sites = strap_sites(sx, (sy1, sy2), tips(("B6", "B7")) + arbor_block + post_block + k_sweep, (-half_w, half_w), (bot, top))
     strap2 = box(-14, -8, 14, 8).difference(unary_union([circle(1.7, (-8, 0), 16), circle(1.7, (8, 0), 16)]))
     define("plate_strap", prism(strap2, 0, 3.0), "frame", note="ties two tiles together across a seam with 2 screws")
 
@@ -1057,7 +1076,8 @@ def main(argv=None):
 
     plate2d = box(-half_w, bot, half_w, top)
     # main plate
-    press = [circle(PIN_PRESS / 2, fixed[n_]) for n_ in ("C", "L", "E", "F", "G", "H", "I", "N", "O", "Pa", "Q")]
+    press = [circle(PIN_PRESS / 2, fixed[n_]) for n_ in ("C", "L", "E", "F", "G", "H", "N", "O", "Pa", "Q")] + \
+        [circle(SMALL_PIN / 2, fixed["I"])]
     main_through = press + [circle(3.0 + RUN + 0.05, fixed[n_]) for n_ in ("D", "M")] + [circle(PIN_FREE / 2 + 0.1)] + \
         [circle(1.7, p, 16) for p in back_posts + front_posts + block_screws] + [circle(1.3, p, 16) for p in strap_holes(main_back_sites)]
     tiles("main_plate", plate2d, MAIN[0], MAIN[1], xcuts, ycuts, main_through, pockets=((hexagon(fix_af), MAIN[1] - pocket_floor),),
@@ -1068,8 +1088,9 @@ def main(argv=None):
         [circle(PIN_FREE / 2 - 0.05, fixed[n_]) for n_ in ("E", "F", "H", "Pa")] + [circle(PIN_PRESS / 2, fixed["M"])] + \
         [circle(1.7, p, 16) for p in back_posts] + [circle(1.3, p, 16) for p in strap_holes(back_sites)]
     tiles("back_plate", plate2d, BACK[0], BACK[1], xcuts, ycuts, back_through, engrave_deep=back_deep, engrave_fine=back_fine,
-          face="bottom", note="outer face: Metonic spiral (235 months) above, Saros spiral (223 months, eclipse months marked "
-          "with Σ for Moon and Η for Sun) below, three small dials; print dial face up")
+          face="bottom", note="outer face: Metonic spiral (235 months) above, starting on the inside at the bottom; Saros spiral "
+          "(223 months, eclipse months marked with Σ for Moon and Η for Sun) below, starting on the inside at the top; three small "
+          "dials; print dial face up")
     place_straps(back_sites, BACK[1])
     post = prism(ring(post_r, 1.3, n=32), 0, -BACK[1])
     define("post_back", post, "frame", note="between the main plate and the back plate; a screw into each end")
@@ -1130,7 +1151,8 @@ def main(argv=None):
     z_face = BACK[0]
     for arbor, cycle in (("O", "games"), ("Q", "callippic"), ("I", "exeligmos")):
         A.frame(arbor + "P", start_turn(arbor, math.pi / 2), axis=arbor)
-        plan = unary_union([circle(5.5), Polygon([(0, -2.2), (10, -2.2), (14.5, 0), (10, 2.2), (0, 2.2)])]).difference(
+        tip = sub_r - 2.2
+        plan = unary_union([circle(5.5), Polygon([(0, -2.2), (tip - 4.5, -2.2), (tip, 0), (tip - 4.5, 2.2), (0, 2.2)])]).difference(
             unary_union([circle(3.0), box(-8, -0.4, -2, 0.4)]))
         mesh = layers((plan, z_face - 2.4, z_face - 0.4), (circle(5.5).difference(unary_union([circle(3.0), box(-8, -0.4, -2, 0.4)])),
                                                          z_face - 3.4, z_face - 2.4))

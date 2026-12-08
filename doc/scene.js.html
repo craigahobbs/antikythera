@@ -339,9 +339,8 @@ export function createScene(canvas, renderer) {
     const [, metonicOuter] = layoutInfo.metonicDial;
     const [, sarosOuter] = layoutInfo.sarosDial;
     const centers = {'N': gearPlace('n1'), 'G': gearPlace('g1'), 'O': gearPlace('o1'), 'Q': gearPlace('q1'), 'I': gearPlace('i1')};
-    const plateWidth = 2 * (Math.max(metonicOuter, sarosOuter) + 11);
-    const plateTop = centers.N.y + metonicOuter + 11;
-    const plateBottom = centers.G.y - sarosOuter - 11;
+    const [plateHalfWidth, plateBottom, plateTop] = layoutInfo.backPlate;
+    const plateWidth = 2 * plateHalfWidth;
     const backMaterial = new THREE.MeshStandardMaterial({'color': 0x6f5730, 'transparent': true, 'opacity': 0.86, 'roughness': 0.8});
     for (const [layer, material, offset] of [['backdial', backMaterial, -2], ['plate', plateMaterial, 0]]) {
         const plate = new THREE.Mesh(new THREE.BoxGeometry(plateWidth, plateTop - plateBottom, 2), material);
@@ -441,72 +440,81 @@ export function createScene(canvas, renderer) {
     device.add(atLayer(back, 'backdial', -6));
     const lineMaterial = new THREE.LineBasicMaterial({'color': 0xe8d2a0});
     const hands = {};
-    function spiral(center, inner, outer, loops, cells) {
+    // A spiral groove that starts at the angle "start" (radians) and runs out anticlockwise, as its pointer turns
+    // seen from the front. The scale lies along its outer side: each cell's dividing line runs outward from it.
+    function spiral(center, inner, outer, loops, cells, start) {
+        const pitch = (outer - inner) / loops;
+        const at = (turn, extra) => {
+            const radius = inner + pitch * turn + extra;
+            const angle = start + turn * 2 * Math.PI;
+            return new THREE.Vector3(center.x + radius * Math.cos(angle), center.y + radius * Math.sin(angle), 0);
+        };
         const points = [];
         for (let part = 0; part &lt;= loops * 120; part++) {
-            const turn = part / 120;
-            const radius = inner + (outer - inner) * turn / loops;
-            const angle = turn * 2 * Math.PI;
-            points.push(new THREE.Vector3(center.x + radius * Math.cos(angle), center.y + radius * Math.sin(angle), 0));
+            points.push(at(part / 120, 0));
         }
         back.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial));
         const ticks = [];
-        for (let cell = 0; cell &lt; cells; cell++) {
-            const turn = cell * loops / cells;
-            const radius = inner + (outer - inner) * turn / loops;
-            const pitch = (outer - inner) / loops;
-            for (const reach of [radius, radius - pitch * 0.8]) {
-                ticks.push(new THREE.Vector3(
-                    center.x + Math.max(reach, inner - pitch) * Math.cos(turn * 2 * Math.PI),
-                    center.y + Math.max(reach, inner - pitch) * Math.sin(turn * 2 * Math.PI),
-                    0
-                ));
-            }
+        for (let cell = 0; cell &lt;= cells; cell++) {
+            ticks.push(at(cell * loops / cells, 0), at(cell * loops / cells, pitch * 0.8));
         }
         back.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks), new THREE.LineBasicMaterial({'color': 0x8c7a55})));
     }
-    // A hand that turns "sense" times its output; on a spiral of several loops its tip slides from "inner" to "outer"
-    function addHand(key, center, [inner, outer], loops, sense, name, lines) {
+    // A hand that starts at the angle "start" and turns "sense" times its output; on a spiral of several loops its
+    // tip slides from "inner" to "outer"
+    function addHand(key, center, [inner, outer], loops, sense, start, name, lines) {
         const material = new THREE.MeshStandardMaterial({'color': 0xf3ead8, 'emissive': 0x332b1c});
         const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 2.6, 1.4), material);
         const turner = new THREE.Group();
         turner.position.set(center.x, center.y, -1);
         turner.add(bar);
         back.add(turner);
-        hands[key] = {turner, bar, inner, outer, loops, sense};
+        hands[key] = {turner, bar, inner, outer, loops, sense, start};
         materials[key] = material;
         describe(bar, name, lines);
     }
+    // A small dial of "parts" equal parts, the first starting at the top, where its hand starts
+    const smallRadius = layoutInfo.subDialRadius;
+    const smallStart = Math.PI / 2;
     function smallDial(center, parts) {
         const points = [];
         for (let part = 0; part &lt;= 64; part++) {
-            points.push(new THREE.Vector3(center.x + 17 * Math.cos(part * Math.PI / 32), center.y + 17 * Math.sin(part * Math.PI / 32), 0));
+            points.push(new THREE.Vector3(
+                center.x + smallRadius * Math.cos(part * Math.PI / 32), center.y + smallRadius * Math.sin(part * Math.PI / 32), 0
+            ));
         }
         back.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial));
         const spokes = [];
         for (let part = 0; part &lt; parts; part++) {
-            const angle = part * 2 * Math.PI / parts;
+            const angle = smallStart + part * 2 * Math.PI / parts;
             spokes.push(
                 new THREE.Vector3(center.x, center.y, 0),
-                new THREE.Vector3(center.x + 17 * Math.cos(angle), center.y + 17 * Math.sin(angle), 0)
+                new THREE.Vector3(center.x + smallRadius * Math.cos(angle), center.y + smallRadius * Math.sin(angle), 0)
             );
         }
         back.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(spokes), lineMaterial));
     }
-    spiral(centers.N, layoutInfo.metonicDial[0], metonicOuter, 5, 235);
-    spiral(centers.G, layoutInfo.sarosDial[0], sarosOuter, 4, 223);
-    addHand('metonic', centers.N, layoutInfo.metonicDial, 5, 1, 'Calendar pointer', [
+    const metonicStart = layoutInfo.dialStart.metonic * RADIANS;
+    const sarosStart = layoutInfo.dialStart.saros * RADIANS;
+    spiral(centers.N, layoutInfo.metonicDial[0], metonicOuter, 5, 235, metonicStart);
+    spiral(centers.G, layoutInfo.sarosDial[0], sarosOuter, 4, 223, sarosStart);
+    addHand('metonic', centers.N, layoutInfo.metonicDial, 5, 1, metonicStart, 'Calendar pointer', [
         'Moves one cell a month along a spiral of 235 months (19 years). A pin in the groove slides it outward.'
     ]);
-    addHand('saros', centers.G, layoutInfo.sarosDial, 4, 1, 'Eclipse pointer', [
+    addHand('saros', centers.G, layoutInfo.sarosDial, 4, 1, sarosStart, 'Eclipse pointer', [
         'Moves along a spiral of 223 months. Marked cells are months when an eclipse is possible.'
     ]);
     smallDial(centers.O, 4);
     smallDial(centers.Q, 4);
     smallDial(centers.I, 3);
-    addHand('games', centers.O, [16, 16], 1, -1, 'Games pointer', ['One turn in four years: which athletic festivals fall this year']);
-    addHand('callippic', centers.Q, [16, 16], 1, 1, '76-year pointer', ['One turn in 76 years: four runs of the 19-year calendar']);
-    addHand('exeligmos', centers.I, [16, 16], 1, 1, 'Eclipse-hour pointer', [
+    const smallHand = [smallRadius - 1, smallRadius - 1];
+    addHand('games', centers.O, smallHand, 1, -1, smallStart, 'Games pointer', [
+        'One turn in four years: which athletic festivals fall this year'
+    ]);
+    addHand('callippic', centers.Q, smallHand, 1, 1, smallStart, '76-year pointer', [
+        'One turn in 76 years: four runs of the 19-year calendar'
+    ]);
+    addHand('exeligmos', centers.I, smallHand, 1, 1, smallStart, 'Eclipse-hour pointer', [
         'One turn in three eclipse cycles: add 0, 8 or 16 hours to eclipse times'
     ]);
     for (const [text, center, lift] of [
@@ -581,11 +589,11 @@ export function createScene(canvas, renderer) {
                 pointer.rotation.z = (90 - outputs[key]) * RADIANS;
             }
             phaseBall.rotation.x = (180 - outputs.elongation) * RADIANS;
-            for (const [key, {turner, bar, inner, outer, loops, sense}] of Object.entries(hands)) {
+            for (const [key, {turner, bar, inner, outer, loops, sense, start}] of Object.entries(hands)) {
                 const reach = inner + (outer - inner) * outputs[key] / loops;
                 bar.scale.x = reach;
                 bar.position.x = reach / 2;
-                turner.rotation.z = sense * outputs[key] * 2 * Math.PI;
+                turner.rotation.z = start + sense * outputs[key] * 2 * Math.PI;
             }
             stale = true;
         },

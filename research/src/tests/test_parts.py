@@ -284,11 +284,35 @@ class TestFaults(unittest.TestCase):
         self.assertNotIn('Packed', printed)
         self.assertIn('  collision check: position 1 of 3, ', errors)
         self.assertEqual(problems, [
-            'the axles of c2 and d1 are 34.03 mm apart; their teeth need 33.12 mm',
-            'the axles of d2 and e2 are 71.58 mm apart; their teeth need 73.14 mm',
-            'gear_d2_127t and gear_e2_32t_tube overlap by 30.8 mm3 (at 0.010 years)'
+            'the axles of c2 and d1 are 32.69 mm apart; their teeth need 33.12 mm',
+            'the axles of d2 and e2 are 71.91 mm apart; their teeth need 73.14 mm',
+            'gear_d2_127t and gear_e2_32t_tube overlap by 18.2 mm3 (at 10.212 years)',
+            'gear_c2_48t and gear_d1_24t overlap by 0.4 mm3 (at 10.212 years)'
         ])
-        self.assertRegex(printed, r'3 positions, \d+ pair tests, 1 overlapping pairs\n')
+        self.assertRegex(printed, r'3 positions, \d+ pair tests, 2 overlapping pairs\n')
+
+    def test_dials_too_large(self):
+        # The two spirals' scales may touch along the line between them, and no more: a Metonic spiral 6 mm larger,
+        # or an eclipse spiral that starts at the bottom and so ends there, would put one scale's marks in the other's
+        def larger(meta):
+            meta['dials']['metonic'][1] += 6.0
+
+        def turned(meta):
+            meta['dial_start_deg']['saros'] = 270.0
+        for change, shared in ((larger, 106), (turned, 59)):
+            with self.subTest(change=change.__name__), design(change) as folder:
+                code, _, _, problems = generate(folder, '--steps', '0')
+                self.assertEqual(code, 1)
+                self.assertEqual(problems, [f'the scales of the two spiral dials overlap ({shared} mm2)'])
+
+    def test_small_dials_too_large(self):
+        # A small dial must lie inside the first turn of its spiral, clear of the groove
+        def change(meta):
+            meta['subdial_radius'] = 20.0
+        with design(change) as folder:
+            code, _, _, problems = generate(folder, '--steps', '0')
+        self.assertEqual(code, 1)
+        self.assertEqual(problems, [f'the small dial on {arbor} does not fit inside the first turn of its spiral' for arbor in 'OQI'])
 
     def test_wrong_gear_ratio(self):
         with design() as folder, mock.patch.dict(sim.RATE, {'D': sim.RATE['D'] * 2}):
