@@ -2,9 +2,9 @@
 """
 Antikythera mechanism: printable parts, release 0.3 (the whole machine).
 
-Reads layout.csv and layout_meta.json (written by antikythera_layout.py) and writes STL files, a print
+Reads layout.csv and layout_meta.json (written by the layout program) and writes STL files, a print
 manifest and a hardware list into ../build/parts, and a check report to the screen. The two lists are also written
-beside this script, where the committed copies live.
+in the research folder, where the committed copies live.
 
 What is generated
   * all 69 gears: 66 involute spur gears, the crank's crown gear a1 (cut by the main wheel's own teeth as the two
@@ -14,18 +14,19 @@ What is generated
   * followers, pointers, the front dial with its calendar ring, the back plate with both spiral dials, the main
     plate, posts, the crank and its bearing block.
 
-Every piece is placed in an assembly that moves as the machine does (antikythera_solid.Assembly). Checks:
+Every piece is placed in an assembly that moves as the machine does (solid.Assembly). Checks:
 closed (watertight) mesh and bed fit for every part; a 2D sweep of every spur pair through one tooth pitch; and
 the whole assembly stepped through many positions looking for any two pieces that occupy the same space.
 
 Nothing here has been printed. Fits (press, running, friction) are nominal and need tuning on a real printer.
 
-Usage:  python3 antikythera_parts.py [--steps 120] [--out FOLDER] [--views] [--zip ../downloads/antikythera-parts-v0.3.zip]
+Usage:  python3 -m antikythera.parts [--steps 120] [--out FOLDER] [--views] [--zip ../downloads/antikythera-parts-v0.3.zip]
         (run it from this folder)
-Requires: numpy, shapely, trimesh, mapbox-earcut, manifold3d, matplotlib
+Requires: numpy, shapely, trimesh, mapbox-earcut, manifold3d
 """
 import argparse
 import csv
+import functools
 import json
 import math
 import os
@@ -39,10 +40,10 @@ import numpy as np
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
-import antikythera_layout as L
-import antikythera_sim as S
-import eclipse_marks as EM
-from antikythera_solid import (ALPHA, Assembly, bar, bevel_gear, circle, cut, extrude, from_manifold, gear_polygon,
+from . import eclipse_marks as EM
+from . import layout as L
+from . import sim as S
+from .solid import (ALPHA, Assembly, bar, bevel_gear, circle, cut, extrude, from_manifold, gear_polygon,
                                hexagon, inv, mirror_x, moved, ring, rx, ry, rz, shift, slot, swept, text, text_on_arc,
                                to_manifold, tr, turn, union)
 
@@ -70,6 +71,9 @@ SIGNS = ["ARIES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "SCORPI
 UP = {"+z": np.eye(4), "-z": rx(math.pi), "+x": ry(-math.pi / 2), "-x": ry(math.pi / 2), "lay": rx(math.pi / 2)}
 
 
+PLANETS = {"ma": "Mars", "ju": "Jupiter", "sa": "Saturn"}   # the outer planets' gears are named ma1, ju1, sa1, ...
+
+
 def wrap(a):
     return (a + math.pi) % TAU - math.pi
 
@@ -86,6 +90,57 @@ def layers(*parts):
     """Flat-sided pieces (shape, z from, z to) stacked into one solid."""
     parts = sorted(parts, key=lambda p: p[1])
     return union([prism(shape, z0 - (EPS if i else 0), z1) for i, (shape, z0, z1) in enumerate(parts)])
+
+
+def engrave(slabs, art, zc, face):
+    """Cut `art` into a stack of slabs (shape, z from, z to), from the top face down to zc or from the bottom face up
+    to it. A slab that zc passes through is split in two; slabs wholly on the far side are left alone."""
+    new = []
+    for shape, a0, a1 in slabs:
+        if a0 < zc < a1:
+            lower, upper = (shape, a0, zc), (shape, zc, a1)
+            cut_slab = upper if face == "top" else lower
+            keep = lower if face == "top" else upper
+            new += [keep, (cut_slab[0].difference(art), cut_slab[1], cut_slab[2])]
+        elif (face == "top" and a0 >= zc) or (face == "bottom" and a1 <= zc):
+            new.append((shape.difference(art), a0, a1))
+        else:
+            new.append((shape, a0, a1))
+    return new
+
+
+def check_part(mesh, bed):
+    """A part as it lies on the print bed: its measurements for the print list, and whatever is wrong with it."""
+    faults = []
+    ext = mesh.extents
+    fits = sorted(ext[:2])[1] <= bed - 5 and ext[2] <= bed
+    if not mesh.is_watertight:
+        faults.append("mesh not closed")
+    if not fits:
+        faults.append(f"does not fit a {bed:.0f} mm bed ({ext[0]:.0f} x {ext[1]:.0f})")
+    bodies = len(to_manifold(mesh).decompose())
+    if bodies != 1:
+        faults.append(f"{bodies} separate bodies in one part")
+    tri = mesh.triangles
+    normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    area = np.linalg.norm(normal, axis=1) / 2
+    down = normal[:, 2] / np.maximum(2 * area, 1e-12) < -0.7           # faces that look down, steeper than 45 degrees
+    low = tri[:, :, 2].max(axis=1) < mesh.bounds[0][2] + 0.05
+    footing, overhang = area[down & low].sum() / 100, area[down & ~low].sum() / 100
+    if footing < 0.10:
+        faults.append(f"only {footing:.2f} cm2 on the bed")
+    return {"size_x_mm": f"{ext[0]:.1f}", "size_y_mm": f"{ext[1]:.1f}", "height_mm": f"{ext[2]:.1f}",
+            "volume_cm3": f"{abs(mesh.volume) / 1000:.2f}", "closed_mesh": "yes" if mesh.is_watertight else "NO",
+            "fits_bed": "yes" if fits else "NO", "on_bed_cm2": f"{footing:.1f}", "overhang_cm2": f"{overhang:.1f}"}, faults
+
+
+def tooth_overlap(pa, za, pb, zb, dist):
+    """The largest overlap (mm2) of two meshing gears' outlines, `dist` apart, as they turn through one tooth of the
+    first: a tooth of one starts on the line of centers, in a gap of the other."""
+    worst = 0.0
+    for t in np.linspace(0, 360 / za, 25):
+        worst = max(worst, turn(pa, t).intersection(shift(turn(pb, 180 + 180 / zb - t * za / zb), dist, 0)).area)
+    return worst
 
 
 def bore_shape(spec):
@@ -151,25 +206,29 @@ class Motion:
 
 
 # ---------------------------------------------------------------------------
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backlash", type=float, default=0.10, help="tooth thinning per gear, mm")
     ap.add_argument("--steps", type=int, default=120, help="positions in the whole-machine collision check (0 = skip)")
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "build", "parts"),
-                    help="folder for the STL files and lists (default: build/parts, beside this folder)")
+    ap.add_argument("--data", default=".", help="the research folder, which holds layout.csv and layout_meta.json (default: here)")
+    ap.add_argument("--out", default="", help="folder for the STL files and lists (default: build/parts, beside the research folder)")
     ap.add_argument("--views", action="store_true", help="also draw the assembled machine, into the views folder of --out")
+    ap.add_argument("--view-size", type=int, default=1600, help="size of those pictures, pixels (default 1600)")
     ap.add_argument("--zip", default="", help="also pack everything into this release zip (implies --views)")
     ap.add_argument("--loose", type=float, default=0.0, help="list pieces free to slide this many mm along their axis")
     ap.add_argument("--tight", type=float, default=0.0, help="list moving pieces that pass within this many mm of each other")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     started = time.time()
-    here = os.path.dirname(os.path.abspath(__file__))
+    here = os.path.abspath(a.data)
+    a.out = a.out or os.path.join(here, os.pardir, "build", "parts")
     views = os.path.join(a.out, "views") if a.views or a.zip else ""
-    meta = json.load(open("layout_meta.json"))
+    with open(os.path.join(here, "layout_meta.json"), encoding="utf-8") as f:
+        meta = json.load(f)
     k, bed = meta["scale"], meta["bed"]
     assert meta["layer_pitch"] == PITCH
     L.set_modules(meta["min_module"] / k)
-    rows = {r["gear"]: r for r in csv.DictReader(open("layout.csv"))}
+    with open(os.path.join(here, "layout.csv"), encoding="utf-8") as f:
+        rows = {r["gear"]: r for r in csv.DictReader(f)}
     os.makedirs(a.out, exist_ok=True)
     mod = {g: L.MOD[g] * k for g in L.Z}
     problems, hardware = [], []
@@ -216,10 +275,10 @@ def main():
 
     A.frame("centre", lambda t: np.eye(4), axis="b")
     A.frame("b1", M.matrix("B"), axis="b")
-    for arbor in S.ARBORS:
+    for arbor, carrier in S.ARBORS.items():
         if arbor in ("FIX", "B", "A", "PHB"):
             continue
-        host = {None: "fixed", "B": "b1", "E3": "E3"}[S.ARBORS[arbor]]
+        host = {None: "fixed", "B": "b1", "E3": "E3"}[carrier]
         axis = "b" if fixed.get(arbor) == (0.0, 0.0) else "e" if arbor in ("E", "E3", "E6") else arbor
         A.frame(arbor, M.matrix(arbor), axis=axis, host=host)
     A.frame("MEF", follower("ME2", dM), axis="b")
@@ -276,7 +335,8 @@ def main():
         length = round(z1 - z0, 1)
         name = f"{label}_{length:g}mm".replace(".", "p")
         if name not in A.parts:
-            notes = {"hex": "slides on a hexagonal sleeve", "pin": "slides on a 3 mm pin", "slim": "slides on a 3 mm pin", "tube": "slides on the round end of a pointer sleeve",
+            notes = {"hex": "slides on a hexagonal sleeve", "pin": "slides on a 3 mm pin", "slim": "slides on a 3 mm pin",
+                     "tube": "slides on the round end of a pointer sleeve",
                      "pillar": "slides on a pillar pin between the main wheel and the plate it carries",
                      "block": "under the mean Sun bar", "bush": "slides on a bushing", "collar": "press onto the end of a 3 mm pin",
                      "washer": "slides on a 3 mm pin"}
@@ -333,8 +393,8 @@ def main():
         return mesh
 
     def gear_info(g):
-        return dict(teeth=L.Z[g], module_mm=f"{mod[g]:.3f}", profile_shift=f"{shift_x[g]:+.2f}",
-                    layer=rows[g]["layer"] if g in rows else "on e3", arbor=S.G[g]["arbor"])
+        return {"teeth": L.Z[g], "module_mm": f"{mod[g]:.3f}", "profile_shift": f"{shift_x[g]:+.2f}",
+                "layer": rows[g]["layer"] if g in rows else "on e3", "arbor": S.G[g]["arbor"]}
 
     def place_gear(g, frame, z0, note="", up=None, **kw):
         mesh = gear_solid(g, **kw)
@@ -354,7 +414,7 @@ def main():
     # =======================================================================
     zb = BACK[1]                                       # inner face of the back plate
 
-    def pin_note(g, d):
+    def pin_note(d):
         return f"2 mm pin hole at {d:.2f} mm"
 
     # ---- plain arbors: a hexagonal sleeve on a fixed pin
@@ -473,7 +533,7 @@ def main():
         f"k2 on the narrow one, {moon_offset:.3f} mm off-center")
     A.mate("stud_k1_k2", "gear_e3_e4_platform")
     place_gear("k1", "K1", ZL["B5"], bore=("round", 4.7 + RUN), thick=4.8, boss=None, feats=[circle(SMALL_PIN / 2, (rk, 0))],
-               note=pin_note("k1", rk))
+               note=pin_note(rk))
     place_gear("k2", "K2", ZL["B6"], bore=("round", 2.5 + RUN), boss=None, feats=[slots["k2"]],
                note=f"slot for k1's pin; profile shifted like e6 ({shift_x['k2']:+.2f})")
     steel(2, ZL["B6"], ZL["B5"] + 4.8, "K1", (rk, 0), "Moon pin, pressed into k1, runs in k2's slot")
@@ -513,7 +573,8 @@ def main():
                       (circle(info["rf"] - 1.0, n=192).difference(unary_union([hole, pocket] + drill)), ZL["b1"], ZL["b1"] + T - RIM),
                       (profiles["b1"][0].difference(unary_union([hole, pocket] + drill)), ZL["b1"] + T - RIM, ZL["b1"] + T))
     one("gear_b1_b2_main_wheel", b1_piece, "b1", "gear", up="-z", nozzle="0.2", teeth="223+64", module_mm=f"{mod['b1']:.3f}",
-        profile_shift="+0.00", layer="b1+F1", arbor="B", note="main wheel with b2; its teeth are 2.4 mm thick (they only meet the crown gear a1); pin "
+        profile_shift="+0.00", layer="b1+F1", arbor="B",
+        note="main wheel with b2; its teeth are 2.4 mm thick (they only meet the crown gear a1); pin "
         "holes for the spoke arbors, the mean Sun block and 8 pillars")
 
     # the output tubes, innermost first; each is one piece with the thing that drives it
@@ -565,7 +626,7 @@ def main():
         piece = layers((profiles[g][0].difference(unary_union([hole, spokes(g, hub_r + 3)])), z0, z0 + T),
                        (circle(hub_r).difference(hole), z0 + T, z_hub), (circle(ro).difference(hole), z_hub, top))
         one(f"gear_{g}_{L.Z[g]}t_tube_{tube[1]}", piece, S.G[g]["arbor"], "gear", nozzle="0.2",
-            note=f"{g} with the tube of the {dict(ma7='Mars', ju7='Jupiter', sa7='Saturn')[g]} pointer", **gear_info(g))
+            note=f"{g} with the tube of the {PLANETS[g[:2]]} pointer", **gear_info(g))
 
     # =======================================================================
     # 3. On the main wheel, up to the Strap: Mercury, Venus, the nodes
@@ -685,10 +746,11 @@ def main():
         stud = layers((circle(3.0, tuple(P6)).difference(drill), z6 - 0.4, z5 - 0.1),
                       (circle(r1, tuple(P5)).difference(drill), z5 - 0.1, z5 + T + 0.2),
                       (circle(shoulder, tuple(P5)).difference(drill), z5 + T + 0.2, zc))
-        one(f"stud_{pl.lower()}", stud, "b1", "stud", up="-z", note=f"on the Circular Plate, held by a 3 mm pin and a second pin ({key_d:g} mm) that stops it turning; "
+        one(f"stud_{pl.lower()}", stud, "b1", "stud", up="-z",
+            note=f"on the Circular Plate, held by a 3 mm pin and a second pin ({key_d:g} mm) that stops it turning; "
             f"pin gear on the wide step, slot gear on the narrow one, {off:.2f} mm off-center")
         place_gear(pre + "5", pre.upper() + "5", z5, bore=("round", r1 + RUN), boss=None, feats=[circle(SMALL_PIN / 2, (d, 0))],
-                   note=pin_note(pre + "5", d))
+                   note=pin_note(d))
         place_gear(pre + "6", pre.upper() + "6", z6, bore=("round", 3.0 + RUN), boss=None, feats=[slots[pre + "6"]],
                    note="slot for the pin gear's pin")
         if z5 - (z6 + T) > 1.5:
@@ -782,23 +844,23 @@ def main():
     z_ptr0 = FRONT[1] + 1.5
     names = [("T9", "SAO", "SATURN", 112.0), ("T8", "JUO", "JUPITER", 109.0), ("T7", "MAO", "MARS", 106.0), ("T6", "SUF", "SUN", 121.0),
              ("T5", "VEF", "VENUS", 103.0), ("T4", "MEF", "MERCURY", 100.0), ("T3", "DRT", "NODE", 95.0)]
-    for i, (tube, frame, label, tip) in enumerate(names):
+    for i, (tube, frame, word, tip) in enumerate(names):
         ro = TUBE[tube][1]
         z0 = z_ptr0 + 3.7 * i
         assert abs(z0 + 3.4 - TUBE[tube][2]) < 1e-6
         arm = unary_union([box(0, -3.5, tip - 8, 3.5), Polygon([(tip - 8, -3.5), (tip, 0), (tip - 8, 3.5)])])
-        if label == "NODE":
+        if word == "NODE":
             arm = unary_union([arm, turn(arm, 180)])
         collar = circle(ro + 3.5)
         plan = unary_union([arm, collar]).difference(unary_union([circle(ro), box(-ro - 5, -0.4, -ro + 1, 0.4)]))
-        letters = shift(text(label, 4.0), ro + 7, -2.0)
+        letters = shift(text(word, 4.0), ro + 7, -2.0)
         mesh = layers((plan, z0, z0 + 1.4), (plan.difference(letters), z0 + 1.4, z0 + 2.0),
                       (collar.difference(unary_union([circle(ro), box(-ro - 5, -0.4, -ro + 1, 0.4)])), z0 + 2.0, z0 + 3.4))
-        nm = one(f"pointer_{label.lower()}", mesh, frame, "pointer", note="split collar grips its tube by friction; set by hand")
+        nm = one(f"pointer_{word.lower()}", mesh, frame, "pointer", note="split collar grips its tube by friction; set by hand")
         A.mate(nm, next(n_ for n_ in A.parts if f"tube_{tube[1]}" in n_))
     # b0 on the tip of the mean Sun tube, mp1 in the Moon cap
     r_b = L.Z["b0"] * mod["b0"] / 2
-    b0, binfo = bevel_gear(L.Z["b0"], mod["b0"], 3.5, 2.0, 5.0, 2.0)
+    b0, _ = bevel_gear(L.Z["b0"], mod["b0"], 3.5, 2.0, 5.0, 2.0)
     b0 = cut(b0, [prism(hexagon(5.25), -10, 10)])
     one("gear_b0_20t_bevel", moved(b0, tr(0, 0, z_apex - r_b)), "b1", "gear", nozzle="0.2", teeth=20, module_mm=f"{mod['b0']:.3f}",
         profile_shift="bevel", layer="front", arbor="B", note="mean Sun gear; push fit on the hexagonal tip of tube 2")
@@ -847,8 +909,8 @@ def main():
         ds = TAU * turns / cells
         for i in range(cells + 1):
             marks.append(LineString([at(i * ds, 2.2), at(i * ds, p - 2.2)]).buffer(0.3))
-        return dict(p=p, sgn=sgn, at=at, ds=ds, groove=groove, marks=marks, glyphs=glyphs, rin=rin, rout=rout, turns=turns,
-                    centre=centre, arbor=arbor, start=math.radians(start_deg), cells=cells)
+        return {"p": p, "sgn": sgn, "at": at, "ds": ds, "groove": groove, "marks": marks, "glyphs": glyphs, "rin": rin, "rout": rout,
+                "turns": turns, "centre": centre, "arbor": arbor, "start": math.radians(start_deg), "cells": cells}
 
     def label(s, height, where, up_deg):
         """Lettering for the back dials: reads correctly from behind, top toward up_deg (a direction in the machine's own
@@ -883,8 +945,10 @@ def main():
         sgn = 1.0 if M.angle(arbor, 1.0) > M.angle(arbor, 0.0) else -1.0
         for i in range(parts_):
             deg = 90 + sgn * 360 / parts_ * i
-            sub_art.append(LineString([(c[0] + 6 * math.cos(math.radians(deg)), c[1] + 6 * math.sin(math.radians(deg))),
-                                       (c[0] + sub_r * math.cos(math.radians(deg)), c[1] + sub_r * math.sin(math.radians(deg)))]).buffer(0.3))
+            sub_art.append(LineString([
+                (c[0] + 6 * math.cos(math.radians(deg)), c[1] + 6 * math.sin(math.radians(deg))),
+                (c[0] + sub_r * math.cos(math.radians(deg)), c[1] + sub_r * math.sin(math.radians(deg)))
+            ]).buffer(0.3))
             mid = math.radians(deg + sgn * 180 / parts_)
             where = (c[0] + (sub_r - 4.5) * math.cos(mid), c[1] + (sub_r - 4.5) * math.sin(mid))
             sub_art.append(label(labels[i], 3.2, where, 90))
@@ -934,7 +998,7 @@ def main():
 
     def tips(layer_names, extra=0.0):
         out = []
-        for g, r in rows.items():
+        for r in rows.values():
             if r["zone"] == "behind b1" and r["layer"] in layer_names:
                 out.append((fixed[r["arbor"]], float(r["tip_radius_printed_mm"]) + extra))
         return out
@@ -973,19 +1037,7 @@ def main():
                     art_here = art.intersection(cell)
                     if art_here.is_empty:
                         continue
-                    new = []
-                    for shape, a0, a1 in steps:            # split every slab at the engraving's depth
-                        zc_ = z1 - depth if face == "top" else z0 + depth
-                        if a0 < zc_ < a1:
-                            lower, upper = (shape, a0, zc_), (shape, zc_, a1)
-                            cut_slab = upper if face == "top" else lower
-                            keep = lower if face == "top" else upper
-                            new += [keep, (cut_slab[0].difference(art_here), cut_slab[1], cut_slab[2])]
-                        elif (face == "top" and a0 >= zc_) or (face == "bottom" and a1 <= zc_):
-                            new.append((shape.difference(art_here), a0, a1))
-                        else:
-                            new.append((shape, a0, a1))
-                    steps = new
+                    steps = engrave(steps, art_here, z1 - depth if face == "top" else z0 + depth, face)
                 steps = [s_ for s_ in steps if not s_[0].is_empty]
                 one(f"{name}_r{j + 1}_c{i + 1}", layers(*steps), "fixed", "plate", up="+z" if face == "top" else "-z", note=note)
 
@@ -1043,7 +1095,8 @@ def main():
     cal_art = unary_union(cal)
     body = ring(ring_r[1], ring_r[0], n=180)
     upper = ring(ring_r[1] - 1.7, ring_r[0], n=180)
-    cal_ring = layers((body, z_ring[0], FRONT[1]), (upper, FRONT[1], z_ring[1] - 0.6), (upper.difference(cal_art), z_ring[1] - 0.6, z_ring[1]))
+    cal_ring = layers((body, z_ring[0], FRONT[1]), (upper, FRONT[1], z_ring[1] - 0.6),
+                      (upper.difference(cal_art), z_ring[1] - 0.6, z_ring[1]))
     one("calendar_ring", cal_ring, "fixed", "dial", note="Egyptian calendar: 12 months of 30 days and 5 extra days; turns by hand in "
         "its channel (a quarter day's slip a year); held by 4 clips")
     clip = prism(circle(6.9).difference(circle(1.7, n=16)), 0, 1.5)
@@ -1061,26 +1114,28 @@ def main():
     def start_turn(arbor, start):
         return lambda t: tr(*fixed[arbor]) @ rz(start + M.angle(arbor, t) - M.angle(arbor, 0.0))
     z_face = BACK[0]
-    for arbor in ("O", "Q", "I"):
+    for arbor, cycle in (("O", "games"), ("Q", "callippic"), ("I", "exeligmos")):
         A.frame(arbor + "P", start_turn(arbor, math.pi / 2), axis=arbor)
         plan = unary_union([circle(5.5), Polygon([(0, -2.2), (10, -2.2), (14.5, 0), (10, 2.2), (0, 2.2)])]).difference(
             unary_union([circle(3.0), box(-8, -0.4, -2, 0.4)]))
         mesh = layers((plan, z_face - 2.4, z_face - 0.4), (circle(5.5).difference(unary_union([circle(3.0), box(-8, -0.4, -2, 0.4)])),
                                                          z_face - 3.4, z_face - 2.4))
-        nm = one(f"pointer_{dict(O='games', Q='callippic', I='exeligmos')[arbor]}", mesh, arbor + "P", "pointer", up="-z",
+        nm = one(f"pointer_{cycle}", mesh, arbor + "P", "pointer", up="-z",
                  note="split collar grips the round end of its sleeve by friction; set by hand")
         A.mate(nm, f"sleeve_{arbor}")
+
+    def bar_fn(dial, t):                                # a spiral dial's pointer bar slides out as its pointer turns
+        arbor = dial["arbor"]
+        turned = abs(M.angle(arbor, t) - M.angle(arbor, 0.0)) % (TAU * dial["turns"])
+        return start_turn(arbor, dial["start"])(t) @ tr(dial["rin"] + dial["p"] * turned / TAU, 0, 0)
     for dial, nm in ((metonic, "metonic"), (saros, "saros")):
         arbor = dial["arbor"]
         A.frame(arbor + "P", start_turn(arbor, dial["start"]), axis=arbor)
-
-        def bar_fn(t, dial=dial, arbor=arbor):
-            turned = abs(M.angle(arbor, t) - M.angle(arbor, 0.0)) % (TAU * dial["turns"])
-            return start_turn(arbor, dial["start"])(t) @ tr(dial["rin"] + dial["p"] * turned / TAU, 0, 0)
-        A.frame(arbor + "BAR", bar_fn, axis=arbor + "bar")
+        A.frame(arbor + "BAR", functools.partial(bar_fn, dial), axis=arbor + "bar")
         zt = z_face - 4.2                               # the sleeve's end; the bar's tunnel starts here
         hub = layers((box(-8, -6.2, 8, 6.2).difference(circle(3.0)), zt, z_face - 0.4),
-                     (unary_union([box(-8, -6.2, 8, -3.2), box(-8, 3.2, 8, 6.2)]), zt - 2.8, zt), (box(-8, -6.2, 8, 6.2), zt - 4.0, zt - 2.8))
+                     (unary_union([box(-8, -6.2, 8, -3.2), box(-8, 3.2, 8, 6.2)]), zt - 2.8, zt),
+                     (box(-8, -6.2, 8, 6.2), zt - 4.0, zt - 2.8))
         hub_name = one(f"pointer_{nm}_hub", hub, arbor + "P", "pointer", up="+z", note="grips the round end of its sleeve; the pointer "
                        "bar slides through it")
         A.mate(hub_name, f"sleeve_{arbor}")
@@ -1108,59 +1163,45 @@ def main():
     for name, part in A.parts.items():
         mesh = part["mesh"]
         mesh.export(os.path.join(a.out, name + ".stl"))
-        ext = mesh.extents
-        fits = sorted(ext[:2])[1] <= bed - 5 and ext[2] <= bed
-        if not mesh.is_watertight:
-            problems.append(f"{name}: mesh not closed")
-        if not fits:
-            problems.append(f"{name}: does not fit a {bed:.0f} mm bed ({ext[0]:.0f} x {ext[1]:.0f})")
-        bodies = len(to_manifold(mesh).decompose())
-        if bodies != 1:
-            problems.append(f"{name}: {bodies} separate bodies in one part")
-        tri = mesh.triangles
-        normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-        area = np.linalg.norm(normal, axis=1) / 2
-        down = normal[:, 2] / np.maximum(2 * area, 1e-12) < -0.7           # faces that look down, steeper than 45 degrees
-        low = tri[:, :, 2].max(axis=1) < mesh.bounds[0][2] + 0.05
-        footing, overhang = area[down & low].sum() / 100, area[down & ~low].sum() / 100
-        if footing < 0.10:
-            problems.append(f"{name}: only {footing:.2f} cm2 on the bed")
-        manifest.append(dict(part=name, file=name + ".stl", kind=part["kind"], qty=part["qty"], size_x_mm=f"{ext[0]:.1f}",
-                             size_y_mm=f"{ext[1]:.1f}", height_mm=f"{ext[2]:.1f}", volume_cm3=f"{abs(mesh.volume) / 1000:.2f}",
-                             closed_mesh="yes" if mesh.is_watertight else "NO", fits_bed="yes" if fits else "NO",
-                             on_bed_cm2=f"{footing:.1f}", overhang_cm2=f"{overhang:.1f}",
-                             nozzle_mm=part["nozzle"], note=part["note"], **part["extra"]))
+        measured, faults = check_part(mesh, bed)
+        problems += [f"{name}: {fault}" for fault in faults]
+        manifest.append({"part": name, "file": name + ".stl", "kind": part["kind"], "qty": part["qty"], **measured,
+                         "nozzle_mm": part["nozzle"], "note": part["note"], **part["extra"]})
     keys = ["part", "file", "kind", "qty", "teeth", "module_mm", "profile_shift", "layer", "arbor", "size_x_mm",
             "size_y_mm", "height_mm", "volume_cm3", "closed_mesh", "fits_bed", "on_bed_cm2", "overhang_cm2", "nozzle_mm", "note"]
     tally = {}
     for size, length, what in hardware:
         tally.setdefault((size, length, what), 0)
         tally[(size, length, what)] += 1
-    for folder in (a.out, here):                        # the two lists are also kept beside this script
-        with open(os.path.join(folder, "print_manifest.csv"), "w", newline="") as f:
+    for folder in (a.out, here):                        # the two lists are also kept in the research folder
+        with open(os.path.join(folder, "print_manifest.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=keys, restval="")
             w.writeheader()
             w.writerows(manifest)
-        with open(os.path.join(folder, "hardware.csv"), "w", newline="") as f:
+        with open(os.path.join(folder, "hardware.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["item", "length_mm", "qty", "where"])
             for (size, length, what), n_ in sorted(tally.items()):
                 w.writerow([size, f"{length:g}" if length else "", n_, what])
 
     # tooth sweep: each spur pair through one tooth pitch, in the plane
-    worst = []
+    worst, apart = [], []
     for g, d in sorted(L.MESH):
         if g > d or g not in profiles or d not in profiles:
             continue
         pa_, pb_ = profiles[g][0], profiles[d][0]
         za, zb_ = L.Z[g], L.Z[d]
         dist = cd_k2e6 if {g, d} == {"k2", "e6"} else (L.rp(g) + L.rp(d)) * k
-        mx = 0.0
-        for t in np.linspace(0, 360 / za, 25):
-            mx = max(mx, turn(pa_, t).intersection(shift(turn(pb_, 180 + 180 / zb_ - t * za / zb_), dist, 0)).area)
+        mx = tooth_overlap(pa_, za, pb_, zb_, dist)
         worst.append((mx, g, d))
         if mx > 0.02:
             problems.append(f"teeth of {g} and {d} interfere (overlap {mx:.3f} mm2)")
+        for t in (0.0, 0.37):                           # and their axles must stand that far apart, wherever they have turned to
+            (xa, ya), (xb, yb) = M.position(S.G[g]["arbor"], t), M.position(S.G[d]["arbor"], t)
+            apart.append((abs(math.hypot(xb - xa, yb - ya) - dist), g, d))
+            if apart[-1][0] > 0.02:
+                problems.append(f"the axles of {g} and {d} are {math.hypot(xb - xa, yb - ya):.2f} mm apart; their teeth need {dist:.2f} mm")
+                break
     worst.sort(reverse=True)
 
     # the gear trains as built must turn at the rates of the gear table
@@ -1209,18 +1250,20 @@ def main():
         plates = [n_ for n_ in A.parts if n_.startswith(("front_plate", "back_plate", "main_plate"))]
         for name, view, hide in (("front", (0, 0), []), ("back", (180, 0), []), ("side", (90, 0), []), ("oblique", (-35, 25), []),
                                  ("front_open", (0, 0), front + ["calendar_ring", "pointer", "ring_clip", "plate_strap"]),
-                                 ("front_inner", (0, 0), front + ["calendar_ring", "pointer", "ring_clip", "plate_strap", "circular_plate"]),
+                                 ("front_inner", (0, 0),
+                                  front + ["calendar_ring", "pointer", "ring_clip", "plate_strap", "circular_plate"]),
                                  ("back_open", (180, 0), back + ["pointer", "plate_strap"]),
                                  ("oblique_open", (-35, 25), plates + ["calendar_ring", "plate_strap", "ring_clip", "frame"]),
                                  ("oblique_back", (145, 20), back + ["plate_strap"])):
-            A.render(os.path.join(views, name + ".png"), view=view, colors=tint, hide=hide)
+            A.render(os.path.join(views, name + ".png"), view=view, size=a.view_size, colors=tint, hide=hide)
     vol = sum(float(m_["volume_cm3"]) * int(m_["qty"]) for m_ in manifest)
     pieces = sum(int(m_["qty"]) for m_ in manifest)
     kinds = {}
     for m_ in manifest:
         kinds[m_["kind"]] = kinds.get(m_["kind"], 0) + int(m_["qty"])
     print(f"Scale {k:g}x, bed {bed:.0f} mm, gear thickness {T:g} mm, layer pitch {PITCH:g} mm")
-    print(f"Wrote {len(manifest)} part files ({pieces} pieces) to {a.out}/: " + ", ".join(f"{n_} {kind}" for kind, n_ in sorted(kinds.items())))
+    print(f"Wrote {len(manifest)} part files ({pieces} pieces) to {a.out}/: "
+          + ", ".join(f"{n_} {kind}" for kind, n_ in sorted(kinds.items())))
     print(f"Solid volume {vol:.0f} cm3 = about {vol * 1.27 / 1000:.2f} kg of PETG if printed solid")
     pins3 = [h for h in hardware if h[0].startswith("3 mm")]
     pins2 = [h for h in hardware if h[0].startswith("2 mm")]
@@ -1229,9 +1272,11 @@ def main():
     print(f"Plates {2 * half_w:.0f} x {hgt:.0f} mm in 6 tiles each, seams at x={sx:.1f}, y={sy1:.1f} and {sy2:.1f}; "
           f"{len(main_back_sites)} + {len(back_sites)} + {len(front_strap_sites)} straps")
     print(f"Tooth sweep on {len(worst)} meshing pairs: worst overlap {worst[0][0]:.4f} mm2 ({worst[0][1]}~{worst[0][2]})")
+    print(f"Axles of meshing pairs: farthest from the distance their teeth need {max(apart)[0]:.4f} mm ({max(apart)[1]}~{max(apart)[2]})")
     tl = sorted((profiles[g][1]["tip_land"], g) for g in profiles)
     print("Thinnest tooth tips: " + ", ".join(f"{g} {t_:.2f} mm" for t_, g in tl[:4]))
-    print(f"Crown gear a1: teeth {a1_teeth[0]:.2f} mm thick at the root, {a1_teeth[1]:.2f} mm at mid-height, {a1_teeth[2]:.2f} mm near the tip")
+    print(f"Crown gear a1: teeth {a1_teeth[0]:.2f} mm thick at the root, {a1_teeth[1]:.2f} mm at mid-height, "
+          f"{a1_teeth[2]:.2f} mm near the tip")
     print("Profile-shifted gears: " + ", ".join(f"{g} ({L.Z[g]}t, {shift_x[g]:+.2f})" for g in shift_x if shift_x[g]))
     if a.steps:
         print(f"Whole-machine check: {len(A.items)} pieces in {len(A.frames)} moving frames, {a.steps} positions, {tested} pair tests, "
@@ -1241,14 +1286,18 @@ def main():
     print(f"PROBLEMS: {'none' if not problems else len(problems)}")
     for p in problems:
         print("  -", p)
+    if problems:                                        # a design with a known fault fails, and is not packed
+        sys.exit(1)
     if a.zip:
         release = os.path.splitext(os.path.basename(a.zip))[0]
-        files = [(os.path.join(here, "parts_readme.md"), "README.md"), (os.path.join(here, os.pardir, "paper", "layout.png"), "layout.png")]
+        files = [(os.path.join(here, "parts_readme.md"), "README.md"),
+                 (os.path.join(here, os.pardir, "static", "paper", "layout.png"), "layout.png")]
         files += [(os.path.join(a.out, n_), n_) for n_ in ["print_manifest.csv", "hardware.csv"] + sorted(m_["file"] for m_ in manifest)]
         files += [(os.path.join(views, n_), "views/" + n_) for n_ in sorted(os.listdir(views))]
-        files += [(os.path.join(here, n_), "source/" + n_) for n_ in (
-            "antikythera_layout.py", "antikythera_parts.py", "antikythera_sim.py", "antikythera_solid.py", "eclipse_marks.py",
-            "gear_table.csv", "layout.csv", "layout_meta.json")]
+        package = os.path.dirname(os.path.abspath(__file__))
+        files += [(os.path.join(here, n_), "source/" + n_) for n_ in ("pyproject.toml", "gear_table.csv", "layout.csv", "layout_meta.json")]
+        files += [(os.path.join(package, n_), "source/src/antikythera/" + n_) for n_ in sorted(os.listdir(package))
+                  if n_.endswith((".py", ".json")) or n_.startswith("LICENSE")]
         with zipfile.ZipFile(a.zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for path, name in files:                    # fixed dates, so the same parts give the same zip
                 info = zipfile.ZipInfo(f"{release}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
@@ -1260,5 +1309,5 @@ def main():
     print(f"({time.time() - started:.0f} s)", file=sys.stderr)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     main()

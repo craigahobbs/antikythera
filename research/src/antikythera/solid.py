@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antikythera mechanism: solid-geometry helpers for antikythera_parts.py.
+Antikythera mechanism: solid-geometry helpers for the parts generator (antikythera.parts).
 
   * 2D outlines (involute gear, hexagon, slot, engraved text) as shapely polygons;
   * 3D solids (extrusions, bevel gear, a crown gear cut by the gear it meshes with);
@@ -9,16 +9,20 @@ Antikythera mechanism: solid-geometry helpers for antikythera_parts.py.
     for parts that run into each other.
 
 All lengths are printed millimetres. Requires: numpy, shapely, trimesh, mapbox-earcut,
-manifold3d, matplotlib (for lettering).
+manifold3d.
 """
 import math
+import struct
+import zlib
 
 import numpy as np
 import trimesh
-from manifold3d import Manifold, Mesh
+from manifold3d import Manifold, Mesh, OpType  # pylint: disable=no-name-in-module  # a C extension pylint cannot read
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
+
+from .lettering import outline
 
 ALPHA = math.radians(20)
 
@@ -54,7 +58,7 @@ def gear_polygon(z, m, x=0.0, backlash=0.10, n=10):
             pts.append((R * math.cos(t + half(R)), R * math.sin(t + half(R))))
         tm = t + math.pi / z
         pts.append((rf * math.cos(tm), rf * math.sin(tm)))
-    return Polygon(pts).buffer(0), dict(r=r, ra=ra, rf=rf, rb=rb, tip_land=2 * tip_half * ra)
+    return Polygon(pts).buffer(0), {"r": r, "ra": ra, "rf": rf, "rb": rb, "tip_land": 2 * tip_half * ra}
 
 
 def hexagon(af, rot=0.0):
@@ -74,7 +78,7 @@ def slot(r1, r2, w):
     return unary_union([box(r1, -w / 2, r2, w / 2), circle(w / 2, (r1, 0)), circle(w / 2, (r2, 0))])
 
 
-def bar(p, q, w):
+def bar(p, q, w):  # pylint: disable=disallowed-name  # a bar is what the shape is
     """A straight bar of width w from p to q, with round ends."""
     length = math.hypot(q[0] - p[0], q[1] - p[1])
     shape = slot(0, length, w)
@@ -93,22 +97,11 @@ def mirror_x(shape):
     return affinity.scale(shape, xfact=-1, yfact=1, origin=(0, 0))
 
 
-_FONT = None
-
-
-def text(s, height, weight="bold"):
+def text(s, height):
     """Lettering as a polygon, cap height roughly `height`, lower-left corner at the origin."""
-    global _FONT
-    from matplotlib.font_manager import FontProperties
-    from matplotlib.textpath import TextPath
-    if _FONT is None:
-        _FONT = {}
-    prop = _FONT.setdefault(weight, FontProperties(family="DejaVu Sans", weight=weight))
-    path = TextPath((0, 0), s, size=height / 0.73, prop=prop)
     shape = Polygon()
-    for loop in sorted(path.to_polygons(closed_only=True), key=lambda a: -abs(Polygon(a).area) if len(a) > 3 else 0):
-        if len(loop) > 3:
-            shape = shape.symmetric_difference(Polygon(loop).buffer(0))
+    for loop in sorted(outline(s, height / 0.73), key=lambda a: -abs(Polygon(a).area)):
+        shape = shape.symmetric_difference(Polygon(loop).buffer(0))
     return shape
 
 
@@ -237,13 +230,33 @@ def bevel_gear(z, m, face, bore_r, hub_r, hub_len, backlash=0.15, cone=math.radi
         body.append(extrude(circle(hub_r), hub_len + 0.6, back - hub_len))
     solid = union(body)
     hole = extrude(circle(bore_r), apex[2] - back + hub_len + 2, back - hub_len - 1)
-    return cut(solid, [hole]), dict(r=r, apex=float(apex[2]), back=float(back - hub_len), cone_dist=cone_dist)
+    return cut(solid, [hole]), {"r": r, "apex": float(apex[2]), "back": float(back - hub_len), "cone_dist": cone_dist}
 
 
 def swept(cutter, pose, steps):
     """Everything `cutter` touches as it moves: pose(u) for u in steps gives its placement. A Manifold."""
-    import manifold3d
-    return Manifold.batch_boolean([to_manifold(moved(cutter, pose(u))) for u in steps], manifold3d.OpType.Add)
+    return Manifold.batch_boolean([to_manifold(moved(cutter, pose(u))) for u in steps], OpType.Add)
+
+
+# ---------------------------------------------------------------------------
+# Pictures
+# ---------------------------------------------------------------------------
+def write_png(path, pixels):
+    """Write `pixels`, an array of 8-bit RGB values (rows, columns, 3), as a PNG file."""
+    pixels = np.asarray(pixels)
+    if pixels.dtype != np.uint8 or pixels.ndim != 3 or pixels.shape[2] != 3 or pixels.size == 0:
+        raise ValueError("a picture is an array of 8-bit values, rows by columns by 3, and not empty")
+    h, w = pixels.shape[:2]
+    rows = np.empty((h, 1 + 3 * w), dtype=np.uint8)
+    rows[:, 0] = 2                                       # the "Up" filter: each row less the row above (the first less zeros)
+    rows[:, 1:] = pixels.reshape((h, 3 * w))
+    rows[1:, 1:] -= pixels[:-1].reshape((h - 1, 3 * w))  # 8-bit arithmetic wraps around, as the filter requires
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    with open(path, "wb") as fh:
+        fh.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) +
+                 chunk(b"IDAT", zlib.compress(rows.tobytes(), 9)) + chunk(b"IEND", b""))
 
 
 # ---------------------------------------------------------------------------
@@ -253,9 +266,8 @@ class Assembly:
     """Parts to print, hardware to buy, and where each piece sits.
 
     A frame is a moving body: a function of time (years) gives its placement. Each frame also names the axis
-    it turns about and the frame that axis is fixed in, so the collision check knows which pairs of pieces can
-    only ever meet in one way (a gear turning on a pin that is fixed in a plate) and need not be tested at
-    every step."""
+    it turns about and the frame that axis is fixed in. The checks do not use those two: every pair of pieces
+    in different frames is tested at every step."""
 
     def __init__(self):
         self.frames = {"fixed": (lambda t: np.eye(4), None, None)}
@@ -272,21 +284,21 @@ class Assembly:
     def part(self, name, mesh, kind, note="", nozzle="0.4", **extra):
         if name in self.parts:
             raise ValueError(f"part {name} defined twice")
-        self.parts[name] = dict(mesh=mesh, kind=kind, note=note, nozzle=nozzle, extra=extra, qty=0)
+        self.parts[name] = {"mesh": mesh, "kind": kind, "note": note, "nozzle": nozzle, "extra": extra, "qty": 0}
         return name
 
     def place(self, part, frame, at=None, label=None):
         entry = self.parts[part]
         entry["qty"] += 1
         label = label or (part if entry["qty"] == 1 else f"{part}#{entry['qty']}")
-        self.items.append(dict(name=label, part=part, frame=frame, at=np.eye(4) if at is None else at,
-                               mesh=entry["mesh"], hardware=False))
+        self.items.append({"name": label, "part": part, "frame": frame, "at": np.eye(4) if at is None else at,
+                           "mesh": entry["mesh"], "hardware": False})
         return label
 
     def hardware(self, label, mesh, frame, at=None):
         """A bought piece (steel pin, screw). It takes part in the collision check but is not printed."""
-        self.items.append(dict(name=label, part=None, frame=frame, at=np.eye(4) if at is None else at, mesh=mesh,
-                               hardware=True))
+        self.items.append({"name": label, "part": None, "frame": frame, "at": np.eye(4) if at is None else at, "mesh": mesh,
+                           "hardware": True})
         return label
 
     def mate(self, a, b):
@@ -305,6 +317,8 @@ class Assembly:
             man = to_manifold(mesh)
             if man.status().name != "NoError":
                 raise ValueError(f"{item['name']}: not a valid solid ({man.status().name})")
+            if man.volume() <= 0:                        # an inside-out solid overlaps nothing, so it would never be reported
+                raise ValueError(f"{item['name']}: not a valid solid (inside out or empty)")
             mans.append(man.transform(item["at"][:3, :]))
         corners = []
         for man in mans:
@@ -345,8 +359,8 @@ class Assembly:
         return sorted(((v, t, a, b) for (a, b), (v, t) in found.items()), reverse=True), tested
 
     def tight_spots(self, times, limit=0.3, skip=()):
-        """The smallest gap between pieces that move past one another (not ones that share an axis or a frame),
-        over `times`; pairs closer than `limit` mm. `skip` is a set of name pairs to leave out (meshing teeth)."""
+        """The smallest gap between pieces that move past one another (not ones that share a frame), over `times`;
+        pairs closer than `limit` mm. `skip` is a set of name pairs to leave out (meshing teeth)."""
         mans = [to_manifold(item["mesh"]).transform(item["at"][:3, :]) for item in self.items]
         corners = []
         for man in mans:
@@ -371,7 +385,7 @@ class Assembly:
                         continue
                     a, b = self.items[i], self.items[j]
                     pair = frozenset((a["name"], b["name"]))
-                    if pair in self.mates or pair in skip or self._policy(a, b) is not None:
+                    if pair in self.mates or pair in skip or a["frame"] == b["frame"]:
                         continue
                     for q in (i, j):
                         if q not in placed:
@@ -413,7 +427,6 @@ class Assembly:
     def render(self, path, t=0.0, view=(0.0, 0.0), size=1600, hide=(), colors=None, background=(255, 255, 255)):
         """A shaded picture of the machine, drawn with a depth buffer. view = (turn about the vertical axis, tilt) in
         degrees; 0, 0 looks at the front. `hide` names kinds or pieces to leave out. Edges between pieces are darkened."""
-        from PIL import Image
         colors = colors or {}
         yaw, pitch = math.radians(view[0]), math.radians(view[1])
         rot = (rx(pitch) @ ry(yaw))[:3, :3]
@@ -487,8 +500,8 @@ class Assembly:
         img = np.empty((w * h, 3))
         img[:] = background
         img[seen] = col[ibuf[seen]]
-        img, zb, ob = img.reshape(h, w, 3), np.where(seen, zbuf, zbuf[seen].min() - 50).reshape(h, w), \
-            np.where(seen, owner[np.maximum(ibuf, 0)], -1).reshape(h, w)
+        img, zb, ob = img.reshape((h, w, 3)), np.where(seen, zbuf, zbuf[seen].min() - 50).reshape((h, w)), \
+            np.where(seen, owner[np.maximum(ibuf, 0)], -1).reshape((h, w))
         edge = np.zeros((h, w), dtype=bool)                         # an outline where the piece or the depth changes
         for axis in (0, 1):
             jump = (np.abs(np.diff(zb, axis=axis)) > 0.45) | (np.diff(ob, axis=axis) != 0)
@@ -497,5 +510,5 @@ class Assembly:
             else:
                 edge[:, 1:] |= jump
         img[edge] *= 0.45
-        img = img.reshape(h // ss, ss, w // ss, ss, 3).mean(axis=(1, 3))
-        Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(path)
+        img = img.reshape((h // ss, ss, w // ss, ss, 3)).mean(axis=(1, 3))
+        write_png(path, np.clip(img, 0, 255).astype(np.uint8))

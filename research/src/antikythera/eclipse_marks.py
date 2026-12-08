@@ -1,17 +1,19 @@
-"""The eclipse marks of paper/inscriptions.md, from Iversen and Jones 2019 (Table 5, section 2.4, formula 3).
+"""The eclipse marks of static/paper/inscriptions.md, from Iversen and Jones 2019 (Table 5, section 2.4, formula 3).
 
 Prints the table of 49 marks and the letter groups of the conjectured lunar paragraphs to stdout, and checks to
 stderr: formula 3 reproduces the paper's Table 2, and sorting the solar marks by latitude reproduces the order
 of index letters in its formula 4.
 
-    python3 research/eclipse_marks.py
+    python3 -m antikythera.eclipse_marks
 """
-import math, sys
+import math
+import sys
 
 GREEK = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'
 # Table 5: cell, lunar, solar. Upper case = attested, lower case = deduced (brackets in the table), '-' = none
-TABLE5 = """2 m -|8 M S|13 - S|14 m -|20 M -|25 - S|26 M -|31 - s|32 m -|37 m s|43 m s|49 m -|55 m s|60 - s|61 M -|67 M -|72 - S|73 m -|78 - S|79 M -
-84 m s|90 m s|96 m -|102 m s|107 - s|108 m -|114 M -|119 - S|120 M -|125 M S|131 M S|137 M S|143 m -|149 m s|154 - s|155 m -|161 m -|166 - s|167 m -
+TABLE5 = """2 m -|8 M S|13 - S|14 m -|20 M -|25 - S|26 M -|31 - s|32 m -|37 m s|43 m s|49 m -|55 m s
+60 - s|61 M -|67 M -|72 - S|73 m -|78 - S|79 M -|84 m s|90 m s|96 m -|102 m s|107 - s|108 m -
+114 M -|119 - S|120 M -|125 M S|131 M S|137 M S|143 m -|149 m s|154 - s|155 m -|161 m -|166 - s|167 m -
 172 M S|178 M S|184 M S|190 M -|196 m s?|201 - s|202 m -|208 m -|213 m s|219 m s"""
 # Letters attested on the dial (Table 5 without brackets)
 ATTESTED_LETTERS = {8, 13, 20, 25, 26, 67, 72, 78, 79, 114, 119, 120, 125, 131, 137, 172, 178, 184, 190}
@@ -35,15 +37,13 @@ def latitude(i):
     return math.degrees(math.asin(math.sin(math.radians(5)) * math.sin(math.radians(360 * 19 / 223 * i + 125.0))))
 
 
-cells = []
-for item in TABLE5.replace('\n', '|').split('|'):
-    cell, moon, sun = item.split()
-    cells.append((int(cell), moon, sun))
-letters = [l for l in GREEK] + [l + '̅' for l in GREEK] + ['Â']
+cells = [(int(cell), moon, sun) for cell, moon, sun in (item.split() for item in TABLE5.replace('\n', '|').split('|'))]
+letters = list(GREEK) + [l + '̅' for l in GREEK] + ['Â']
 assert len(cells) == 49 == len(letters)
 letter = {cell: letters[k] for k, (cell, _, _) in enumerate(cells)}
 
-if __name__ == "__main__":
+
+def main():
     # Checks: formula 3 reproduces Table 2; the solar marks sorted by latitude reproduce formula 4
     worst = max(abs(latitude(i) - value) for i, value in TABLE2.items())
     solar = sorted((c for c, _, s in cells if s != '-'), key=lambda c: -latitude(c))
@@ -54,7 +54,8 @@ if __name__ == "__main__":
     print('counts', sum(m != '-' for _, m, _ in cells), 'lunar', len(solar), 'solar', file=sys.stderr)
 
     # Lunar marks: latitude at full moon, half a month before the conjunction that ends the cell
-    lunar = sorted(((-latitude(c - 0.5), c) for c, m, _ in cells if m != '-'), reverse=True)  # at full moon the Moon is half a turn round from the Sun
+    # (at full moon the Moon is half a turn round from the Sun)
+    lunar = sorted(((-latitude(c - 0.5), c) for c, m, _ in cells if m != '-'), reverse=True)
     print('lunar latitude range', round(lunar[-1][0], 3), round(lunar[0][0], 3), file=sys.stderr)
     others = [abs(latitude(c - 0.5)) for c in range(1, 224) if c not in {x for _, x in lunar}]
     print('nearest unmarked full moon', round(min(others), 3), 'farthest marked', round(max(abs(b) for b, _ in lunar), 3), file=sys.stderr)
@@ -67,12 +68,14 @@ if __name__ == "__main__":
 
     print('| Cell | Mark | Letter |\n|---|---|---|')
     for cell, moon, sun in cells:
-        if cell in TEXT:
-            mark = TEXT[cell]
-        else:
-            mark = '\\[' + '; '.join(p for p in ('Moon' if moon != '-' else '', ('Sun' + sun[1:]) if sun != '-' else '') if p) + '\\]'
+        restored = '\\[' + '; '.join(p for p in ('Moon' if moon != '-' else '', ('Sun' + sun[1:]) if sun != '-' else '') if p) + '\\]'
+        mark = TEXT.get(cell, restored)
         shown = letter[cell] if cell in ATTESTED_LETTERS else f'\\[{letter[cell]}\\]'
         print(f'| {cell} | {mark} | {shown} |')
     print()
     for group in groups:
         print('*' + ' '.join(letter[c] for c in group) + '*')
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

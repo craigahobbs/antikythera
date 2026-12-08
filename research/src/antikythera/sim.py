@@ -23,9 +23,9 @@ What it does
   5. Writes gear_table.csv and errors.csv.
 
 Usage
-  python3 antikythera_sim.py
-  python3 antikythera_sim.py --module 1.25 --start 2000/1/6 --years 36 --step 2
-Requires: numpy, ephem   (pip install numpy ephem)
+  python3 -m antikythera.sim
+  python3 -m antikythera.sim --module 0.92 --start 2000/1/6 --years 36 --step 2
+Requires: numpy, ephem
 
 Conventions
   Rates are turns per tropical year; b1 is +1. A positive rate on the central
@@ -35,6 +35,9 @@ import argparse
 import csv
 import math
 from fractions import Fraction as Fr
+
+import ephem
+import numpy as np
 
 # ---------------------------------------------------------------------------
 # 1. Arbors. Value = the rotating part the arbor's axis is mounted on
@@ -253,7 +256,7 @@ def write_table(path, module):
             "pitch_diameter_mm": f"{module*z:.2f}", "center_distance_to_driver_mm": cd,
             "source": src, "function": fn,
         })
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0]))
         wr.writeheader()
         wr.writerows(rows)
@@ -301,7 +304,7 @@ def mech(t):
     peri = (MOON_L0 - MOON_M0) + 360 * float(abs(RATE["E3"])) * t
     Mm = D(lm - peri)
     out["Moon"] = lm + math.degrees(math.atan2(E_MOON * math.sin(Mm), 1 - E_MOON * math.cos(Mm)))
-    for name, (L0, a, arb, inner, _) in PLANETS.items():
+    for name, (L0, a, _, _, _) in PLANETS.items():
         anom = D((L0 - (SUN_L0 - 180)) - 180 + 360 * anomaly_rate(name) * t)
         out[name] = lsm + math.degrees(math.atan2(a * math.sin(anom), 1 + a * math.cos(anom)))
     out["Node"] = NODE0 + 360 * float(RATE["DRT"]) * t
@@ -313,8 +316,6 @@ def wrap(x):
 
 
 def run_ephem(start, years, step, err_path):
-    import ephem
-    import numpy as np
     bodies = {"Sun": ephem.Sun(), "Moon": ephem.Moon(), "Mercury": ephem.Mercury(),
               "Venus": ephem.Venus(), "Mars": ephem.Mars(), "Jupiter": ephem.Jupiter(),
               "Saturn": ephem.Saturn()}
@@ -322,7 +323,7 @@ def run_ephem(start, years, step, err_path):
     n = int(years * 365.25 / step)
     names = list(bodies)
     err = {k: np.zeros(n) for k in names}
-    with open(err_path, "w", newline="") as f:
+    with open(err_path, "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         wr.writerow(["date"] + [f"{k}_error_deg" for k in names])
         for i in range(n):
@@ -398,7 +399,6 @@ FCI = {  # front-cover day counts (Anastasiou et al. 2016); None = lost
 def inscription_test():
     """Day counts read off an ideal version of this gear model, against the front
     cover. Jupiter's 120 = 8 + 104 + 8 (pauses included)."""
-    import numpy as np
     print("\n=== Front-cover day counts: ideal gear model vs inscription ===")
     for name, rows in FCI.items():
         _, a, _, inner, _ = PLANETS[name]
@@ -420,17 +420,23 @@ def inscription_test():
             print(f"{name:8} {key:52} model {vals[key]:6.1f} d   inscription {insc if insc else 'lost'}")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--module", type=float, default=1.25, help="gear module in mm (default 1.25)")
+    ap.add_argument("--module", type=float, default=0.92, help="gear module in mm (default 0.92)")
     ap.add_argument("--start", default="2000/1/6", help="test start date, PyEphem format")
     ap.add_argument("--years", type=float, default=36.0, help="test span in years (default 36, two Saros)")
     ap.add_argument("--step", type=float, default=2.0, help="sample step in days")
     ap.add_argument("--table", default="gear_table.csv")
     ap.add_argument("--errors", default="errors.csv")
-    a = ap.parse_args()
-    report_checks()
+    a = ap.parse_args(argv)
+    failed = report_checks()
     write_table(a.table, a.module)
     pin_report(a.module)
     inscription_test()
     run_ephem(a.start, a.years, a.step, a.errors)
+    if failed:
+        raise SystemExit(f"{failed} gear-train checks failed")
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()
