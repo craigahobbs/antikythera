@@ -164,6 +164,12 @@ export function antikytheraApp(window, {renderer, loadVoice}) {
             stopReading(reading.button);
         }
         if (!wasReading) {
+            // Safari on iOS treats Web Audio as background sound, which the silent switch mutes; a reading is played
+            // sound, like a video's, and is heard
+            const {audioSession} = window.navigator;
+            if (audioSession !== undefined) {
+                audioSession.type = 'playback';
+            }
             const mine = {button, 'playback': null};
             reading = mine;
             button.textContent = 'Loading voice\u2026';
