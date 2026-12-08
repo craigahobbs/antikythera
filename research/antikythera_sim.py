@@ -260,7 +260,7 @@ def write_table(path, module):
     n = {k: sum(1 for g in GEARS if g[5] == k) for k in (S, H, M)}
     print(f"\nWrote {path}: {len(GEARS)} gears ({n[S]} surviving, {n[H]} lost but accepted, "
           f"{n[M]} from the 2021 Cosmos model), module {module} mm")
-    print(f"Scale against the original (mean module 0.495 mm): {module/0.495:.2f}x; "
+    print(f"Tooth size against the original (mean module 0.495 mm): {module/0.495:.2f}x; "
           f"b1 pitch diameter {module*223:.0f} mm (original 128.8 mm)")
 
 
@@ -373,7 +373,7 @@ S9_OUTER = {"Mars": (6.58, 10.00), "Jupiter": (1.58, 8.22), "Saturn": (1.50, 14.
 
 def pin_report(module):
     k = module / 0.495
-    print(f"\n=== Pin-and-slot geometry: published (Table S9) and at this scale ({k:.2f}x) ===")
+    print(f"\n=== Pin-and-slot geometry: published (Table S9) and at this tooth size ({k:.2f}x) ===")
     for name, (i, d) in S9_INNER.items():
         print(f"{name:8} follower on central axis: epicycle {i:5.1f} mm from centre, pin at {d:5.2f} mm "
               f"(ratio {d/i:.3f}) -> {i*k:5.1f} and {d*k:5.1f} mm")

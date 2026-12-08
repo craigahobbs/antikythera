@@ -33,7 +33,7 @@
             <nav>
                 <a href="../">The paper</a>
                 <a href="../#url=reconstruction.md">Reconstruction record</a>
-                <a href="../downloads/antikythera-parts-v0.2.zip">Printable parts</a>
+                <a href="../downloads/antikythera-parts-v0.3.zip">Printable parts</a>
                 <a href="https://github.com/craigahobbs/antikythera">GitHub</a>
                 <button type="button" id="helpOpen">How to use</button>
             </nav>
@@ -141,6 +141,14 @@
             </div>
         </dialog>
 
-        <script type="module" src="main.js"></script>
+        <script type="module">
+            // The two things only a browser can supply: WebGL drawing, and the voice (loaded on first use)
+            import {WebGLRenderer} from 'three';
+            import {antikytheraApp} from '../lib/app.js';
+            antikytheraApp(window, {
+                'renderer': new WebGLRenderer({'canvas': document.getElementById('view'), 'antialias': true}),
+                'loadVoice': () => import('../picovox/lib/index.js')
+            });
+        </script>
     </body>
 </html>

@@ -1,7 +1,7 @@
 # Reconstruction Record
 
 [Back to the paper](#url=antikythera.md) · [The inscriptions, restored](#url=inscriptions.md) ·
-[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.2.zip)
+[3D working model](app/index.html) · [Printable parts](downloads/antikythera-parts-v0.3.zip)
 
 This page lists every inference and every conjecture in the project, with the evidence for each
 and the way each could be shown wrong. It is written for historians of science and of technology
@@ -320,7 +320,9 @@ None of the following is a historical claim.
   and a front dial plate, held apart by posts. The original's case, doors and inscribed cover
   plates are not reproduced, and neither are the star calendar plates of the front.
 - The front pointers ride on eight tubes, one inside another, around the Moon's rod. Every
-  pointer is held by friction and set by hand.
+  pointer is held by friction and set by hand. The printed machine shows the planets with
+  pointers, not with the little spheres on rings that the cover text describes (T2) and the
+  browser model draws.
 - The crank's crown gear is cut to the shape that the main wheel's own teeth sweep through it.
   The main wheel's teeth are 2.4 mm thick, thinner than the other gears' 4 mm, to leave the
   crown's teeth enough material. The two gears that turn the Moon-phase ball are printed as
@@ -331,7 +333,7 @@ None of the following is a historical claim.
 - Dial lettering is simplified: numbers and English names. The eclipse dial marks the 49
   eclipse months of T9 with Σ and Η and leaves out the hours and index letters.
 
-Release 0.2 of the printable parts is the whole machine: 171 different parts, 234 pieces, with
+Release 0.3 of the printable parts is the whole machine: 171 different parts, 234 pieces, with
 48 steel pins and 100 screws. Nothing has been printed. What the computer checked is listed
 under Fit in Space in section 7.
 
@@ -497,18 +499,19 @@ The thresholds are the simulator's own and are stated in its source.
 ### Fit in Space
 
 The layout program finds no collision among the 69 gears, their axles, the eight pillars and the
-swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 306 mm
+swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 309 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference.
 
-For release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
+Since release 0.2 the parts generator also builds every part as a solid, 232 printed pieces and
 48 steel pins, and puts them together as a machine that moves the way the gear trains require,
 each gear turned to the exact angle its teeth demand. It moves that machine to 120 positions
-spread over 76 years and looks for any two pieces that occupy the same space. It finds none.
+spread over 76 years and, in every one, tests each piece against every piece that moves
+against it, looking for two that occupy the same space. It finds none.
 The test was itself tested: a gear turned half a tooth out of place, and posts put where a
 wheel passes, were both reported. The generator also confirms that every axle of the assembled
 machine turns at the rate in the gear table, and that every gear is stopped from sliding along
-its axle, apart from four gears that push onto their sleeves and stay by friction. The two bevel gears of the
+its axle, apart from the few gears that push onto their sleeves and stay by friction. The two bevel gears of the
 Moon-phase ball have simplified teeth and are left out of the collision test.
 
 These are tests of shape. They say nothing about friction, about how accurately a given printer
@@ -606,6 +609,22 @@ during the project.
    wheel teeth 4 mm thick. A crown gear cut to mesh with them had teeth only 0.8 mm thick at
    mid-height, so the main wheel's teeth were thinned to 2.4 mm, which leaves the crown's teeth
    1.5 mm.
+12. **Printable parts, release 0.2.** A review found four faults, corrected in release 0.3.
+   The numbers on the 76-year dial and the eclipse-hour dial ran the wrong way round for their
+   pointers, which turn the opposite way from the games pointer. The collision test reported
+   under Fit in Space tested some pairs of pieces in only the first three of its 120 positions,
+   which was sound only for a round piece turning in place. Made to test every pair in every
+   position, it found the teeth of gear d2 passing 0.1 mm inside a spacer on the next axle;
+   the spacer was slimmed and gear f1 now pushes onto its sleeve. And three idler gears that
+   turn on round bushings had six-sided holes.
+13. **Browser model.** The whole application was put under test, which it had not been. In
+   the scenarios that single out a few gears, the other gears were meant to fade and never
+   did. Four smaller faults were corrected with it: reading aloud that could not be stopped
+   once its panel was closed, two voices at once if the button was pressed twice, "today"
+   shown a day ahead in the evening west of Greenwich, and labels appearing for hidden parts.
+14. **Small points.** The paper gave one turn of the handle as 78 days; it is 78.6, so about
+   79. This record's instructions for reproducing the numbers included a step that replaces
+   the design; it was removed.
 
 
 ## 10. How to Dispute This Record
@@ -633,10 +652,15 @@ To reproduce the numbers:
 ~~~
 cd research
 python3 antikythera_sim.py --module 0.92
-python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250
 python3 antikythera_parts.py
 python3 export_js.py
 ~~~
+
+These three read the layout stored in `layout.csv` and `layout_meta.json` and give the same
+results on any computer. The layout itself came from
+`antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250`. That program searches at
+random and settles on a different, equally valid arrangement on a different computer, so
+running it again replaces the design and the printable parts no longer match it.
 
 The simulator needs Python with numpy and ephem. The JavaScript tests run with `make commit` in
 the project repository.

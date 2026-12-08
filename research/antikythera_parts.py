@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antikythera mechanism: printable parts, release 0.2 (the whole machine).
+Antikythera mechanism: printable parts, release 0.3 (the whole machine).
 
 Reads layout.csv and layout_meta.json (written by antikythera_layout.py) and writes STL files, a print
 manifest and a hardware list into ../build/parts, and a check report to the screen. The two lists are also written
@@ -20,7 +20,7 @@ the whole assembly stepped through many positions looking for any two pieces tha
 
 Nothing here has been printed. Fits (press, running, friction) are nominal and need tuning on a real printer.
 
-Usage:  python3 antikythera_parts.py [--steps 120] [--out FOLDER] [--views] [--zip ../downloads/antikythera-parts-v0.2.zip]
+Usage:  python3 antikythera_parts.py [--steps 120] [--out FOLDER] [--views] [--zip ../downloads/antikythera-parts-v0.3.zip]
         (run it from this folder)
 Requires: numpy, shapely, trimesh, mapbox-earcut, manifold3d, matplotlib
 """
@@ -239,19 +239,19 @@ def main():
         m.apply_transform(shift_)
         return m, shift_ @ UP[up]
 
-    def one(name, mesh, frame, kind, up="+z", round_=False, note="", nozzle="0.4", **extra):
+    def one(name, mesh, frame, kind, up="+z", note="", nozzle="0.4", **extra):
         """A part used once: `mesh` is given where it sits in `frame`; it is stored the way it prints."""
         pm, P = to_print(mesh, up)
         A.part(name, pm, kind, note, nozzle, **extra)
-        return A.place(name, frame, np.linalg.inv(P), round_=round_)
+        return A.place(name, frame, np.linalg.inv(P))
 
     def define(name, mesh, kind, up="+z", note="", nozzle="0.4", **extra):
         pm, P = to_print(mesh, up)
         A.part(name, pm, kind, note, nozzle, **extra)
         local_at[name] = np.linalg.inv(P)
 
-    def put(name, frame, at=None, round_=False):
-        return A.place(name, frame, (np.eye(4) if at is None else at) @ local_at[name], round_=round_)
+    def put(name, frame, at=None):
+        return A.place(name, frame, (np.eye(4) if at is None else at) @ local_at[name])
 
     def steel(d, z0, z1, frame, c=(0.0, 0.0), what="", at=None):
         """A steel pin along z."""
@@ -261,12 +261,12 @@ def main():
     def screws(n, what, size="M3 x 10 screw"):
         hardware.extend([(size, 0, what)] * n)
 
-    def spacer(kind, frame, z0, z1, c=(0.0, 0.0), round_=True):
+    def spacer(kind, frame, z0, z1, c=(0.0, 0.0)):
         """Loose rings and tubes that fill the gaps on an arbor. kind: hex (on a sleeve), pin (on a bare pin),
         tube (on the round part of a pointer sleeve), collar (pressed on a pin's end), washer."""
         shape, label = {"hex": (circle(4.8).difference(hexagon(HEX_BORE)), "spacer"),
                         "pin": (ring(4.5, PIN_FREE / 2), "pinspacer"),      # wider than a gear's hexagonal bore, so it stops the gear
-                        "slim": (ring(3.5, PIN_FREE / 2), "slimspacer"),    # where a neighbor's teeth pass close by
+                        "slim": (ring(3.0, PIN_FREE / 2), "slimspacer"),    # where a neighbor's teeth pass close by
                         "tube": (ring(4.2, 3.0 + RUN), "tubespacer"),
                         "pillar": (ring(3.5, PIN_FREE / 2), "pillar"),
                         "block": (ring(4.0, PIN_FREE / 2), "pillar_block"),
@@ -281,7 +281,7 @@ def main():
                      "block": "under the mean Sun bar", "bush": "slides on a bushing", "collar": "press onto the end of a 3 mm pin",
                      "washer": "slides on a 3 mm pin"}
             define(name, prism(shape, 0, length), "spacer", note=notes[kind])
-        return put(name, frame, tr(c[0], c[1], z0), round_=round_)
+        return put(name, frame, tr(c[0], c[1], z0))
 
     # ---------------- tooth profiles
     shift_x = {g: 0.0 for g in L.Z}
@@ -340,7 +340,7 @@ def main():
         mesh = gear_solid(g, **kw)
         flip = kw.get("boss") == "back" or (kw.get("cbore") or ("",))[0] == "back"
         return one(f"gear_{g}_{L.Z[g]}t", moved(mesh, tr(0, 0, z0)), frame, "gear", up=up or ("-z" if flip else "+z"),
-                   round_=True, nozzle="0.2", note=note, **gear_info(g))
+                   nozzle="0.2", note=note, **gear_info(g))
 
     HEXB, HEX2B = ("hex", HEX_BORE), ("hex", HEX2_BORE)
     slots = {}
@@ -364,19 +364,22 @@ def main():
         if name not in A.parts:
             define(name, prism(hexagon(HEX_AF).difference(circle(PIN_FREE / 2)), 0, length), "sleeve", up="lay",
                    note="print lying down")
-        return put(name, frame, tr(0, 0, z0), round_=True)
+        return put(name, frame, tr(0, 0, z0))
 
     for arbor, low, high in (("C", "c2", "c1"), ("L", "l2", "l1")):          # in front of the plate
         place_gear(low, arbor, ZL["F2"], bore=HEXB)
         place_gear(high, arbor, ZL["F1"], bore=HEXB)
         hex_sleeve(arbor, ZL["F2"], ZL["F1"] + T + BOSS)
         steel(3, MAIN[0], ZL["F1"] + T + BOSS, "fixed", fixed[arbor], f"arbor {arbor}, pressed into the main plate")
-    # F: Saros train
-    place_gear("f1", "F", ZL["B3"], bore=HEXB)
+    # F: Saros train. d2's teeth pass 3.4 mm from this pin, so nothing wider than 3 mm can stand in front of f1:
+    # f1 pushes onto a thin end of its sleeve, and a slim spacer bears on the sleeve's end.
+    place_gear("f1", "F", ZL["B3"], bore=HEX2B, note="push fit on the thin end of its sleeve")
     place_gear("f2", "F", ZL["B5"], bore=HEXB)
-    hex_sleeve("F", ZL["B5"], ZL["B3"] + T + BOSS)
+    one("sleeve_F", layers((hexagon(HEX_AF).difference(circle(PIN_FREE / 2)), ZL["B5"], ZL["B3"]),
+                           (hexagon(HEX2_AF).difference(circle(PIN_FREE / 2)), ZL["B3"], ZL["B3"] + T + BOSS)),
+        "F", "sleeve", up="+z", note="print standing, thin end up; turns on its pin")
     spacer("hex", "F", ZL["B5"] + T + BOSS + 0.1, ZL["B3"] - 0.1)
-    spacer("slim", "fixed", ZL["B3"] + T + BOSS + 0.1, -0.1, fixed["F"])           # d2's teeth pass 3.7 mm from this pin
+    spacer("slim", "fixed", ZL["B3"] + T + BOSS + 0.1, -0.1, fixed["F"])
     spacer("pin", "fixed", zb + 0.1, ZL["B5"] - 0.1, fixed["F"])
     # H: exeligmos train
     place_gear("h1", "H", ZL["B6"], bore=HEXB)
@@ -387,7 +390,7 @@ def main():
     comp = layers((profiles["p2"][0].difference(circle(PIN_FREE / 2)), ZL["B4"], ZL["B4"] + T),
                   (circle(profiles["p2"][1]["rf"]).difference(circle(PIN_FREE / 2)), ZL["B4"] + T, ZL["B3"]),
                   (profiles["p1"][0].difference(unary_union([circle(PIN_FREE / 2), spokes("p1", 9.5)])), ZL["B3"], ZL["B3"] + T))
-    one("gear_p1_p2_compound", comp, "Pa", "gear", up="-z", round_=True, nozzle="0.2", teeth="60+12",
+    one("gear_p1_p2_compound", comp, "Pa", "gear", up="-z", nozzle="0.2", teeth="60+12",
         module_mm=f"{mod['p1']:.3f}", profile_shift=f"{shift_x['p2']:+.2f} on p2", layer="B3+B4", arbor="Pa",
         note="turns directly on a 3 mm pin")
     spacer("pin", "fixed", ZL["B3"] + T + 0.1, -0.1, fixed["Pa"])
@@ -401,7 +404,7 @@ def main():
         for kind, size, z0, z1 in sections:
             shape = hexagon(size) if kind == "hex" else circle(size)
             parts.append((shape.difference(circle(bore)) if bore else shape, z0, z1))
-        return one(name, layers(*parts), frame, "sleeve", up=up, round_=True, note=note)
+        return one(name, layers(*parts), frame, "sleeve", up=up, note=note)
 
     journal = (MAIN[0] - 0.2, MAIN[1] + 0.2)
     place_gear("d2", "D", ZL["B2"], bore=HEXB)
@@ -443,20 +446,20 @@ def main():
                       (circle(r_e6).difference(hole), ze["e6"] + T + BOSS, ze["e1"] - BOSS),
                       (circle(6.0).difference(hole), ze["e1"] - BOSS, ze["e1"]),
                       (profiles["e1"][0].difference(hole), ze["e1"], ze["e1"] + 4.8))
-    one("gear_e1_32t_tube", e1_piece, "E6", "gear", up="-z", round_=True, nozzle="0.2", note="e1 with the inner tube of axis e; "
+    one("gear_e1_32t_tube", e1_piece, "E6", "gear", up="-z", nozzle="0.2", note="e1 with the inner tube of axis e; "
         "e6 pushes onto its hexagonal end", **gear_info("e1"))
     hole = circle(r_e6 + RUN)
     e2_piece = layers((hexagon(e_hex).difference(hole), ze["e5"] - 0.2, ze["e5"] + T + BOSS),
                       (circle(r_e).difference(hole), ze["e5"] + T + BOSS, ze["e2"]),
                       (profiles["e2"][0].difference(hole), ze["e2"], ze["e2"] + T))
-    one("gear_e2_32t_tube", e2_piece, "E", "gear", up="-z", round_=True, nozzle="0.2", note="e2 with the outer tube of axis e; "
+    one("gear_e2_32t_tube", e2_piece, "E", "gear", up="-z", nozzle="0.2", note="e2 with the outer tube of axis e; "
         "e5 pushes onto its hexagonal end", **gear_info("e2"))
     hole = circle(r_e + RUN)
     stud_af = 14.0
     e3_piece = layers((profiles["e3"][0].difference(unary_union([hole, shift(hexagon(stud_af + 0.1), kr, 0)])), ze["e3"], ze["e3"] + T),
                       (profiles["e4"][0].difference(hole), ze["e3"] + T, ze["e4"] + T),      # e4 runs down to e3: nothing overhangs
                       (circle(9).difference(hole), ze["e4"] + T, ze["e4"] + T + BOSS))
-    one("gear_e3_e4_platform", e3_piece, "E3", "gear", round_=True, nozzle="0.2", teeth="223+188",
+    one("gear_e3_e4_platform", e3_piece, "E3", "gear", nozzle="0.2", teeth="223+188",
         module_mm=f"{mod['e3']:.3f}", profile_shift="+0.00", layer="B4+B3", arbor="E3",
         note="the turning platform for the Moon's pin and slot; hexagonal socket for the k1/k2 stud")
     place_gear("e5", "E", ze["e5"], bore=("hex", e_hex + 0.05), note="push fit on the outer tube")
@@ -467,7 +470,7 @@ def main():
     stud = layers((hexagon(stud_af), ze["e3"] + 0.1, ze["e3"] + T), (circle(4.7), ZL["B5"] - 0.2, ze["e3"] + 0.1),
                   (circle(2.5, (moon_offset, 0)), zb + 0.2, ZL["B5"] - 0.2))
     one("stud_k1_k2", moved(stud, tr(kr, 0, 0)), "E3", "stud", up="-z", note="press and glue into e3; k1 on the wide step, "
-        f"k2 on the narrow one, {moon_offset:.3f} mm off-centre")
+        f"k2 on the narrow one, {moon_offset:.3f} mm off-center")
     A.mate("stud_k1_k2", "gear_e3_e4_platform")
     place_gear("k1", "K1", ZL["B5"], bore=("round", 4.7 + RUN), thick=4.8, boss=None, feats=[circle(SMALL_PIN / 2, (rk, 0))],
                note=pin_note("k1", rk))
@@ -490,7 +493,7 @@ def main():
                         (circle(9).difference(hole), MAIN[1], ZL["F1"] - 0.2),
                         (circle(b1_bore).difference(hole), ZL["F1"] - 0.2, ZL["b1"] + T + 0.2),
                         (hexagon(10.0).difference(hole), ZL["b1"] + T + 0.2, ZL["s3"] - 0.8))
-    one("fixed_tube", fixed_tube, "centre", "tube", round_=True, note="glue into the main plate's hexagonal pocket; the main wheel "
+    one("fixed_tube", fixed_tube, "centre", "tube", note="glue into the main plate's hexagonal pocket; the main wheel "
         "turns on it; carries the fixed gears f51 and f49; the Moon rod runs through it")
     place_gear("f51", "centre", ZL["s1"], bore=("hex", 10.15), boss="back", note="does not turn: sits on the fixed tube")
     place_gear("f49", "centre", ZL["s2"], bore=("hex", 10.15), boss="back", note="does not turn: sits on the fixed tube")
@@ -533,7 +536,7 @@ def main():
     hole = circle(ri)
     t3 = layers((profiles["dr4"][0].difference(unary_union([hole, spokes("dr4", 9.5)])), ZL["s4"], ZL["s4"] + T),
                 (circle(7).difference(hole), ZL["s4"] + T, ZL["s4"] + T + BOSS), (circle(ro).difference(hole), ZL["s4"] + T + BOSS, top))
-    one("gear_dr4_48t_tube_3", t3, "DRT", "gear", round_=True, nozzle="0.2", note="dr4 with the tube of the dragon hand (lunar nodes)",
+    one("gear_dr4_48t_tube_3", t3, "DRT", "gear", nozzle="0.2", note="dr4 with the tube of the dragon hand (lunar nodes)",
         **gear_info("dr4"))
     # T4, T5, T6: followers. A slotted arm on each tube; a pin on the planet's epicycle (or the Sun's crank) swings it.
     me_r, ve_r = math.hypot(*carried["ME2"]), math.hypot(*carried["VE2"])
@@ -552,7 +555,7 @@ def main():
             parts.append((circle(8.8).difference(hole), z_from, STRAP[0] - 0.2))
             z_from = STRAP[0] - 0.2
         parts.append((circle(ro).difference(hole), z_from, top))
-        one(name, layers(*parts), frame, "tube", note=f"slot {s0:.1f} to {s1:.1f} mm from the centre for a 2 mm pin")
+        one(name, layers(*parts), frame, "tube", note=f"slot {s0:.1f} to {s1:.1f} mm from the center for a 2 mm pin")
     # T7, T8, T9: Mars, Jupiter, Saturn, driven by ma7, ju7, sa7
     for tube, g, hub_r, z_hub in (("T7", "ma7", 13.0, ZL["c2"] + T + BOSS), ("T8", "ju7", 14.5, ZL["c3"] + T + BOSS),
                                   ("T9", "sa7", 15.5, CP[0] - 0.1)):
@@ -561,7 +564,7 @@ def main():
         z0 = ZL[rows[g]["layer"]]
         piece = layers((profiles[g][0].difference(unary_union([hole, spokes(g, hub_r + 3)])), z0, z0 + T),
                        (circle(hub_r).difference(hole), z0 + T, z_hub), (circle(ro).difference(hole), z_hub, top))
-        one(f"gear_{g}_{L.Z[g]}t_tube_{tube[1]}", piece, S.G[g]["arbor"], "gear", round_=True, nozzle="0.2",
+        one(f"gear_{g}_{L.Z[g]}t_tube_{tube[1]}", piece, S.G[g]["arbor"], "gear", nozzle="0.2",
             note=f"{g} with the tube of the {dict(ma7='Mars', ju7='Jupiter', sa7='Saturn')[g]} pointer", **gear_info(g))
 
     # =======================================================================
@@ -588,7 +591,7 @@ def main():
     def bushing(name, plate_frame, c, z_head, z_journal, z_plate, head_r=4.4):
         mesh = layers((circle(head_r).difference(circle(PIN_PRESS / 2)), z_head, z_journal),
                       (circle(3.0).difference(circle(PIN_PRESS / 2)), z_journal, z_plate - 0.1))
-        return one(name, moved(mesh, tr(c[0], c[1], 0)), plate_frame, "bushing", round_=False,
+        return one(name, moved(mesh, tr(c[0], c[1], 0)), plate_frame, "bushing",
                    note="press onto its pin, head away from the plate; the gear turns on it")
 
     for arbor, g in (("MEI", "me4"), ("VEI", "ve4")):
@@ -605,7 +608,7 @@ def main():
         piece = layers((circle(disk_r, n=96).difference(unary_union([hole, circle(SMALL_PIN / 2, (dist, 0))])), z_disk[0], z_disk[1]),
                        (profiles[g][0].difference(hole), z_disk[1], ZL["s8"] + T),
                        (circle(6.5).difference(hole), ZL["s8"] + T, ZL["s8"] + T + BOSS))
-        one(f"gear_{g}_{L.Z[g]}t_{name}_epicycle", piece, arbor, "gear", round_=True, nozzle="0.2",
+        one(f"gear_{g}_{L.Z[g]}t_{name}_epicycle", piece, arbor, "gear", nozzle="0.2",
             note=f"{g} on its pin disk, one piece; 2 mm pin hole at {dist:.2f} mm; turns on a bushing", **gear_info(g))
         bushing(f"bushing_{g}", "b1", carried[arbor], z_disk[0] - 0.1 - head, z_disk[0] - 0.1, STRAP[0])
         spacer("bush", "b1", ZL["s8"] + T + BOSS + 0.1, STRAP[0] - 0.1, carried[arbor])
@@ -653,7 +656,7 @@ def main():
                                   ("hex", HEX2_AF, cj[1], ZL["p1"] + T)], 0, "+z", "solid; print standing; turns in the Circular Plate")
     crank = layers((circle(6.5).difference(circle(SMALL_PIN / 2, (sun_crank, 0))), ZL["c2"], ZL["c2"] + T),
                    (circle(5.5).difference(hexagon(HEX_AF + 0.05)), ZL["c2"] + T, ZL["c3"] + T))
-    one("sun_crank", crank, "SUE", "crank", note=f"push fit on the back end of the SUE sleeve; 2 mm pin {sun_crank:.2f} mm off-centre "
+    one("sun_crank", crank, "SUE", "crank", note=f"push fit on the back end of the SUE sleeve; 2 mm pin {sun_crank:.2f} mm off-center "
         "(the Sun's eccentricity, 1/24)")
     A.mate("sun_crank", "sleeve_SUE")
     spacer("hex", "SUE", ZL["c3"] + T + 0.1, cj[0] - 0.1)
@@ -661,7 +664,7 @@ def main():
     # idlers
     for arbor, g, head in (("MAI", "ma4", 0.7), ("JUI", "ju4", 1.3), ("SAI", "sa4", 1.3)):
         z0 = ZL[rows[g]["layer"]]
-        place_gear(g, arbor, z0, bore=HEXB, note="turns on a bushing")
+        place_gear(g, arbor, z0, bore=("round", 3.0 + RUN), note="turns on a bushing")
         bushing(f"bushing_{g}", "b1", carried[arbor], z0 - 0.1 - head, z0 - 0.1, zc)
         if zc - (z0 + T + BOSS) > 1:
             spacer("bush", "b1", z0 + T + BOSS + 0.1, zc - 0.1, carried[arbor])
@@ -683,7 +686,7 @@ def main():
                       (circle(r1, tuple(P5)).difference(drill), z5 - 0.1, z5 + T + 0.2),
                       (circle(shoulder, tuple(P5)).difference(drill), z5 + T + 0.2, zc))
         one(f"stud_{pl.lower()}", stud, "b1", "stud", up="-z", note=f"on the Circular Plate, held by a 3 mm pin and a second pin ({key_d:g} mm) that stops it turning; "
-            f"pin gear on the wide step, slot gear on the narrow one, {off:.2f} mm off-centre")
+            f"pin gear on the wide step, slot gear on the narrow one, {off:.2f} mm off-center")
         place_gear(pre + "5", pre.upper() + "5", z5, bore=("round", r1 + RUN), boss=None, feats=[circle(SMALL_PIN / 2, (d, 0))],
                    note=pin_note(pre + "5", d))
         place_gear(pre + "6", pre.upper() + "6", z6, bore=("round", 3.0 + RUN), boss=None, feats=[slots[pre + "6"]],
@@ -712,7 +715,7 @@ def main():
                  (profiles["f56"][0].difference(hole), ZL["p1"], ZL["p1"] + T),
                  (circle(23).difference(hole), ZL["p1"] + T, FRONT[0]), (circle(16).difference(hole), FRONT[0], FRONT[1]))
     f56 = cut(f56, [prism(circle(1.3, p, 16), ZL["p1"] + 0.6, FRONT[1]) for p in f56_screws])
-    one("gear_f56_56t_hub", f56, "centre", "gear", round_=True, nozzle="0.2", note="does not turn: screwed to the back of the front "
+    one("gear_f56_56t_hub", f56, "centre", "gear", nozzle="0.2", note="does not turn: screwed to the back of the front "
         "plate with 4 screws; the Circular Plate turns on its hub; the Saturn tube runs in its bore", **gear_info("f56"))
     screws(4, "f56 to the front plate")
 
@@ -797,11 +800,11 @@ def main():
     r_b = L.Z["b0"] * mod["b0"] / 2
     b0, binfo = bevel_gear(L.Z["b0"], mod["b0"], 3.5, 2.0, 5.0, 2.0)
     b0 = cut(b0, [prism(hexagon(5.25), -10, 10)])
-    one("gear_b0_20t_bevel", moved(b0, tr(0, 0, z_apex - r_b)), "b1", "gear", round_=True, nozzle="0.2", teeth=20, module_mm=f"{mod['b0']:.3f}",
+    one("gear_b0_20t_bevel", moved(b0, tr(0, 0, z_apex - r_b)), "b1", "gear", nozzle="0.2", teeth=20, module_mm=f"{mod['b0']:.3f}",
         profile_shift="bevel", layer="front", arbor="B", note="mean Sun gear; push fit on the hexagonal tip of tube 2")
     A.mate("gear_b0_20t_bevel", "tube_2_mean_sun")
     mp1, _ = bevel_gear(L.Z["mp1"], mod["mp1"], 3.5, PIN_PRESS / 2, 4.5, 3.0)
-    one("gear_mp1_20t_bevel", mp1, "PHB", "gear", round_=True, nozzle="0.2", teeth=20, module_mm=f"{mod['mp1']:.3f}",
+    one("gear_mp1_20t_bevel", mp1, "PHB", "gear", nozzle="0.2", teeth=20, module_mm=f"{mod['mp1']:.3f}",
         profile_shift="bevel", layer="front", arbor="PHB", note="Moon-phase gear; press onto the 3 mm pin that carries the ball")
     A.mate("gear_b0_20t_bevel", "gear_mp1_20t_bevel")
     ball_x = 27.0
@@ -876,11 +879,13 @@ def main():
     for arbor, parts_, labels in (("O", 4, "1234"), ("Q", 4, "1234"), ("I", 3, ["0", "8", "16"])):
         c = fixed[arbor]
         sub_art.append(ring(sub_r, sub_r - 0.6, c, 72))
+        # the numbers run the way the pointer turns: the games pointer one way, the other two the opposite way
+        sgn = 1.0 if M.angle(arbor, 1.0) > M.angle(arbor, 0.0) else -1.0
         for i in range(parts_):
-            deg = 90 - 360 / parts_ * i
+            deg = 90 + sgn * 360 / parts_ * i
             sub_art.append(LineString([(c[0] + 6 * math.cos(math.radians(deg)), c[1] + 6 * math.sin(math.radians(deg))),
                                        (c[0] + sub_r * math.cos(math.radians(deg)), c[1] + sub_r * math.sin(math.radians(deg)))]).buffer(0.3))
-            mid = math.radians(deg - 180 / parts_)
+            mid = math.radians(deg + sgn * 180 / parts_)
             where = (c[0] + (sub_r - 4.5) * math.cos(mid), c[1] + (sub_r - 4.5) * math.sin(mid))
             sub_art.append(label(labels[i], 3.2, where, 90))
     back_deep = unary_union([metonic["groove"], saros["groove"]])

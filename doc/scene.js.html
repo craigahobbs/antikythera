@@ -1,3 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: scene.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: scene.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/** @module lib/scene */
+
 // The 3D scene: every gear, pin, slot, pointer and dial, placed from the layout and turned by the
 // mechanism's state. Angles in the package are clockwise degrees seen from the front; the scene's
 // z axis points at the viewer in front of the machine, so a clockwise angle is a negative rotation.
@@ -7,7 +37,7 @@
 import * as THREE from 'three';
 import {
     RADIANS, arborRates, fractionText, gearPlace, gears, gearsById, geometry, layerDepth, layers, layoutInfo, zodiacSigns
-} from '../lib/index.js';
+} from './index.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 
@@ -39,7 +69,7 @@ function toothedShape(teeth, module, holeRadius) {
     const root = pitch - 1.25 * module;
     const step = 2 * Math.PI / teeth;
     const points = [];
-    for (let tooth = 0; tooth < teeth; tooth++) {
+    for (let tooth = 0; tooth &lt; teeth; tooth++) {
         for (const [radius, part] of [[root, -0.26], [tip, -0.11], [tip, 0.11], [root, 0.26]]) {
             const angle = (tooth + part) * step;
             points.push(new THREE.Vector2(radius * Math.cos(angle), radius * Math.sin(angle)));
@@ -62,6 +92,23 @@ function sector(inner, outer, from, to) {
 }
 
 
+// How fast a gear turns, in words. A positive rate is the main wheel's direction.
+function rateText(rate) {
+    if (rate.num === 0) {
+        return 'Does not turn';
+    }
+    const size = {'num': Math.abs(rate.num), 'den': rate.den};
+    const count = size.num === size.den ? 'once' : `${fractionText(size)} times`;
+    return `Turns ${count} a year${rate.num &lt; 0 ? ', the opposite way from the main wheel' : ''}`;
+}
+
+
+// True if an object and everything that holds it are shown
+function isShown(object) {
+    return object === null || (object.visible &amp;&amp; isShown(object.parent));
+}
+
+
 function gearMesh(gear, place, material) {
     const {shape, root} = toothedShape(gear.teeth, place.module, 2.2);
     if (gear.id === 'b1') {
@@ -70,8 +117,8 @@ function gearMesh(gear, place, material) {
             const from = (spoke + 12) * RADIANS;
             shape.holes.push(sector(24, root - 14, from, from + 66 * RADIANS));
         }
-    } else if (root > 26 && gear.id !== 'e3') {
-        for (let spoke = 0; spoke < 6; spoke++) {
+    } else if (root > 26 &amp;&amp; gear.id !== 'e3') {
+        for (let spoke = 0; spoke &lt; 6; spoke++) {
             const from = (spoke * 60 + 6) * RADIANS;
             shape.holes.push(sector(9, root - 4.5, from, from + 48 * RADIANS));
         }
@@ -82,7 +129,7 @@ function gearMesh(gear, place, material) {
 }
 
 
-function textTexture(height, draw) {
+function textTexture(document, height, draw) {
     const size = 1024;
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -95,8 +142,8 @@ function textTexture(height, draw) {
 }
 
 
-function label(text, height) {
-    const texture = textTexture(256, (context, size) => {
+function label(document, text, height) {
+    const texture = textTexture(document, 256, (context, size) => {
         context.font = '600 96px system-ui, sans-serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
@@ -113,8 +160,8 @@ function label(text, height) {
 }
 
 
-function zodiacTexture() {
-    return textTexture(1024, (context, size) => {
+function zodiacTexture(document) {
+    return textTexture(document, 1024, (context, size) => {
         const half = size / 2;
         const scale = half / (ZODIAC_OUTER + 14);
         context.translate(half, half);
@@ -133,7 +180,7 @@ function zodiacTexture() {
         }
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        for (let degree = 0; degree < 360; degree += 5) {
+        for (let degree = 0; degree &lt; 360; degree += 5) {
             // Longitude zero is at the top and grows clockwise
             context.save();
             context.rotate(degree * RADIANS);
@@ -162,12 +209,14 @@ function zodiacTexture() {
 /**
  * Build the scene
  *
- * @param {HTMLCanvasElement} canvas - The canvas to draw on
- * @returns {Object} The scene's controls
+ * @param {HTMLCanvasElement} canvas - The canvas the renderer draws on
+ * @param {Object} renderer - The three.js renderer (a WebGLRenderer in the browser)
+ * @returns {Object} The scene's controls: update, setExplode, setView, setFrameVisible, setHighlight, pick, render
+ *     and cancelView
  */
-export function createScene(canvas) {
-    const renderer = new THREE.WebGLRenderer({canvas, 'antialias': true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+export function createScene(canvas, renderer) {
+    const document = canvas.ownerDocument;
+    renderer.setPixelRatio(Math.min(document.defaultView.devicePixelRatio, 2));
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0e1714);
     const camera = new THREE.PerspectiveCamera(36, 1, 10, 9000);
@@ -227,11 +276,8 @@ export function createScene(canvas) {
         }
         (place.carrier === null ? device : carriers[place.carrier]).add(atLayer(holder, place.layer));
         gearParts[gear.id] = {body, teeth, 'carrier': place.carrier};
-        const rate = arborRates[gear.arbor];
         describe(teeth, `Gear ${gear.id} · ${gear.teeth} teeth`, [
-            gear.purpose,
-            evidenceText[gear.evidence],
-            rate.num === 0 ? 'Does not turn' : `Turns ${rate.num === rate.den ? 'once' : `${fractionText(rate)} times`} a year`
+            gear.purpose, evidenceText[gear.evidence], rateText(arborRates[gear.arbor])
         ]);
     }
 
@@ -331,7 +377,7 @@ export function createScene(canvas) {
     device.add(atLayer(front, 'dial', 6));
     const zodiac = new THREE.Mesh(
         new THREE.RingGeometry(ZODIAC_INNER, ZODIAC_OUTER + 14, 96),
-        new THREE.MeshBasicMaterial({'map': zodiacTexture(), 'side': THREE.DoubleSide})
+        new THREE.MeshBasicMaterial({'map': zodiacTexture(document), 'side': THREE.DoubleSide})
     );
     front.add(zodiac);
     describe(zodiac, 'Zodiac and calendar rings', [
@@ -386,7 +432,7 @@ export function createScene(canvas) {
     phaseHolder.add(phaseBall);
     pointers.moon.add(phaseHolder);
     describe(phaseBall.children[0], 'Moon-phase ball', ['Half silver, half black. It turns once a month to show the Moon’s phase.']);
-    const frontLabel = label('Front: zodiac', 12);
+    const frontLabel = label(document, 'Front: zodiac', 12);
     frontLabel.position.set(0, ZODIAC_OUTER + 34, 0);
     front.add(frontLabel);
 
@@ -397,7 +443,7 @@ export function createScene(canvas) {
     const hands = {};
     function spiral(center, inner, outer, loops, cells) {
         const points = [];
-        for (let part = 0; part <= loops * 120; part++) {
+        for (let part = 0; part &lt;= loops * 120; part++) {
             const turn = part / 120;
             const radius = inner + (outer - inner) * turn / loops;
             const angle = turn * 2 * Math.PI;
@@ -405,7 +451,7 @@ export function createScene(canvas) {
         }
         back.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial));
         const ticks = [];
-        for (let cell = 0; cell < cells; cell++) {
+        for (let cell = 0; cell &lt; cells; cell++) {
             const turn = cell * loops / cells;
             const radius = inner + (outer - inner) * turn / loops;
             const pitch = (outer - inner) / loops;
@@ -433,12 +479,12 @@ export function createScene(canvas) {
     }
     function smallDial(center, parts) {
         const points = [];
-        for (let part = 0; part <= 64; part++) {
+        for (let part = 0; part &lt;= 64; part++) {
             points.push(new THREE.Vector3(center.x + 17 * Math.cos(part * Math.PI / 32), center.y + 17 * Math.sin(part * Math.PI / 32), 0));
         }
         back.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial));
         const spokes = [];
-        for (let part = 0; part < parts; part++) {
+        for (let part = 0; part &lt; parts; part++) {
             const angle = part * 2 * Math.PI / parts;
             spokes.push(
                 new THREE.Vector3(center.x, center.y, 0),
@@ -466,7 +512,7 @@ export function createScene(canvas) {
     for (const [text, center, lift] of [
         ['Calendar: 235 months', centers.N, metonicOuter + 16], ['Eclipses: 223 months', centers.G, -sarosOuter - 16]
     ]) {
-        const sprite = label(text, 12);
+        const sprite = label(document, text, 12);
         sprite.position.set(center.x, center.y + lift, -2);
         back.add(sprite);
     }
@@ -508,7 +554,7 @@ export function createScene(canvas) {
             part.visible = frameVisible;
         }
         // The close view of the Moon's gears looks in from behind, so the back dial steps aside
-        backPlate.visible = backShown && frameVisible;
+        backPlate.visible = backShown &amp;&amp; frameVisible;
         stale = true;
     }
 
@@ -570,8 +616,12 @@ export function createScene(canvas) {
             const named = names.filter((name) => name in gearsById);
             const carrying = new Set(named.map((name) => gearPlace(name).carrier));
             for (const gear of gears) {
-                materials[gear.id].transparent = named.length > 0 && !named.includes(gear.id) && !carrying.has(gear.arbor);
-                materials[gear.id].opacity = materials[gear.id].transparent ? 0.28 : 1;
+                const material = materials[gear.id];
+                const faded = named.length > 0 &amp;&amp; !named.includes(gear.id) &amp;&amp; !carrying.has(gear.arbor);
+                // three.js builds transparency into a material's shader, so it must be told of a change
+                material.needsUpdate = material.transparent !== faded;
+                material.transparent = faded;
+                material.opacity = faded ? 0.28 : 1;
             }
             stale = true;
         },
@@ -583,7 +633,7 @@ export function createScene(canvas) {
                 -((clientY - bounds.top) / bounds.height) * 2 + 1
             );
             raycaster.setFromCamera(point, camera);
-            const [hit] = raycaster.intersectObjects(pickable.filter((object) => object.visible), false);
+            const [hit] = raycaster.intersectObjects(pickable.filter(isShown), false);
             return hit ? hit.object.userData.info : null;
         },
 
@@ -594,21 +644,21 @@ export function createScene(canvas) {
             if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
                 renderer.setSize(width, height, false);
                 camera.aspect = width / height;
-                camera.fov = width < height ? 52 : 36;
+                camera.fov = width &lt; height ? 52 : 36;
                 camera.updateProjectionMatrix();
                 stale = true;
             }
             if (viewGoal !== null) {
                 camera.position.lerp(viewGoal.position, 0.12);
                 controls.target.lerp(viewGoal.target, 0.12);
-                if (camera.position.distanceTo(viewGoal.position) < 2) {
+                if (camera.position.distanceTo(viewGoal.position) &lt; 2) {
                     viewGoal = null;
                 }
             }
             // The controls report whether the camera has moved
             if (controls.update() || stale) {
                 // The back plate is solid bronze: its engraving does not show through from the front of the closed machine
-                back.visible = backShown && (explode > 0.02 || camera.position.z < 0);
+                back.visible = backShown &amp;&amp; (explode > 0.02 || camera.position.z &lt; 0);
                 renderer.render(scene, camera);
                 stale = false;
             }
@@ -619,3 +669,26 @@ export function createScene(canvas) {
         }
     };
 }
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_app.html">lib/app</a></li><li><a href="module-lib_astro.html">lib/astro</a></li><li><a href="module-lib_dials.html">lib/dials</a></li><li><a href="module-lib_gearData.html">lib/gearData</a></li><li><a href="module-lib_gears.html">lib/gears</a></li><li><a href="module-lib_index.html">lib/index</a></li><li><a href="module-lib_layout.html">lib/layout</a></li><li><a href="module-lib_layoutData.html">lib/layoutData</a></li><li><a href="module-lib_mechanism.html">lib/mechanism</a></li><li><a href="module-lib_scenarios.html">lib/scenarios</a></li><li><a href="module-lib_scene.html">lib/scene</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

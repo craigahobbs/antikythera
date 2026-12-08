@@ -1,7 +1,7 @@
 # The Antikythera Mechanism, Rebuilt from Its Own Instructions
 
 **[3D working model](app/index.html)** ·
-**[Printable parts](downloads/antikythera-parts-v0.2.zip)** ·
+**[Printable parts](downloads/antikythera-parts-v0.3.zip)** ·
 **[Reconstruction record](#url=reconstruction.md)** ·
 **[Inscriptions](#url=inscriptions.md)** ·
 **[GitHub](https://github.com/craigahobbs/antikythera)**
@@ -45,7 +45,7 @@ studies built on it.
 ## What It Did
 
 The machine had a front, a back, and a handle on the side. One turn of the handle moved the
-machine forward about 78 days.
+machine forward about 79 days.
 
 **The front** was a picture of the sky as the Greeks understood it, with the Earth at the center.
 
@@ -130,8 +130,9 @@ Some of the text fixes things that gears alone cannot.
   outward: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn. The display is built as rings in
   that order.
 - **Little spheres.** The guide speaks of a "little golden sphere" for the Sun and little spheres
-  travelling through the planets' circles. So the model uses beads on rings, not a fan of
-  identical pointers.
+  travelling through the planets' circles. So the browser model uses beads on rings, not a fan
+  of identical pointers. The printable parts still use pointers, which are far easier to print
+  and to set by hand; rings with beads are work for a later release.
 - **The planets' numbers.** Two numbers survive in the planet tables: 462 years for Venus and
   442 years for Saturn. These are the lengths of long cycles after which each planet repeats its
   pattern. The gear trains for Venus and Saturn are built on exactly these numbers.
@@ -224,14 +225,14 @@ from gear ratios, gives 139.1 and 120.6.
 
 ## Print It
 
-**[Download the parts, release 0.2 (zip, about 14 MB).](downloads/antikythera-parts-v0.2.zip)**
+**[Download the parts, release 0.3 (zip, about 14 MB).](downloads/antikythera-parts-v0.3.zip)**
 
 The design is sized for a good home 3D printer: a bed of at least 245 mm square, and a 0.2 mm
 nozzle for the gear teeth. To make the teeth printable, everything is 1.85 times the size of the
 original. The main wheel comes out 240 mm across, and the back plate about 31 by 57 cm, printed
 in six tiles.
 
-Please read this before you print. **Release 0.2 is the whole machine, and nobody has built it
+Please read this before you print. **Release 0.3 is the whole machine, and nobody has built it
 yet.**
 
 - It contains all 69 gears, the plates, the dials, the pointers and the handle: 171 different
