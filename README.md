@@ -1,14 +1,16 @@
 # antikythera
 
-**The site:** [The Antikythera mechanism, rebuilt from its own instructions](https://craigahobbs.github.io/antikythera/) -
+**The site:** [The Antikythera mechanism, rebuilt](https://craigahobbs.github.io/antikythera/) -
 read the paper, [crank the 3D model](https://craigahobbs.github.io/antikythera/app/), and download the printable parts.
 
 A printable, working reconstruction of the Antikythera mechanism, the Greek astronomical
 calculator recovered from a shipwreck in 1901.
 
-The project started from the mechanism's own inscriptions. It restores their missing text,
-treats the result as the machine's specification, and builds a 69-gear design that satisfies it,
-using the surviving gears and the 2021 Cosmos model of Freeth and colleagues for the lost front.
+The project builds the whole 69-gear machine from the published research: the surviving gears where the
+studies of the fragments put them, and the 2021 Cosmos model of Freeth and colleagues for the lost front. It
+also restores the missing text of the mechanism's inscriptions, uses it for what the gears cannot settle (which
+displays the machine had and what they showed), and checks the machine against what the text says. Every claim
+is graded by its evidence. Nothing has been printed yet.
 
 The published site has:
 
