@@ -4,7 +4,6 @@
 
 - The parts zip (downloads/antikythera-parts-v0.2.zip) is the whole machine, 171 parts, and none of it has been printed. It is checked for shape only: closed solids, tooth sweeps, a 120-position collision check of the moving assembly, axle rates, and gears held on their axles. Not checked: friction, real printer fits, the assembly order in research/parts_readme.md, and the bevel pair b0/mp1 (simplified teeth, left out of the collision check). Biggest risks: the eight nested center tubes, the long thin tube 2, the crown gear's thin teeth, the spiral pointers crossing tile seams.
 - The printed design is an open frame. No case, doors, cover plates or star calendar plates, and the dial lettering is simplified (numbers and English names).
-- downloads/antikythera-parts-v0.1.zip is still in the repo and on the site but nothing links to it. Its README is out of date.
 - The app was only checked in headless Chrome via screenshots, plus one `make run` by me. Nobody has tested touch dragging or heard the read-aloud on a phone. The phone layout is usable but cramped.
 - The lunar back-plate paragraphs in paper/inscriptions.md are still this project's filler (T10). Only their letter groups follow a rule (research/eclipse_marks.py).
 - The gear_table.csv pitch diameters are at a uniform 0.92 mm module; printed sizes are in print_manifest.csv and layout.csv. Don't mix them up.
