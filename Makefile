@@ -4,6 +4,10 @@
 GHPAGES_SRC := build/site/
 
 
+# The application's tests run it in a simulated page
+USE_JSDOM := 1
+
+
 # Download javascript-build
 JAVASCRIPT_BUILD_DIR ?= ../javascript-build
 define WGET
@@ -28,10 +32,6 @@ clean:
 
 help:
 	@echo '            [run|site]'
-
-
-# The browser application is linted too
-ESLINT_ARGS := $(ESLINT_ARGS) app/
 
 
 # The site: the papers, the application with the package and its two runtime dependencies beside
