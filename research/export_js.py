@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Write lib/gearData.js, lib/layoutData.js and errors_sampled.csv from the research scripts' outputs.
 
-Run from the research directory after antikythera_layout.py:
+Run from the research directory:
     python3 export_js.py
+
+It reads layout.csv and layout_meta.json as they are. Do not rerun antikythera_layout.py first: its search gives a
+different arrangement on different computers.
 """
 import csv
 import json

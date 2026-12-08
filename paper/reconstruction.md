@@ -320,7 +320,9 @@ None of the following is a historical claim.
   and a front dial plate, held apart by posts. The original's case, doors and inscribed cover
   plates are not reproduced, and neither are the star calendar plates of the front.
 - The front pointers ride on eight tubes, one inside another, around the Moon's rod. Every
-  pointer is held by friction and set by hand.
+  pointer is held by friction and set by hand. The printed machine shows the planets with
+  pointers, not with the little spheres on rings that the cover text describes (T2) and the
+  browser model draws.
 - The crank's crown gear is cut to the shape that the main wheel's own teeth sweep through it.
   The main wheel's teeth are 2.4 mm thick, thinner than the other gears' 4 mm, to leave the
   crown's teeth enough material. The two gears that turn the Moon-phase ball are printed as
@@ -497,7 +499,7 @@ The thresholds are the simulator's own and are stated in its source.
 ### Fit in Space
 
 The layout program finds no collision among the 69 gears, their axles, the eight pillars and the
-swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 306 mm
+swept paths of the followers, at 1.85 times original size. The back plate comes out 167 by 309 mm
 at original size. The parts generator sweeps each meshing pair through a full tooth cycle and
 finds no interference.
 
@@ -633,10 +635,15 @@ To reproduce the numbers:
 ~~~
 cd research
 python3 antikythera_sim.py --module 0.92
-python3 antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250
 python3 antikythera_parts.py
 python3 export_js.py
 ~~~
+
+These three read the layout stored in `layout.csv` and `layout_meta.json` and give the same
+results on any computer. The layout itself came from
+`antikythera_layout.py --scale 1.85 --min-module 0.92 --bed 250`. That program searches at
+random and settles on a different, equally valid arrangement on a different computer, so
+running it again replaces the design and the printable parts no longer match it.
 
 The simulator needs Python with numpy and ephem. The JavaScript tests run with `make commit` in
 the project repository.

@@ -486,7 +486,7 @@ def draw(back, front, k, path):
             ax.text(*pol((R_B1 + 4) * k, a_), s_, fontsize=10, ha="center", va="center", color="gray")
         parts(ax, front, layers, title, min(layers), max(layers))
         ax.set_xlim(-(R_B1 + 9) * k, (R_B1 + 9) * k); ax.set_ylim(-(R_B1 + 9) * k, (R_B1 + 9) * k)
-    fig.suptitle(f"Gear layout at {k:g}x original size (mm). Colour = layer; black dots = arbors and pillars; "
+    fig.suptitle(f"Gear layout at {k:g}x original size (mm). Color = layer; black dots = arbors and pillars; "
                  f"wedges = follower sweeps", fontsize=11)
     fig.tight_layout()
     fig.savefig(path + ".png", dpi=110)
