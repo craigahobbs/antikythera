@@ -235,8 +235,9 @@ by it), not this project's: the cover texts are
 front cover, p. 253), and the notes beside the eclipse dial match what astrological writers say
 of eclipses, which the editors take "as an indication that the Mechanism was fashioned to
 represent and simulate a Hellenistic cosmology in which astronomy, meteorology, and astral
-divination were intertwined" (the back dials, p. 211). That astrology used the planets' signs
-on a given day is general history, and nothing on the machine mentions a horoscope.
+divination were intertwined" (the back dials, p. 211). The paper's "probably a showpiece, not a
+working tool" sums up that reading together with the model's pointer errors (section 7). It is
+no stronger than they are, and nothing on the machine mentions a horoscope.
 
 
 ## 5. Register: The Mechanism
