@@ -34,16 +34,16 @@ Moon     eccentric gear pair k1/k2: offset about 1.1 mm originally -> 2.8 mm
 
 INSCRIPTION_REPORT = '''
 === Front-cover day counts: ideal gear model vs inscription ===
-Venus    superior conjunction to greatest evening elongation  model  221.1 d   inscription 224
-Venus    greatest elongation to inferior conjunction          model   70.8 d   inscription 68
-Venus    morning station to greatest morning elongation       model   49.8 d   inscription 49
-Mars     station to conjunction                               model  353.6 d   inscription 349
-Mars     retrograde (station to station)                      model   72.7 d   inscription 82
+Venus    superior conjunction to greatest evening elongation  model  220.6 d   inscription 224
+Venus    greatest elongation to inferior conjunction          model   71.3 d   inscription 68
+Venus    morning station to greatest morning elongation       model   50.4 d   inscription 49
+Mars     station to conjunction                               model  353.5 d   inscription 349
+Mars     retrograde (station to station)                      model   72.9 d   inscription 82
 Jupiter  station to conjunction                               model  139.1 d   inscription 139
 Jupiter  retrograde (station to station)                      model  120.6 d   inscription 120
 Saturn   station to conjunction                               model  120.3 d   inscription lost
-Saturn   retrograde (station to station)                      model  137.6 d   inscription lost
-Mercury  superior conjunction to greatest evening elongation  model   36.3 d   inscription lost
+Saturn   retrograde (station to station)                      model  137.5 d   inscription lost
+Mercury  superior conjunction to greatest evening elongation  model   36.4 d   inscription lost
 Mercury  greatest elongation to inferior conjunction          model   21.6 d   inscription lost
 '''
 
@@ -53,11 +53,11 @@ EPHEM_REPORT_1 = '''
 Body         mean     RMS  max |err|  (degrees)
 Sun          0.00    0.33       0.48
 Moon         0.03    1.03       2.13
-Mercury     -0.04    4.42      11.98
-Venus       -0.01    0.66       0.97
-Mars        -2.71    4.84       7.10
+Mercury     -0.04    4.43      12.04
+Venus       -0.04    0.61       0.92
+Mars        -2.70    4.85       7.12
 Jupiter     -3.56    3.80       5.56
-Saturn       3.66    3.68       4.71
+Saturn       3.66    3.68       4.72
 
 === Eclipse possibilities at syzygy (latitude test) ===
 solar: 4 real, model flags 4 of them, misses 0, false alarms 0 (|lat| < 1.55 deg)
@@ -70,9 +70,9 @@ EPHEM_REPORT_36 = '''
 Body         mean     RMS  max |err|  (degrees)
 Sun          0.00    0.34       0.49
 Moon         0.99    1.58       5.10
-Mercury     -0.02    4.37      12.70
-Venus        0.00    1.42       6.46
-Mars         0.16    9.71      33.00
+Mercury     -0.02    4.39      12.78
+Venus        0.00    1.42       6.47
+Mars         0.16    9.72      33.06
 Jupiter     -0.28    3.96       7.25
 Saturn      -0.25    3.98       6.88
 
@@ -427,17 +427,17 @@ class TestSimulation(unittest.TestCase):
         self.assertEqual(pointers['Node'], 125.0446)
         self.assertAlmostEqual(pointers['Sun'], 280.3589526674558, places=9)
         self.assertAlmostEqual(pointers['Moon'], 222.44713384395405, places=9)
-        self.assertAlmostEqual(pointers['Mercury'], 272.6954481684051, places=9)
-        self.assertAlmostEqual(pointers['Venus'], 241.77504590170216, places=9)
-        self.assertAlmostEqual(pointers['Mars'], 326.9913465212916, places=9)
-        self.assertAlmostEqual(pointers['Jupiter'], 383.5612945466444, places=9)
-        self.assertAlmostEqual(pointers['Saturn'], 405.13973234091657, places=9)
+        self.assertAlmostEqual(pointers['Mercury'], 272.65265444578677, places=9)
+        self.assertAlmostEqual(pointers['Venus'], 241.9287056282923, places=9)
+        self.assertAlmostEqual(pointers['Mars'], 326.93846339904195, places=9)
+        self.assertAlmostEqual(pointers['Jupiter'], 383.5611444219905, places=9)
+        self.assertAlmostEqual(pointers['Saturn'], 405.1535178765094, places=9)
 
     def test_mech_later(self):
         pointers = sim.mech(1.5)
         self.assertAlmostEqual(pointers['Sun'], 820.5653744570201, places=9)
         self.assertAlmostEqual(pointers['Moon'], 7443.494973760912, places=9)
-        self.assertAlmostEqual(pointers['Mars'], 646.5039055473796, places=9)
+        self.assertAlmostEqual(pointers['Mars'], 646.5336488226044, places=9)
         self.assertAlmostEqual(pointers['Node'], 96.01234193548387, places=9)
 
     def test_mech_periods(self):
@@ -479,9 +479,9 @@ class TestSimulation(unittest.TestCase):
         self.assertEqual(data.count(b'\n'), 74)
         self.assertEqual(rows[0], ERRORS_HEADER)
         self.assertEqual(len(rows), 74)
-        self.assertEqual(rows[1], ['2000/1/6', '0.021', '-0.459', '1.984', '0.080', '-1.403', '-1.695', '4.709'])
-        self.assertEqual(rows[2], ['2000/1/11', '0.065', '0.179', '3.244', '-0.048', '-1.862', '-1.703', '4.666'])
-        self.assertEqual(rows[-1], ['2000/12/31', '-0.029', '0.941', '3.769', '-0.586', '6.341', '-5.104', '3.663'])
+        self.assertEqual(rows[1], ['2000/1/6', '0.021', '-0.459', '1.963', '0.227', '-1.454', '-1.695', '4.723'])
+        self.assertEqual(rows[2], ['2000/1/11', '0.065', '0.179', '3.246', '0.092', '-1.911', '-1.703', '4.681'])
+        self.assertEqual(rows[-1], ['2000/12/31', '-0.029', '0.941', '3.806', '-0.832', '6.412', '-5.104', '3.674'])
 
 
 class TestMain(unittest.TestCase):
@@ -516,10 +516,10 @@ class TestMain(unittest.TestCase):
         # The pointer errors, every two days for 36 years
         self.assertEqual(errors_rows[0], ERRORS_HEADER)
         self.assertEqual(len(errors_rows), 6575)
-        self.assertEqual(errors_rows[1], ['2000/1/6', '0.021', '-0.459', '1.984', '0.080', '-1.403', '-1.695', '4.709'])
-        self.assertEqual(errors_rows[2], ['2000/1/8', '0.038', '-0.323', '2.503', '0.028', '-1.588', '-1.697', '4.693'])
-        self.assertEqual(errors_rows[3287], ['2018/1/3', '0.006', '1.029', '-0.150', '-0.010', '6.829', '2.356', '-0.395'])
-        self.assertEqual(errors_rows[-1], ['2036/1/3', '0.017', '2.036', '2.466', '-0.061', '-10.152', '-3.706', '-5.209'])
+        self.assertEqual(errors_rows[1], ['2000/1/6', '0.021', '-0.459', '1.963', '0.227', '-1.454', '-1.695', '4.723'])
+        self.assertEqual(errors_rows[2], ['2000/1/8', '0.038', '-0.323', '2.491', '0.172', '-1.638', '-1.698', '4.707'])
+        self.assertEqual(errors_rows[3287], ['2018/1/3', '0.006', '1.029', '-0.335', '-0.005', '6.887', '2.356', '-0.398'])
+        self.assertEqual(errors_rows[-1], ['2036/1/3', '0.017', '2.036', '2.644', '-0.194', '-10.269', '-3.706', '-5.218'])
 
     def test_main_arguments(self):
         with TemporaryDirectory() as out:
@@ -538,7 +538,7 @@ class TestMain(unittest.TestCase):
         self.assertEqual(table_rows[1][9], '205.16')
         self.assertEqual(table_rows[3][9:11], ['44.16', '124.66'])
         self.assertEqual(len(errors_rows), 74)
-        self.assertEqual(errors_rows[-1], ['2000/12/31', '-0.029', '0.941', '3.769', '-0.586', '6.341', '-5.104', '3.663'])
+        self.assertEqual(errors_rows[-1], ['2000/12/31', '-0.029', '0.941', '3.806', '-0.832', '6.412', '-5.104', '3.674'])
 
     def test_main_start(self):
         with TemporaryDirectory() as out:
@@ -550,8 +550,8 @@ class TestMain(unittest.TestCase):
 
         # The same day as in the default run, which starts 18 years earlier
         self.assertEqual(len(errors_rows), 92)
-        self.assertEqual(errors_rows[1], ['2018/1/3', '0.006', '1.029', '-0.150', '-0.010', '6.829', '2.356', '-0.395'])
-        self.assertEqual(errors_rows[2], ['2018/1/5', '0.025', '0.128', '-0.417', '-0.037', '6.931', '2.381', '-0.385'])
+        self.assertEqual(errors_rows[1], ['2018/1/3', '0.006', '1.029', '-0.335', '-0.005', '6.887', '2.356', '-0.398'])
+        self.assertEqual(errors_rows[2], ['2018/1/5', '0.025', '0.128', '-0.593', '-0.034', '6.990', '2.381', '-0.388'])
 
     def test_main_default_paths(self):
         with TemporaryDirectory() as out:

@@ -274,13 +274,20 @@ D = math.radians
 J2000 = 2451545.0
 SUN_L0, SUN_APOGEE = 280.46646, 102.94
 MOON_L0, MOON_M0, NODE0 = 218.3165, 134.963, 125.0446
-# name: heliocentric mean longitude J2000, orbit radius AU, epicycle/pin arbor, inner?, output arbor
+# Supplementary Table S9, original scale (mm)
+S9_INNER = {"Mercury": (36.0, 14.04), "Venus": (27.8, 20.01)}      # centre to epicycle, pin distance
+S9_OUTER = {"Mars": (6.58, 10.00), "Jupiter": (1.58, 8.22), "Saturn": (1.50, 14.37)}  # offset, pin distance
+# The size of each planet's circle in the model: the pin's distance over the epicycle's distance from the centre
+# (Mercury, Venus) or over the offset between the two axes (Mars, Jupiter, Saturn). The 2021 study took these from
+# modern orbit sizes, so they are close to the orbit radii in AU, but the model is tested with its own numbers.
+PIN_RATIO = {**{name: d / i for name, (i, d) in S9_INNER.items()}, **{name: d / o for name, (o, d) in S9_OUTER.items()}}
+# name: heliocentric mean longitude J2000, pin ratio, epicycle/pin arbor, inner?, output arbor
 PLANETS = {
-    "Mercury": (252.2509, 0.38710, "ME2", True, None),
-    "Venus": (181.9798, 0.72333, "VE2", True, None),
-    "Mars": (355.4330, 1.52368, "MA5", False, "MAO"),
-    "Jupiter": (34.3515, 5.20260, "JU5", False, "JUO"),
-    "Saturn": (50.0774, 9.55491, "SA5", False, "SAO"),
+    "Mercury": (252.2509, PIN_RATIO["Mercury"], "ME2", True, None),
+    "Venus": (181.9798, PIN_RATIO["Venus"], "VE2", True, None),
+    "Mars": (355.4330, PIN_RATIO["Mars"], "MA5", False, "MAO"),
+    "Jupiter": (34.3515, PIN_RATIO["Jupiter"], "JU5", False, "JUO"),
+    "Saturn": (50.0774, PIN_RATIO["Saturn"], "SA5", False, "SAO"),
 }
 # Sun: Hipparchus's eccentricity. Moon: axis offset 1.1 mm over a pin distance of 10 mm, which
 # gives the Moon's true swing of about 6.3 degrees (the pin distance is this project's choice).
@@ -367,11 +374,6 @@ def run_ephem(start, years, step, err_path):
             d = ephem.Date(d + 1)
         print(f"{kind:5}: {r[0]} real, model flags {r[1]} of them, misses {r[2]}, false alarms {r[3]} "
               f"(|lat| < {lim[kind]} deg)")
-
-
-# Supplementary Table S9, original scale (mm)
-S9_INNER = {"Mercury": (36.0, 14.04), "Venus": (27.8, 20.01)}      # centre to epicycle, pin distance
-S9_OUTER = {"Mars": (6.58, 10.00), "Jupiter": (1.58, 8.22), "Saturn": (1.50, 14.37)}  # offset, pin distance
 
 
 def pin_report(module):

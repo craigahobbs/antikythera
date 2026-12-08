@@ -165,6 +165,16 @@ The calendar ring is turned by hand, a quarter of a day each year.
 ## How this differs from the original
 
 - It is an open frame. There is no case, no doors, and none of the inscribed cover plates.
+- The gears behind the main wheel turn as the original's did, but they do not stand where the
+  fragments have them. The layout program was given the distances between meshing gears and
+  found its own arrangement: two of the small dials on the back are on the opposite sides from
+  the original's, and the last pair of gears of the eclipse train (h2 and i1) is at the front
+  of the stack, where the original has it next to the back plate. Section 7 of the
+  reconstruction record has the comparison.
+- Ten gears are larger than 1.85 times the original, by up to 19 percent, because the
+  original's finest teeth are too fine to print at that scale. The machine is also deeper in
+  proportion: its layers are 5 mm apart, which is 2.7 mm at the original's size, against less
+  than 2 mm in the original.
 - The teeth are modern involute teeth, not hand-filed triangles.
 - Dial lettering is in Latin letters and numbers: sign and month names in English spelling on
   the front, cell numbers on the back. The eclipse dial marks its 49 eclipse months with Σ for

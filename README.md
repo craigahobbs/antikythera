@@ -111,6 +111,7 @@ make commit                                              # tests, lint, coverage
 build/venv/system/bin/python3 -m antikythera.sim         # gear table, exact ratios, check against an ephemeris
 build/venv/system/bin/python3 -m antikythera.parts       # STL files in build/parts, print_manifest.csv, hardware.csv, check report
 build/venv/system/bin/python3 -m antikythera.export_js   # lib/gearData.js, lib/layoutData.js, errors_sampled.csv
+build/venv/system/bin/python3 -m antikythera.eclipse_marks  # the 49 eclipse marks of the inscriptions page, checked against their source
 ~~~
 
 `antikythera.parts` fails if any check fails. Add `--zip ../static/downloads/antikythera-parts-v0.4.zip`
@@ -118,7 +119,10 @@ to pack a release (the parts, the two lists, pictures of the assembly, `parts_re
 README, and the source); `make parts` at the root does the same with `PARTS_ARGS`.
 
 The positions of the gears (`layout.csv`, `layout_meta.json`) came from
-`python3 -m antikythera.layout --scale 1.85 --min-module 0.92 --bed 250`. Its search does not give
+`python3 -m antikythera.layout --scale 1.85 --min-module 0.92 --bed 250`. The program was given the
+distances between meshing gears, not the positions seen in the fragments, so behind the main wheel
+the arrangement is its own and differs from the original's; section 7 of the reconstruction record
+lists the differences, and `TODO.md` has the rebuild. Its search does not give
 the same answer on every computer, so running it again makes a different design, and everything made
 from it (`lib/layoutData.js`, the parts, the zip) would have to be regenerated and rechecked. It
 writes into the folder given by `--out`; do not point it at `research/` unless you mean to replace

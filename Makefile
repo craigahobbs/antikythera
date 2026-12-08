@@ -32,7 +32,10 @@ clean:
 
 
 help:
-	@echo '            [parts|research|run|site]'
+	@echo '       make parts     build the printable parts into build/parts/ with the design checks (PARTS_ARGS adds arguments)'
+	@echo '       make research  test, lint and cover the Python programs in research/'
+	@echo '       make run       build the site and serve it at http://localhost:8000/'
+	@echo '       make site      build the deployable site into build/site/'
 
 
 # The Python programs in research/ are a python-build package of their own. Its "make commit" runs its tests, lint and

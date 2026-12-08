@@ -35,14 +35,16 @@ published translations, not an independent reading of the Greek.
 
 | Source | Taken from it |
 |---|---|
-| Freeth and others 2006 (*Nature* 444) | Gear scheme behind the main wheel; lunar pin-and-slot on the e3 turntable; eclipse dial |
+| Price 1974 (*Gears from the Greeks*) | Where the surviving axles stand on the main fragment. Used only to check the design (section 7) |
+| Freeth and others 2006 (*Nature* 444) and its Supplementary Information | Gear scheme behind the main wheel; lunar pin-and-slot on the e3 turntable; eclipse dial; the measured radii of the surviving gears |
 | Freeth, Jones, Steele, Bitsakis 2008 (*Nature* 454) | Calendar spiral, month names, games dial, hour dial |
 | Carman and Evans 2014; Freeth 2014 (*PLoS ONE* 9) | Eclipse dial structure; start of the eclipse cycle in 205 BC |
-| Antikythera Mechanism Research Project 2016 (*Almagest* 7.1) | All inscription readings and published restorations; the numbers 462 and 442; front-cover day counts |
+| Antikythera Mechanism Research Project 2016 (*Almagest* 7.1) | All inscription readings and published restorations; the numbers 462 and 442; front-cover day counts, and what the editors concluded from them (section 6); from its general preface, the measured distances between the dial centers and the sizes of the dials and plates, used only to check the design |
+| Wright 2005 (*Bulletin of the Scientific Instrument Society* 87); Anastasiou and others 2014 (*Journal for the History of Astronomy* 45) | The center line through four axles; the shape of the two spirals. Used only to check the design |
 | Iversen 2017 (*Hesperia* 86) | Calendar family, month order, start of year, the Halieia on the games dial |
 | Iversen and Jones 2019 (*Arch. Hist. Exact Sci.* 73) | Back plate text; the 49 eclipse marks, with their hours and index letters |
 | Jones, *ISAW Papers* 17 | Epoch dates of the calendar and eclipse dials |
-| Freeth and others 2021 (*Scientific Reports* 11) and its Supplementary Information | Tooth counts of surviving gears (Table S8); back cover text, Part I (Table S1, reproduced from the 2016 edition); period relations for all five planets; the complete front gearing, 32 gears (Figs. S21, S23); pin-and-slot dimensions (Table S9); layer structure between main wheel, Strap and Circular Plate |
+| Freeth and others 2021 (*Scientific Reports* 11) and its Supplementary Information | Tooth counts of surviving gears (Table S8); back cover text, Part I (Table S1, reproduced from the 2016 edition); period relations for all five planets; the complete front gearing (Figs. S21, S23); pin-and-slot dimensions (Table S9); layer structure between main wheel, Strap and Circular Plate |
 | Meeus, *Astronomical Algorithms* | Mean elements of Sun, Moon and planets, used to set the model's dials to a date |
 | PyEphem | Modern positions, used only to measure the model's error |
 
@@ -240,7 +242,11 @@ range of possible counts. The design uses the single values adopted in the 2021 
 
 ### M2. Gears in Front of the Main Wheel (P)
 
-The 2021 model, as published: 32 gears.
+The 2021 model, as published. This project's gear table lists 32 gears for it. The paper itself
+counts 34 gears in front of the main wheel and 35 behind, 69 in all, without listing them. The
+totals agree if its 34 are these 32 and the two surviving gears that sit in front of the wheel,
+the 63-tooth gear of Fragment D and the Moon-phase crown gear. That matching is this project's
+reading, not a statement in the paper.
 
 | Display | Train (tooth counts) | Result |
 |---|---|---|
@@ -269,6 +275,13 @@ From the 2021 Supplementary Table S9, scaled. For Mercury and Venus the pin sits
 0.720 of the distance from the center to the small circle's axle. For Mars, Jupiter and Saturn
 the pin distance is 1.52, 5.20 and 9.58 times the offset between the two axles.
 
+These numbers are not measured on the fragments, and no fragment preserves them. The table says
+its parameters "are calculated using modern theory for the planets": they are the sizes of the
+planets' orbits as known today. The 2021 paper is as plain about the whole front: the framework
+of plates and pillars and the gear of Fragment D rest on evidence, the true Sun and the three
+outer planets have "no surviving direct evidence", and "we cannot claim that our model is a
+replica of the original".
+
 ### M4. The Followers of the Outer Planets Ride on the Main Wheel (I)
 
 An earlier draft of this project held that Mars, Jupiter and Saturn each needed a separate
@@ -279,7 +292,9 @@ equal pair of gears (80 ~ 80, 65 ~ 65, 86 ~ 86). The simulator confirms the rate
 ### M5. Moon and Sun Settings (I and E)
 
 The Moon's pin-and-slot is set so the offset between the two axles is 0.11 of the pin's
-distance, from the offset of roughly 1.1 mm reported for the original. The true-Sun display uses an
+distance. The 2006 study estimated the offset at about 1.1 mm with the pin 9.6 mm from its axle; a
+later measurement of the pin gives 9.9 mm (Voulgaris and others 2022). The design puts the pin at
+10 mm. The true-Sun display uses an
 eccentricity of 1/24, the value Ptolemy attributes to Hipparchus. Neither number is read on the
 fragments.
 
@@ -310,12 +325,23 @@ None of the following is a historical claim.
   smallest tooth module is 0.91 mm: the layout holds every module to at least 0.92 mm, and then
   makes the teeth of one pair (dr3 and dr4, of the lunar-node train) 1 part in 112 finer,
   because it shares its two axles with another pair whose teeth add up to 111 against its 112.
+  The original's finest teeth are finer than that floor, so ten surviving gears come out larger
+  than 1.85 times their measured size, by up to 19 percent (section 7).
 - Involute teeth with profile shift, in place of the original's hand-filed triangular teeth.
 - Gears on one axle joined by hexagonal sleeves turning on fixed 3 mm steel pins.
-- A layer spacing of 5 mm. Layer assignments for the surviving gears follow the published
-  stacking order. Positions of the 32 proposed gears on the main wheel were chosen by the layout
-  program to avoid collisions, within the published arrangement of four spokes, a strap and a
-  circular plate.
+- A layer spacing of 5 mm. That is 2.7 mm at the original's size, where the 2021 model has
+  about 1.7 mm (nine layers in 15.0 mm), so the machine is deeper in proportion than the
+  original.
+- Where the axles stand behind the main wheel was chosen by the layout program, which was
+  given the distances between meshing gears and not the positions seen in the fragments. The
+  result is not the original's arrangement, and neither is the order of some gears in depth.
+  Both are set out under Agreement with the Published Measurements in section 7.
+- Positions of the 32 proposed gears on the main wheel were chosen by the layout program to
+  avoid collisions, within the published arrangement of four spokes, a strap and a circular
+  plate, which the design follows.
+- The two spiral dials are even spirals; the original's were drawn as half circles about two
+  centers. Their sizes follow from the room the small dials inside them need, not from the
+  fragments.
 - In the browser model, dials are set to a date from mean elements, and the gears are then
   driven only by exact ratios.
 - The printed machine is an open frame: a main plate, a back plate with the two spiral dials
@@ -343,39 +369,79 @@ under Fit in Space in section 7.
 ## 6. Register: Inferences from Comparing Text and Gears
 
 These came from asking what a user would read off the proposed machine and comparing that with
-the numbers on the front cover. They are the part of the project most worth a specialist's time.
+the numbers on the front cover.
+
+A check against the 2016 edition in December 2026 found that its commentary on the front cover
+(Anastasiou and others, pages 291 to 294) already makes the main point of I1, I2 and I3. An
+earlier version of this record presented them as this project's. They are credited below. What
+this project adds is narrower: the same sums done with the 2021 gearing's own numbers, and what
+they mean for the 2021 paper's proposal that "the Antikythera Mechanism itself calculated these
+synodic intervals", by counting days between events shown on the planets' rings.
+
+Each entry now ends with how much weight it can bear. The test applied is this: an agreement
+that any correct theory of the planet would also produce says nothing about the machine.
 
 ### I1. Jupiter's Day Counts Are What a One-Circle Model Gives
 
-The surviving text gives 139 days from standstill to meeting the Sun, and 8 + 104 + 8 = 120 days
-from standstill to standstill. A single circle on a circle with the ratio used in the model
-(5.20) gives 139.1 and 120.6. This holds if "stands still for 8 days" means the days on each
-side of the turning point when the planet moves too little to see, and the 104 days are the
-motion between. In the model, Jupiter moves about a tenth of a degree in the 8 days after it
-turns.
+The surviving text gives 139 days from standstill to meeting the Sun, twice, a pause of 8 days
+at each standstill, and a count of 104 days. The editors add these up, 2 × 139 + 2 × 8 + 104 =
+398, Jupiter's cycle, and note that 139 days is within a day of what Ptolemy's circle for Jupiter
+gives. A single circle on a circle with the ratio used in the model (5.20) gives 139.1 days, and
+120.6 days between the two turning points, against the text's 8 + 104 + 8 = 120. So the pauses
+are the days on each side of a turning point when the planet moves too little to see, and the
+104 days are the motion between. In the model, Jupiter moves about a tenth of a degree in the 8
+days after it turns.
 
 If the 104 alone were the whole backward motion, the ratio would have to be about 7.1, which no
 ancient or modern value supports. So the reading "120 days between turning points" is preferred.
 
+**Weight: little, as evidence about the machine.** The model's ratio is the modern size of
+Jupiter's orbit (M3), and the real planet averages the same 139 and 120 days. Any sound theory of
+Jupiter agrees with the cover. The agreement shows that the cover's numbers fit a single circle
+on a circle. It does not show that the machine had this gearing, and it would look the same if
+the planets had been shown some other way. What the entry does settle is how to read the pauses,
+which T5 uses.
+
 ### I2. Mars's 82 Days Cannot Be Read off This Kind of Gearing
 
-The surviving text gives 82 days of backward motion for Mars. With 133 returns in 284 years, no
-single circle on a circle gives more than about 77 days, whatever its size. The model's ratio
-(1.52) gives 72.7.
+The surviving text has the number 82 for Mars, just before the words "and it comes to the
+evening stopping". The editors take it as the days of backward motion, because 2 × 349 + 82 = 780,
+Mars's cycle, and they point out that it is "longer than the time of retrogradation that would be
+obtained from any chosen epicycle radius for Mars; the maximum possible is about 77 days", where
+an accurate circle gives about 73. This project's sums agree: with 133 returns in 284 years the
+most is 77.1 days, at a ratio of 1.37, and the model's ratio (1.52) gives 72.9.
 
 If the 82 is read correctly and belongs to Mars's backward motion, the front cover numbers were
-not obtained by turning this machine and counting. They came from a separate source, a table or
-a tradition of observation. The real Mars varies between about 60 and 81 days, so 82 is at the
-long end of what is seen.
+not obtained by turning this machine and counting, which is what the 2021 paper proposes. A
+pin and slot is a circle on a circle, and no size of it gives 82. The number came from a separate
+source, a table or a tradition of observation. The real Mars varies between about 60 and 81 days,
+so 82 is at the long end of what is seen.
+
+**Weight: moderate.** The arithmetic is certain. The reading is not: the last digit of the 82 is
+doubtful in the edition, and the words that said what it counts are lost. The editors also
+considered that the 82 might include days of standing still, and set that aside because
+Jupiter's entry counts its pauses separately. A reading of 72 or 73 in place of 82 would remove
+the inference.
 
 This matters for T5 and T6, where lost numbers are restored by computing from the model.
 
 ### I3. Venus's Day Counts Imply a Slightly Larger Circle Than the Model's
 
 The surviving 224 days from meeting the Sun to greatest evening distance implies a greatest
-distance from the Sun of about 48 degrees, a ratio of 0.744. The model's 0.720 gives 221 days.
-The uncertain reading of 49 days from morning standstill to greatest morning distance implies
-0.728. The model gives 49.8.
+distance from the Sun of about 48 degrees, a ratio of 0.744. The editors say so, and note that 48
+degrees is attested in ancient sources. The same ratio gives 67.9 days from there to the next
+meeting with the Sun, and the text has 68. The model's 0.720, the modern value, gives 220.6 and
+71.3 days. The uncertain reading of 49 days from morning standstill to greatest morning distance
+implies 0.728; the model gives 50.4, and the ratio 0.744 gives 46, as the editors note.
+
+So if the cover describes the machine, Venus's pin stood at 0.744 of the way out, not at the
+0.720 of the 2021 model. At the original's size that is a pin 20.7 mm from its axle in place of
+20.0 mm.
+
+**Weight: moderate, on one number.** The 224 and the 68 are one piece of evidence, not two: the
+editors chose the reading 224 over 221, which the traces also allow, because 224 and 68 add up
+to half of Venus's cycle. If the number is 221, the modern ratio fits and this entry falls. The
+49 fits neither ratio well.
 
 ### I4. Saturn's "15 Circuits"
 
@@ -394,16 +460,16 @@ such short train. The design does not use this.
 
 | Planet | Interval | Model (days) | Front cover (days) |
 |---|---|---|---|
-| Venus | Meeting the Sun to greatest evening distance | 221.1 | 224 |
-| Venus | Greatest evening distance to meeting the Sun | 70.8 | 68 |
-| Venus | Morning standstill to greatest morning distance | 49.8 | 49 (uncertain) |
-| Mars | Standstill to meeting the Sun | 353.6 | 349 |
-| Mars | Standstill to standstill | 72.7 | 82 |
+| Venus | Meeting the Sun to greatest evening distance | 220.6 | 224 (or 221) |
+| Venus | Greatest evening distance to meeting the Sun | 71.3 | 68 |
+| Venus | Morning standstill to greatest morning distance | 50.4 | 49 (uncertain) |
+| Mars | Standstill to meeting the Sun | 353.5 | 349 |
+| Mars | Standstill to standstill | 72.9 | 82 (last digit uncertain) |
 | Jupiter | Standstill to meeting the Sun | 139.1 | 139 |
 | Jupiter | Standstill to standstill | 120.6 | 8 + 104 + 8 |
 | Saturn | Standstill to meeting the Sun | 120.3 | lost |
-| Saturn | Standstill to standstill | 137.6 | lost, apart from one "8" |
-| Mercury | Meeting the Sun to greatest evening distance | 36.3 | lost |
+| Saturn | Standstill to standstill | 137.5 | lost, apart from one "8" |
+| Mercury | Meeting the Sun to greatest evening distance | 36.4 | lost |
 | Mercury | Greatest evening distance to meeting the Sun | 21.6 | lost |
 
 
@@ -446,9 +512,9 @@ Positions from PyEphem, 6 January 2000 to 3 January 2036, every two days.
 |---|---|---|---|
 | Sun | 0.00 | 0.34 | 0.49 |
 | Moon | 0.99 | 1.58 | 5.10 |
-| Mercury | −0.02 | 4.37 | 12.70 |
-| Venus | 0.00 | 1.42 | 6.46 |
-| Mars | 0.16 | 9.71 | 33.00 |
+| Mercury | −0.02 | 4.39 | 12.78 |
+| Venus | 0.00 | 1.42 | 6.47 |
+| Mars | 0.16 | 9.72 | 33.06 |
 | Jupiter | −0.28 | 3.96 | 7.25 |
 | Saturn | −0.25 | 3.98 | 6.88 |
 
@@ -527,6 +593,118 @@ teeth, about how much play the tooth clearance leaves in the pointers, about how
 given printer makes a hole, or about whether the machine can be assembled in the order planned.
 The printer's error that the teeth are checked against is this project's estimate, not a
 measurement. Nothing has been printed.
+
+### Agreement with the Published Measurements
+
+In December 2026 the design was compared, part by part, with what has been published about the
+fragments. The design's numbers below are taken from the layout files and divided by the scale of
+1.85, so everything is in millimeters at the original's size. Each published number was read in
+the source named, not recalled. "Seen from the back" and "seen from the front" matter here: the
+dials are described from the back, the gears mostly from the front.
+
+**What agrees.**
+
+- Tooth counts, and the 28 gear radii the layout starts from, match the 2021 Supplementary Table
+  S8. That table's radii are the middle of the root and tip radii measured in the 2006 study.
+  One of them, f1, is 0.9 mm smaller in the 2021 table than in the 2006 one; the design uses the
+  2021 value.
+- In front of the main wheel the design follows the 2021 paper: Saturn, Jupiter, Mars and the
+  true Sun on spokes A, B, C and D; the strap at 11 degrees to the spokes; long pillars halfway
+  between the spokes and short ones by spokes B and D; the mean-Sun block 31.8 mm out on spoke D;
+  Mercury's and Venus's circles 36.0 and 27.8 mm from the center. The three axle holes on the
+  spokes are within 1 mm of the published ones (32.0 against 31.6, 24.7 against 25.6, 27.6
+  against 27.0).
+- The two back dials and the main axle are on one vertical line, and the small hour dial is on
+  the published side of the eclipse dial.
+- The calendar spiral's turns are 7.4 mm apart, against a measured 7.3 to 7.5. The eclipse
+  spiral's are 8.5 mm apart, against 8.2 ± 0.5.
+
+**Gear sizes.** The layout gives every set of meshing gears one tooth size, taken from the
+measured radii, and then holds every tooth size to what a 0.2 mm nozzle can print (M8). The
+original's finest teeth are finer than that. Ten surviving gears are therefore more than 5
+percent larger than scale: o1 by 19 percent, i1 by 16, c2 by 12, h1 and d1 by 11, g2, h2 and l1
+by 10, e2 by 8 and e3 by 7. The other measured gears are within 5 percent. The distances between
+meshing axles grow with them:
+
+| Pair of axles | Sum of the published radii | Design |
+|---|---|---|
+| b and c | 25.2 | 25.4 |
+| c and d | 16.2 | 17.9 |
+| d and e | 38.6 | 39.5 |
+| b and e | 17.9 | 17.9 |
+| e and f | 63.6 | 62.7 |
+| f and g | 21.7 | 21.7 |
+| g and h | 17.9 | 19.9 |
+| h and i | 16.3 | 18.7 |
+| b and l | 24.0 | 25.4 |
+| l and m | 37.1 | 37.1 |
+| n and o | 24.4 (25.0 ± 1 measured) | 29.1 |
+
+**Where the axles stand.** This is the largest difference. The layout program was given the
+distances above and told to keep the two back dials on the center line. Everything else about
+the arrangement behind the main wheel it found by a search for any arrangement without
+collisions. It was not given the positions seen in the fragments, and it did not find them.
+
+| What | Published | Design |
+|---|---|---|
+| Axles on the vertical center line | g, b, m and n (Wright 2005, p. 9; the 2016 general preface, Fig. 1.5) | g, b and n; m is 12.8 mm to one side |
+| b to g | 79.5 (2016 general preface, p. 26); 78.0 (Price, p. 15) | 83.1 |
+| b to m | 47 (2016 general preface, p. 26) | 58.4 |
+| b to n | 65, partly inferred (the same); 63.0 (Price, p. 15) | 69.1 |
+| g to n, the two dial centers | 145.5 ± 2 (the same, p. 27); 150 in the 2008 model | 152.2 |
+| Games dial (axle o) | Level with n, on its right seen from the back (2016 edition: general preface, p. 26; back dials, p. 142) | Level with n, on its left seen from the back |
+| 76-year dial (axle q, lost) | Conjectured on the left seen from the back (the same) | On the right |
+| Hour dial (axle i) | Right of g seen from the back (the same), "slightly above" it (Price, p. 45) | Right of g, 7 mm below it |
+| c and d | Nearly in line with b, along a line "about 14° to the left of the central axis" (Price, pp. 30, 42) | c is 58 degrees and d 25 degrees to the left of straight down, seen from the front |
+| e | Under the main wheel's spoke "in the four o'clock position", seen from the front (Price, p. 32) | Between three and four o'clock, 16 degrees below level |
+| l | Right of center seen from the front; b, l and m make "a right angle" (Price, p. 36) | Left of center; the angle is 138 degrees |
+| f | Beside g and "slightly above it", on the other side from i (Price, p. 45) | 20 mm above g, on the same side as i |
+
+The games dial and the 76-year dial have changed places, and the trains to the left and right
+of the main axle are not where the main fragment has them. No published source read for this
+check gives measured positions for c, d, e, f, h, i or l from the X-ray data; Price's
+descriptions and plan are the published record used here, and they predate the X-ray work.
+Efstathiou and others (*Mechanism and Machine Theory* 52, 2012) report distances between axles
+measured on the X-ray data. That paper could not be read for this check, and its numbers would
+supersede Price's.
+
+The published arrangement can be built. With the design's own gear sizes, putting b, c and d in
+line 14 degrees left of the center line, m and n on the center line, g at 79.5 mm and the small
+dials on their published sides fixes every surviving axle, and the layout program's collision
+test passes, provided the last pair of gears (h2 and i1) sits next to the back plate, where the
+original has it. Rebuilding the printable design that way is the next piece of work.
+
+**Order in depth.** Gears on one axle are numbered from the front in the published scheme, and
+Price observed that on axles g and h the smaller gear is the one nearer the back dial. The
+design keeps that order except in three places. It puts h2 and i1 in the first layer behind the
+main plate, in front of h1, not last. It puts e4 in front of e3, where the published diagrams
+have it behind, level with the gears of the Moon's pin and slot. And it puts the games dial's
+gear o1 in the second layer, where the published diagrams have it in the fourth or fifth. The published diagrams
+are schematic, so only the first of these is certainly against the fragments.
+
+**Dials and plates.**
+
+| What | Published | Design |
+|---|---|---|
+| Calendar spiral, start | Inside, at the bottom (2008 Supplementary Notes, p. 9) | Inside, at the top in the printed parts and at the side in the browser model |
+| Eclipse spiral, start | Inside, at the top (2008 Supplementary Notes, Fig. 25) | Inside, at the top in the printed parts and at the side in the browser model |
+| Shape of both spirals | Half circles about two centers, 3.7 mm apart on the calendar dial and 3 to 4.5 mm on the eclipse dial (Anastasiou and others 2014) | Even spirals |
+| Calendar spiral, pointer's slot | Radius 43 to 73 on the right-hand side (2016 general preface, Table 1.1) | Groove from 40.3 to 77.3 |
+| Eclipse spiral, pointer's slot | Outer radius 73 ± 2 (the same, p. 29) | Groove from 30.8 to 64.8 |
+| Back plate | 171 wide, 313 to 316 tall (the same, p. 32) | 167 by 309 |
+| Zodiac scale on the front | Radius 66 to 73, with the day ring outside it to 81 (2016 edition, front dial, p. 74) | Radius 52 to 60, day ring to 66 |
+| Main wheel to strap | 15.0 (2021) | 35.1, from the 5 mm layers |
+| Moon's pin and slot | Axles 1.1 apart, pin at 9.6 (2006, Fig. 6) or 9.9 (Voulgaris and others 2022) | 1.1 and 10.0 |
+
+The eclipse spiral is smaller than the original's because the design's hour dial sits closer
+to its center than the original's did. The front dial is smaller so that its pointers stay
+short. The sizes of the three small dials are this project's; no source read gives them.
+
+**What this does and does not affect.** Every ratio, every pointer's rate and every reading on
+the dials depends on tooth counts alone, and those are the published ones. The differences are
+in where the gears stand and how large some of them are. Someone who builds the printed machine
+gets the mechanism's working, not a likeness of the original's back gearing, and the papers now
+say so.
 
 ### The Browser Model
 
@@ -658,6 +836,40 @@ during the project.
    camera but drew no new picture until something else changed. The tests had never turned
    the wheel. They now use the mouse, the wheel and fingers as a browser sends them, start the
    model with the page's own script, and check that everything the page loads is published.
+18. **Positions of the back gearing.** This record said that the layer assignments of the
+   surviving gears "follow the published stacking order", and the paper said that the gear
+   arrangement came from the X-ray studies. Neither was true. A comparison with the literature in
+   December 2026 found that the layout program had been given only the distances between
+   meshing gears, and had placed the axles behind the main wheel by search: the games dial and
+   the 76-year dial are on the wrong sides, axle m is off the center line, the trains beside
+   the main axle are not where the main fragment has them, and h2 and i1 are at the front of
+   the stack, not the back. Ten fine-toothed gears are also larger than scale, which had not
+   been stated. The design has not changed yet. The differences are now set out in section 7,
+   in M8, in the paper and in the parts' README, and rebuilding the back gearing to the
+   published arrangement is the next work.
+19. **Inferences credited to this project.** Section 6 presented I1, I2 and I3 as this
+   project's findings. The commentary of the 2016 edition already has the main point of each:
+   that Jupiter's 139 days fit a circle on a circle, that Mars's 82 days exceed what any such
+   circle gives, and that Venus's 224 days imply a greatest distance of 48 degrees. They are now
+   credited, and each is given a statement of how much it can bear. I1 in particular was
+   presented as support for the model; it is not, because the model's ratio is the modern
+   value.
+20. **Day counts computed with the wrong ratios.** The simulator computed the model's day
+   counts and its pointer errors with modern orbit sizes typed in beside the gear data (Venus
+   0.7233), not with the pin distances the model is built with (Venus 0.720). The record gave
+   "0.720" and a day count that belongs to 0.7233. The simulator now uses the model's own
+   numbers. The largest change is Venus, 221.1 days to 220.6; the pointer errors move in the
+   second decimal place.
+21. **Front cover text marked wrongly.** On the inscriptions page, four things in the planet
+   entries did not match the 2016 edition. The first 349 of Mars and "each return" for Mars and
+   Jupiter were in italics, as conjecture, though they survive. The first 68 of Venus was shown
+   as surviving; the surviving 68 is the second, and the first is the editors' restoration.
+   Venus's 49 was in brackets, though it is a surviving but doubtful reading. And Jupiter's
+   cycle was given as 398 days where the editors restore "a little less than 399". The page
+   now follows the edition, and shows a doubtful reading with a question mark.
+22. **Gear count of the 2021 model.** M2 said the published front gearing has 32 gears. That
+   is this project's count of the gears it lists for it. The paper says 34 in front of the
+   main wheel.
 
 
 ## 10. How to Dispute This Record
@@ -677,8 +889,9 @@ The quickest ways to show that something here is wrong:
   program is [sim.py](research/src/antikythera/sim.py).
 - **Gears.** Check any tooth count in section 8 against Table S8 and Figures S21 and S23 of the
   2021 Supplementary Information.
-- **Fit.** Rerun the layout with tooth sizes measured from the fragments in place of the uniform
-  scaling used here.
+- **Fit.** Compare the positions in [layout.csv](research/layout.csv), divided by 1.85, with
+  any measured position of an axle. The table in section 7 lists the differences already
+  known.
 
 To reproduce the numbers:
 
@@ -703,7 +916,8 @@ The JavaScript tests run with `make commit` in the project repository.
 
 ## 11. References
 
-- Antikythera Mechanism Research Project, [*The Inscriptions of the Antikythera Mechanism*](https://archive.nyu.edu/handle/2451/71597), *Almagest* 7.1 (2016). A set of papers by Anastasiou, Bitsakis, Jones, Steele, Zafeiropoulou and colleagues.
+- Anastasiou, Seiradakis, Carman and Efstathiou, "The Antikythera Mechanism: The Construction of the Metonic Pointer and the Back Plate Spirals", *Journal for the History of Astronomy* 45 (2014).
+- Antikythera Mechanism Research Project, [*The Inscriptions of the Antikythera Mechanism*](https://archive.nyu.edu/handle/2451/71597), *Almagest* 7.1 (2016). A set of papers by Anastasiou, Bitsakis, Jones, Steele, Zafeiropoulou and colleagues. Cited here by part: the general preface (measurements of the plates and dials), the front dial, the back dials, the back cover and the front cover.
 - Budiselic, Thoeni, Dubno and Ramsey, ["The Antikythera Mechanism: Evidence of a Lunar Calendar", parts 1 and 2](https://bhi.co.uk/wp-content/uploads/2020/12/BHI-Antikythera-Mechanism-Evidence-of-a-Lunar-Calendar.pdf), British Horological Institute (2020).
 - Carman and Evans, ["On the epoch of the Antikythera mechanism and its eclipse predictor"](https://doi.org/10.1007/s00407-014-0145-5), *Archive for History of Exact Sciences* 68 (2014).
 - Freeth, Bitsakis, Moussas, Seiradakis, Tselikas, Mangou, Zafeiropoulou, Hadland, Bate, Ramsey, Allen, Crawley, Hockley, Malzbender, Gelb, Ambrisco and Edmunds, ["Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism"](https://doi.org/10.1038/nature05357), *Nature* 444 (2006).
@@ -717,6 +931,8 @@ The JavaScript tests run with `make commit` in the project repository.
 - Jones, ["The Epoch Dates of the Antikythera Mechanism"](https://dlib.nyu.edu/awdl/isaw/isaw-papers/17), *ISAW Papers* 17 (2020).
 - Meeus, *Astronomical Algorithms*, 2nd edition (1998).
 - Price, *Gears from the Greeks: The Antikythera Mechanism, a Calendar Computer from ca. 80 B.C.* (1974).
+- Voulgaris, Mouratidis and Vossinakis, ["Reconstructing the lost eclipse events of the Saros spiral applying the Draconic gearing on the Antikythera Mechanism"](https://arxiv.org/abs/2208.10997), arXiv:2208.10997 (2022). Page 22 gives the pin distance of the Moon's pin and slot.
 - Voulgaris, Mouratidis and Vossinakis, ["The Initial Calibration Date of the Antikythera Mechanism after the Saros spiral mechanical Apokatastasis"](https://arxiv.org/abs/2203.15045), *Almagest* 14.1 (2023).
 - Woan and Bayley, ["An Improved Calendar Ring Hole-Count for the Antikythera Mechanism: A Fresh Analysis"](https://arxiv.org/abs/2403.00040), *Horological Journal* (2024).
 - Wright, "A planetarium display for the Antikythera mechanism", *Horological Journal* 144 (2002).
+- Wright, "Counting Months and Years: The Upper Back Dial of the Antikythera Mechanism", *Bulletin of the Scientific Instrument Society* 87 (2005).
