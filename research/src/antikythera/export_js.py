@@ -41,7 +41,8 @@ def main(argv=None):
     with open(os.path.join(a.data, "layout_meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
 
-    with open(os.path.join(a.lib, "gearData.js"), "w", encoding="utf-8") as f:
+    # The files are written with "\n" line ends on every machine: on Windows the default is "\r\n"
+    with open(os.path.join(a.lib, "gearData.js"), "w", newline="\n", encoding="utf-8") as f:
         f.write(HEAD + "/** @module lib/gearData */\n\n\n")
         f.write("/**\n * The gear table: id, teeth, arbor, driving gear, mesh type, evidence, purpose.\n *\n"
                 " * @type {Array<Array>}\n */\nexport const gearRows = [\n")
@@ -55,7 +56,7 @@ def main(argv=None):
             f.write(f"    {js(arb)}: {js(car) if car else 'null'},\n")
         f.write("};\n")
 
-    with open(os.path.join(a.lib, "layoutData.js"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.lib, "layoutData.js"), "w", newline="\n", encoding="utf-8") as f:
         f.write(HEAD + "/** @module lib/layoutData */\n\n\n")
         f.write("/**\n * Where each gear sits: x, y (printed mm, in its carrier's frame), layer name, tooth module (mm).\n *\n"
                 " * @type {Object<string, Array>}\n */\nexport const gearPlaces = {\n")
@@ -85,7 +86,7 @@ def main(argv=None):
         f.write("};\n")
     # A thinned copy of the pointer errors, with ISO dates, for the chart in static/paper/reconstruction.md
     with open(os.path.join(a.data, "errors.csv"), encoding="utf-8") as src, \
-            open(os.path.join(a.data, "errors_sampled.csv"), "w", encoding="utf-8") as out:
+            open(os.path.join(a.data, "errors_sampled.csv"), "w", newline="\n", encoding="utf-8") as out:
         for index, line in enumerate(src):
             if index == 0:
                 out.write(line.replace("_error_deg", ""))
