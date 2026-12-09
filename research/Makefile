@@ -14,6 +14,10 @@ $(eval $(call WGET, https://craigahobbs.github.io/python-build/Makefile.base))
 $(eval $(call WGET, https://craigahobbs.github.io/python-build/pylintrc))
 
 
+# numpy 2.5 requires Python 3.12 or later
+PYTHON_IMAGES_EXCLUDE := python:3.11
+
+
 # Include python-build
 include Makefile.base
 
