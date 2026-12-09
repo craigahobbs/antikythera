@@ -643,7 +643,7 @@ def draw(back, front, k, path):
             pan.line("spoke", (0, 0), pol(R_B1 * k, a_), 'stroke="gray" stroke-width="0.7"')
             pan.text("spoke", pol((R_B1 + 4) * k, a_), [s_], 14, "gray")
         out += pan.svg()
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", newline="\n", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n</svg>\n")
 
 
@@ -714,7 +714,7 @@ def main(argv=None):
             "cp_train_layers": fi["ztrain"], "strap_direction_deg": fi["sdir"],
             "pillars": [[n_, p[0] * k, p[1] * k] for n_, p, _, _ in fi["pillars"]],
             "spokes_deg": SPOKE, "k_axis_radius": cd("e5", "k1") * k}
-    with open(os.path.join(a.out, "layout_meta.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "layout_meta.json"), "w", newline="\n", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     n = write_csv(back, front, k, os.path.join(a.out, "layout.csv"))
     draw(back, front, k, os.path.join(a.out, "layout.svg"))

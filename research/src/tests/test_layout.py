@@ -986,8 +986,9 @@ class TestDraw(LayoutTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             layout.draw(self.back, self.front, K, os.path.join(tmp, "layout.svg"))
             self.assertEqual(os.listdir(tmp), ["layout.svg"])
-            with open(os.path.join(tmp, "layout.svg"), encoding="utf-8") as f:
+            with open(os.path.join(tmp, "layout.svg"), encoding="utf-8", newline="") as f:
                 self.text = f.read()
+        self.assertNotIn("\r", self.text)
         self.root = ElementTree.fromstring(self.text)
         self.groups = self.root.findall(SVG + "g")
         self.frames = [e for e in self.root.findall(SVG + "rect") if e.get("class") == "frame"]
@@ -1268,7 +1269,7 @@ class TestMain(LayoutTestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(layout, "search") as search:
             stdout = self.run_main(["--out", tmp])
             self.assertEqual(sorted(os.listdir(tmp)), ["layout.csv", "layout.svg", "layout_meta.json"])
-            with open(os.path.join(tmp, "layout_meta.json"), encoding="utf-8") as f:
+            with open(os.path.join(tmp, "layout_meta.json"), encoding="utf-8", newline="") as f:
                 meta_text = f.read()
             with open(os.path.join(tmp, "layout.csv"), encoding="utf-8", newline="") as f:
                 table = f.read()
@@ -1277,6 +1278,7 @@ class TestMain(LayoutTestCase):
         self.assertEqual(search.call_args_list, [])
         # math libraries differ in the last bit of a sine or cosine, so the numbers are compared within a tolerance
         self.assertSameTable(table)
+        self.assertNotIn("\r", meta_text)
         self.assertClose(json.loads(meta_text), json.loads(before[1]))
         self.assertEqual(len(root.findall(f"{SVG}g/{SVG}circle[@class='gear']")), 64)
         # the modules stay as main set them; the arbor radius and clearance of the module are not touched
