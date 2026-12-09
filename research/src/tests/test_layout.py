@@ -1275,7 +1275,9 @@ class TestMain(LayoutTestCase):
             root = ElementTree.parse(os.path.join(tmp, "layout.svg")).getroot()
         self.assertEqual(stdout, STDOUT_DESIGN)
         self.assertEqual(search.call_args_list, [])
-        self.assertEqual((table, meta_text), before)
+        # math libraries differ in the last bit of a sine or cosine, so the numbers are compared within a tolerance
+        self.assertSameTable(table)
+        self.assertClose(json.loads(meta_text), json.loads(before[1]))
         self.assertEqual(len(root.findall(f"{SVG}g/{SVG}circle[@class='gear']")), 64)
         # the modules stay as main set them; the arbor radius and clearance of the module are not touched
         self.assertEqual(layout.MOD["b2"], FLOOR)
