@@ -1041,7 +1041,7 @@ class TestCollisions(unittest.TestCase):
         A = self.pair(trimesh.Trimesh(vertices=whole.vertices, faces=whole.faces[:-1], process=False))
         with self.assertRaises(ValueError) as raised:
             A.collisions([0.0])
-        self.assertEqual(str(raised.exception), "b: not a valid solid (Not manifold)")
+        self.assertEqual(str(raised.exception), "b: not a valid solid (NotManifold)")
 
     def test_not_closed_hardware(self):
         whole = rod(1.0, 0, 5)
@@ -1049,7 +1049,7 @@ class TestCollisions(unittest.TestCase):
         A.hardware("pin: open", trimesh.Trimesh(vertices=whole.vertices, faces=whole.faces[:-1], process=False), "fixed")
         with self.assertRaises(ValueError) as raised:
             A.collisions([0.0])
-        self.assertEqual(str(raised.exception), "pin: open: not a valid solid (Not manifold)")
+        self.assertEqual(str(raised.exception), "pin: open: not a valid solid (NotManifold)")
 
     def test_inside_out(self):
         # A closed mesh whose faces all point inward has no inside to overlap anything

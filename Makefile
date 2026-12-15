@@ -25,6 +25,10 @@ $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/jsdoc.json))
 include Makefile.base
 
 
+# The maintainer's own packages are exempt from the minimum release age
+RELEASE_AGE_EXCLUDE := picovox
+
+
 clean:
 	rm -rf Makefile.base jsdoc.json
 	$(MAKE) -C research clean
