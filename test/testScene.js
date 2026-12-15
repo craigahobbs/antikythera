@@ -1,4 +1,5 @@
 /* eslint id-length: ["error", {"exceptions": ["x", "y", "z"]}] -- three.js names vector components x, y and z */
+/* simple-lint-disable id-length -- three.js names vector components x, y and z */
 
 import * as THREE from 'three';
 import {
