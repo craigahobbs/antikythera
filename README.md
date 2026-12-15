@@ -1,5 +1,7 @@
 # antikythera
 
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
+
 **The site:** [The Antikythera mechanism, rebuilt](https://craigahobbs.github.io/antikythera/) -
 read the paper, [crank the 3D model](https://craigahobbs.github.io/antikythera/app/), and download the printable parts.
 
@@ -71,7 +73,7 @@ at the application in a browser (`make run`) after changing how anything is draw
 
 ## Development
 
-This is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) project.
+This project is developed using [javascript-build](https://github.com/craigahobbs/javascript-build#readme).
 
 ~~~
 make commit     # tests, lint, API documentation, 100% coverage, the research package's own "make commit", and the site

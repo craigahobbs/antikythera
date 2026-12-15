@@ -361,7 +361,7 @@ class TestCheckPart(unittest.TestCase):
         mesh = extrude(box(0, 0, 30, 20), 5)
         mesh.update_faces(np.arange(len(mesh.faces)) != 0)
         measured, faults = parts.check_part(mesh, 250.0)
-        self.assertEqual(faults[0], 'mesh not closed')
+        self.assertEqual(faults[:2], ['mesh not closed', '0 separate bodies in one part'])
         self.assertEqual(measured['closed_mesh'], 'NO')
 
     def test_separate_bodies(self):

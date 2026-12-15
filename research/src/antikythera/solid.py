@@ -17,7 +17,7 @@ import zlib
 
 import numpy as np
 import trimesh
-from manifold3d import Manifold, Mesh, OpType
+from manifold3d import Manifold, ManifoldError, Mesh, OpType
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -319,9 +319,10 @@ class Assembly:
                 mesh = mesh.copy()
                 centre = mesh.bounds.mean(axis=0)
                 mesh.vertices = centre + (mesh.vertices - centre) * (1 - 2 * shrink / np.maximum(mesh.extents, 1e-6))
-            man = to_manifold(mesh)
-            if man.status().name != "NoError":
-                raise ValueError(f"{item['name']}: not a valid solid ({man.status().name})")
+            try:
+                man = to_manifold(mesh)
+            except ManifoldError as error:
+                raise ValueError(f"{item['name']}: not a valid solid ({error})") from error
             if man.volume() <= 0:                        # an inside-out solid overlaps nothing, so it would never be reported
                 raise ValueError(f"{item['name']}: not a valid solid (inside out or empty)")
             mans.append(man.transform(item["at"][:3, :]))

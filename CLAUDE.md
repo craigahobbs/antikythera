@@ -4,7 +4,7 @@ Notes for coding agents working in this repository.
 
 ## javascript-build
 
-This is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) package. Read the javascript-build skill before running tests, lint, coverage, or changing the Makefile: [`../javascript-build/SKILL.md`](../javascript-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md).
+This is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) package. Read the javascript-build skill before running tests, lint, or coverage, changing the Makefile, adding or upgrading a dependency, optimizing or simplifying code, or preparing a release: [`../javascript-build/SKILL.md`](../javascript-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md).
 
 Local Makefile overrides:
 
@@ -21,13 +21,18 @@ Package-specific targets:
 
 ## python-build
 
-`research/` is a [python-build](https://github.com/craigahobbs/python-build#readme) package with its own Makefile. Read the python-build skill before running its tests, lint or coverage, or changing its Makefile or `pyproject.toml`: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md). Run its make targets from `research/`.
+`research/` is a [python-build](https://github.com/craigahobbs/python-build#readme) package with its own Makefile. Read the python-build skill before running its tests, lint or coverage, changing its Makefile or `pyproject.toml`, adding or upgrading a dependency, optimizing or simplifying its code, or preparing a release: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md). Run its make targets from `research/`.
 
 Local Makefile overrides (`research/Makefile`):
 
+- `PYTHON_IMAGES_EXCLUDE` — `python:3.11` (numpy 2.5 requires Python 3.12 or later)
 - `PYLINT_ARGS` — disables `invalid-name` and the missing-docstring checks (the programs use the notation of the gear tables), and lets pylint load `manifold3d`
 
 Keep its dependencies to the minimum: no plotting, imaging or font libraries (pictures are written as SVG and PNG with the standard library; lettering comes from a committed glyph table).
+
+## Responsible Maintenance
+
+This project follows [Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/): 100% unit test coverage, minimal total dependencies, pedantic static analysis, and no unused code. The javascript-build and python-build skills say how each is carried out here. After a meaningful code change, run their profile-guided optimization loop and then their simplification loop.
 
 ## Layout
 

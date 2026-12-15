@@ -312,6 +312,8 @@ test('antikytheraApp, stepping and setting the date', (context) => {
 
 test('antikytheraApp, the crank turns the machine', (context) => {
     const {page, text, byId, fire, run} = openApp(context);
+
+    // The handle's angle, as its style has it - a style's numbers are serialized to six significant digits
     const turned = () => Number(byId('crankHandle').style.transform.match(/^rotate\((?<degrees>.+)deg\)$/u).groups.degrees);
 
     // The crank is 80 wide with its center at (140, 740). Moving the pointer without pressing does nothing.
@@ -334,7 +336,7 @@ test('antikytheraApp, the crank turns the machine', (context) => {
     fire('crank', 'pointermove', {'clientX': 100, 'clientY': 741});
     fire('crank', 'pointermove', {'clientX': 100, 'clientY': 739});
     run(1);
-    assert.ok(Math.abs(turned() - (180 + Math.atan2(1, 40) * 180 / Math.PI)) < 1e-9);
+    assert.ok(Math.abs(turned() - (180 + Math.atan2(1, 40) * 180 / Math.PI)) < 1e-3);
 
     // Let go: the pointer no longer turns it
     for (const release of ['pointerup', 'pointercancel']) {
@@ -343,7 +345,7 @@ test('antikytheraApp, the crank turns the machine', (context) => {
         fire('crank', 'pointermove', {'clientX': 140, 'clientY': 780});
     }
     run(1);
-    assert.ok(Math.abs(turned() - (180 + Math.atan2(1, 40) * 180 / Math.PI)) < 1e-9);
+    assert.ok(Math.abs(turned() - (180 + Math.atan2(1, 40) * 180 / Math.PI)) < 1e-3);
     assert.equal(text('dateLine'), '10 April 2024');
 });
 
@@ -630,8 +632,8 @@ test('antikytheraApp, pointing at a part names it', (context) => {
     assert.deepEqual([...tip.children].map((part) => [part.tagName, part.textContent]), [
         ['B', 'Sun'], ['SPAN', 'Shows where Sun stands in the zodiac']
     ]);
-    assert.equal(tip.style.left, `${sun.clientX + 14}px`);
-    assert.equal(tip.style.top, `${sun.clientY + 16}px`);
+    assert.ok(Math.abs(parseFloat(tip.style.left) - (sun.clientX + 14)) < 1e-3);
+    assert.ok(Math.abs(parseFloat(tip.style.top) - (sun.clientY + 16)) < 1e-3);
 
     // A gear has more to say
     fire('view', 'pointermove', {...onScreen('Date pointer'), 'buttons': 0});

@@ -124,7 +124,10 @@ def check_part(mesh, bed):
         faults.append("mesh not closed")
     if not fits:
         faults.append(f"does not fit a {bed:.0f} mm bed ({ext[0]:.0f} x {ext[1]:.0f})")
-    bodies = len(to_manifold(mesh).decompose())
+    try:
+        bodies = len(to_manifold(mesh).decompose())
+    except manifold3d.ManifoldError:                                   # not a solid, so it has no bodies to count
+        bodies = 0
     if bodies != 1:
         faults.append(f"{bodies} separate bodies in one part")
     tri = mesh.triangles
