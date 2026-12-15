@@ -1,4 +1,3 @@
-/* eslint id-length: ["error", {"exceptions": ["x", "y", "z"]}] -- three.js names vector components x, y and z */
 
 import * as THREE from 'three';
 import {gearPlace, layerDepth, scenarios} from '../lib/index.js';

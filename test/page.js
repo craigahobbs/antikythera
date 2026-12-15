@@ -70,7 +70,7 @@ export function startPage(page, loadVoice) {
     const script = document.querySelector('script[type="module"]').textContent.
         replace(/^\s*import (?<names>\{[^}]*\}) from (?<specifier>'[^']*');$/gmu, 'const $<names> = load($<specifier>);').
         replace(/\bimport\((?<specifier>'[^']*')\)/gu, 'load($<specifier>)()');
-    // eslint-disable-next-line no-new-func -- the page's script, run as the page runs it
+    // simple-lint-disable-next-line no-new-func -- the page's script, run as the page runs it
     new Function('window', 'document', 'load', script)(window, document, load);
 }
 
