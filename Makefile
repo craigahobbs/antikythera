@@ -8,6 +8,11 @@ GHPAGES_SRC := build/site/
 USE_JSDOM := 1
 
 
+# The site's icon (static/paper/, at the site's root) and its PNGs (make icons)
+USE_ICONS := 1
+ICONS_SVG := static/paper/icon.svg
+
+
 # Download javascript-build
 JAVASCRIPT_BUILD_DIR ?= ../javascript-build
 define WGET
