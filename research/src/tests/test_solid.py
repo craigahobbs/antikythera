@@ -799,6 +799,128 @@ class TestAssembly(unittest.TestCase):
         self.assertAlmostEqual(scene[1][1].volume, 6.0)
 
 
+def counted(method):
+    """Patch a Manifold method to count its calls: the patch, and the list that collects them."""
+    calls, real = [], getattr(solid.Manifold, method)
+
+    def counting(*args):
+        calls.append(args)
+        return real(*args)
+    return mock.patch.object(solid.Manifold, method, counting), calls
+
+
+class TestRings(unittest.TestCase):
+
+    def stack(self, mesh, centre=(0.0, 0.0), slabs=64):
+        return solid.rings(np.asarray(mesh.vertices), np.asarray(mesh.faces), centre, slabs)
+
+    def test_tube(self):
+        # Inside, the nearest points are the middles of the 48-gon's sides
+        np.testing.assert_allclose(self.stack(solid.extrude(solid.ring(3, 2), 2.0, 1.0)), [[1, 3, 2 * math.cos(math.pi / 48), 3]])
+
+    def test_about_another_line(self):
+        np.testing.assert_allclose(self.stack(rod(1, 0, 2, (10, 0))), [[0, 2, 9, 11]], atol=1e-12)
+        np.testing.assert_allclose(self.stack(rod(1, 0, 2, (10, 0)), centre=(10, 0)), [[0, 2, 0, 1]], atol=1e-12)
+
+    def test_a_ring_for_each_height(self):
+        # Two tubes, one above the other: each ring reaches as far as any triangle that touches it, so the one between them
+        # takes the top of the lower tube and the bottom of the upper one
+        tubes = trimesh.util.concatenate([solid.extrude(solid.ring(3, 2), 1.0), solid.extrude(solid.ring(6, 5), 1.0, 3.0)])
+        inside = math.cos(math.pi / 48)
+        np.testing.assert_allclose(self.stack(tubes), [[0, 1, 2 * inside, 3], [1, 3, 2 * inside, 6], [3, 4, 5 * inside, 6]])
+
+    def test_line_meets_the_solid(self):
+        # A rod on the line, with a tube around its middle: in the tube's ring the rod's triangles are all to one side of the
+        # line, but the rod is there. Wherever the line meets the solid, or comes within CLEAR of it, every ring reaches it.
+        rod_and_tube = trimesh.util.concatenate([rod(1, 0, 4), solid.extrude(solid.ring(3, 2), 1.0, 1.5)])
+        for mesh in (rod_and_tube, block(0.0009, -1, 0, 2, 1, 2)):
+            np.testing.assert_array_equal(self.stack(mesh)[:, 2], 0.0)
+        np.testing.assert_allclose(self.stack(block(0.0011, -1, 0, 2, 1, 2)), [[0, 2, 0.0011, math.hypot(2, 1)]])
+
+    def test_more_heights_than_slabs(self):
+        # Even steps instead; one of them touches nothing, so it reaches nowhere
+        pieces = trimesh.util.concatenate([rod(1, 0, 1, (5, 0)), rod(1, 9, 10, (5, 0)), rod(1, 9.5, 10, (8, 0))])
+        np.testing.assert_allclose(self.stack(pieces, slabs=4), [[0, 1, 4, 6], [1, 9, 4, 6], [9, 9.5, 4, 9], [9.5, 10, 4, 9]],
+                                   atol=1e-12)
+        np.testing.assert_allclose(self.stack(pieces, slabs=3), [[0, 10 / 3, 4, 6], [10 / 3, 20 / 3, np.inf, -np.inf],
+                                                                 [20 / 3, 10, 4, 9]], atol=1e-12)
+
+    def test_widen(self):
+        stack = np.array([[0.0, 1.0, 2.0, 3.0], [1.0, 2.0, 0.0, 1.0]])
+        np.testing.assert_array_equal(solid.widen(stack, 10.0), [[0, 1, 7, 13], [1, 2, 9, 11]])
+        np.testing.assert_array_equal(solid.widen(stack, 1.0), [[0, 1, 1, 4], [1, 2, 0, 2]])
+        np.testing.assert_array_equal(solid.widen(stack, 2.5), [[0, 1, 0, 5.5], [1, 2, 1.5, 3.5]])
+        np.testing.assert_array_equal(solid.widen(stack, 0.0), stack)
+        np.testing.assert_array_equal(stack, [[0, 1, 2, 3], [1, 2, 0, 1]])                 # the stack itself is unchanged
+
+    def test_rings_apart(self):
+        inner, outer = np.array([[0.0, 1.0, 0.0, 1.0]]), np.array([[0.0, 1.0, 2.0, 3.0]])
+        for first, second in ((inner, outer), (outer, inner)):
+            self.assertTrue(solid.rings_apart(first, second, 1.0))
+            self.assertFalse(solid.rings_apart(first, second, 1.01))
+        # Rings that overlap across must be that far apart in height
+        above = np.array([[1.2, 2.0, 0.0, 3.0]])
+        self.assertTrue(solid.rings_apart(outer, above, 0.19))
+        self.assertFalse(solid.rings_apart(outer, above, 0.21))
+        self.assertFalse(solid.rings_apart(above, outer, 0.21))
+        # Every pair of rings counts; a ring that reaches nowhere is apart from everything
+        self.assertFalse(solid.rings_apart(np.concatenate([outer, [[1.0, 2.0, 0.5, 1.5]]]), inner, 0.1))
+        self.assertTrue(solid.rings_apart(np.array([[0.0, 1.0, np.inf, -np.inf]]), inner, 0.1))
+
+
+class TestMotions(unittest.TestCase):
+
+    def motions(self, A, times=(0.0, 0.1, 0.35, 2.0)):
+        return A.motions([{f: A.world(f, t) for f in A.frames} for t in times])
+
+    def assertMotion(self, motion, kind, centre, height, reach):
+        self.assertEqual(motion[0], kind)
+        np.testing.assert_allclose(motion[1], centre, atol=1e-12)
+        self.assertAlmostEqual(motion[2], height)
+        np.testing.assert_allclose(motion[3], reach)
+
+    def test_still(self):
+        A = solid.Assembly()
+        A.frame("plate", lambda t: solid.tr(1, 2, 3) @ solid.rx(1.0))
+        motions = self.motions(A)
+        self.assertEqual([(frame, kind) for frame, (kind, _) in motions.items()], [("fixed", "still"), ("plate", "still")])
+        np.testing.assert_array_equal(motions["fixed"][1], np.eye(4))
+        np.testing.assert_array_equal(motions["plate"][1], solid.tr(1, 2, 3) @ solid.rx(1.0))
+        self.assertEqual(A.motions([]), {})                                     # no placements, no motions
+
+    def test_turning(self):
+        A = solid.Assembly()
+        A.frame("arbor", lambda t: solid.tr(5, -1, 2) @ solid.rz(3 * t))
+        self.assertMotion(self.motions(A)["arbor"], "turning", (5, -1), 2, [])
+
+    def test_carried(self):
+        # An arbor on a wheel, and one on that: rings about the wheel's axis, once rings about each arbor's own are widened by
+        # its distance from the next axis out. Found from the placements, whatever the frames' labels say.
+        A = solid.Assembly()
+        A.frame("wheel", lambda t: solid.tr(1, 1, 0) @ solid.rz(TAU * t))
+        A.frame("planet", lambda t: A.world("wheel", t) @ solid.tr(6, 8, 2) @ solid.rz(-5 * t), axis="b", host="wheel")
+        A.frame("moon", lambda t: A.world("planet", t) @ solid.tr(0, 3, 0.5) @ solid.rz(7 * t), host="planet")
+        motions = self.motions(A)
+        self.assertMotion(motions["wheel"], "turning", (1, 1), 0, [])
+        self.assertMotion(motions["planet"], "turning", (1, 1), 2, [10])
+        self.assertMotion(motions["moon"], "turning", (1, 1), 2.5, [10, 3])
+
+    def test_other_motions(self):
+        # Sliding, tilting, turning about a line away from the frame's origin, carried by a frame that moves in another way,
+        # sliding on a wheel, turning with no host named: none of them stays within rings about a line
+        A = solid.Assembly()
+        A.frame("wheel", lambda t: solid.rz(TAU * t))
+        A.frame("slide", lambda t: solid.tr(x=t))
+        A.frame("tilted", solid.rx)
+        A.frame("off axis", lambda t: solid.rz(t) @ solid.tr(3, 0, 0))
+        A.frame("on the slide", lambda t: solid.tr(x=t) @ solid.rz(t), host="slide")
+        A.frame("sliding on the wheel", lambda t: A.world("wheel", t) @ solid.tr(10 + t, 0, 0), host="wheel")
+        A.frame("no host", lambda t: solid.rz(t) @ solid.tr(3, 0, 0), host=None)
+        motions = self.motions(A)
+        self.assertEqual([frame for frame, motion in motions.items() if motion is None],
+                         ["slide", "tilted", "off axis", "on the slide", "sliding on the wheel", "no host"])
+
+
 class TestCollisions(unittest.TestCase):
 
     def pair(self, second, frame="fixed"):
@@ -901,6 +1023,43 @@ class TestCollisions(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertAlmostEqual(hits[0][0], 4.0, places=3)
         self.assertEqual(hits[0][1:], (3.0, "a", "b"))              # at the first step
+
+    def test_envelopes_apart(self):
+        # A shaft turning in a fixed tube and collar, and a disc on an arbor carried round by a wheel inside a fixed ring: their
+        # boxes meet at every step, but what each sweeps out never meets the other. No solids are intersected; every step counts.
+        A = solid.Assembly()
+        A.frame("shaft", lambda t: solid.tr(40, 0, 0) @ solid.rz(TAU * t))
+        A.frame("wheel", lambda t: solid.rz(TAU * t))
+        A.frame("planet", lambda t: solid.rz(TAU * t) @ solid.tr(10, 0, 0) @ solid.rz(-3 * TAU * t), host="wheel")
+        A.part("tube", solid.extrude(solid.ring(2, 1.2), 3.0), "tube")
+        A.part("shaft", rod(1, -1, 4), "arbor")
+        A.part("disc", rod(1, 0, 1, (0.5, 0)), "gear")
+        A.part("ring", solid.extrude(solid.ring(13, 12), 1.0), "plate")
+        A.place("tube", "fixed", solid.tr(40, 0, 0))
+        A.place("tube", "fixed", solid.tr(40, 0, 3.2))
+        A.place("shaft", "shaft")
+        A.place("disc", "planet")
+        A.place("ring", "fixed")
+        patch, calls = counted("__xor__")
+        with patch:
+            self.assertEqual(A.collisions([0.0, 0.3, 0.6]), ([], 9))
+        self.assertEqual(calls, [])
+
+    def test_envelopes_meet(self):
+        # The same disc in a ring it reaches at some steps: the solids are intersected at every step, and the overlap found
+        A = solid.Assembly()
+        A.frame("wheel", lambda t: solid.rz(TAU * t))
+        A.frame("planet", lambda t: solid.rz(TAU * t) @ solid.tr(10, 0, 0) @ solid.rz(-3 * TAU * t), host="wheel")
+        A.part("disc", rod(1, 0, 1, (2, 0)), "gear")
+        A.part("ring", solid.extrude(solid.ring(13, 11.5), 1.0), "plate")
+        A.place("disc", "planet")
+        A.place("ring", "fixed")
+        patch, calls = counted("__xor__")
+        with patch:
+            hits, tested = A.collisions([0.0, 1 / 6, 0.25])
+        self.assertEqual((len(calls), tested), (3, 3))
+        self.assertEqual([(t, first, second) for _, t, first, second in hits], [(0.0, "disc", "ring")])
+        self.assertGreater(hits[0][0], 0.5)
 
     def test_different_frames_are_tested_at_every_step(self):
         # Even frames that happen to move together
@@ -1041,7 +1200,7 @@ class TestCollisions(unittest.TestCase):
         A = self.pair(trimesh.Trimesh(vertices=whole.vertices, faces=whole.faces[:-1], process=False))
         with self.assertRaises(ValueError) as raised:
             A.collisions([0.0])
-        self.assertEqual(str(raised.exception), "b: not a valid solid (NotManifold)")
+        self.assertEqual(str(raised.exception), "b: not a valid solid (Not manifold)")
 
     def test_not_closed_hardware(self):
         whole = rod(1.0, 0, 5)
@@ -1049,7 +1208,7 @@ class TestCollisions(unittest.TestCase):
         A.hardware("pin: open", trimesh.Trimesh(vertices=whole.vertices, faces=whole.faces[:-1], process=False), "fixed")
         with self.assertRaises(ValueError) as raised:
             A.collisions([0.0])
-        self.assertEqual(str(raised.exception), "pin: open: not a valid solid (NotManifold)")
+        self.assertEqual(str(raised.exception), "pin: open: not a valid solid (Not manifold)")
 
     def test_inside_out(self):
         # A closed mesh whose faces all point inward has no inside to overlap anything
@@ -1173,6 +1332,24 @@ class TestTightSpots(unittest.TestCase):
             with mock.patch.object(solid.Manifold, "min_gap", side_effect=AssertionError) as min_gap:
                 self.assertEqual(A.tight_spots([0.0]), [])
             min_gap.assert_not_called()
+
+    def test_envelopes(self):
+        # A bar turning 0.2 mm below a fixed post is close to it when it passes under it; a disc turning 0.5 mm from it is
+        # never close, and its gap is not measured
+        A = solid.Assembly()
+        A.frame("arbor", lambda t: solid.rz(TAU * t))
+        A.frame("other arbor", lambda t: solid.rz(-TAU * t))
+        A.part("post", block(4, -0.5, 0, 5, 0.5, 3), "stud")
+        A.part("disc", rod(3.5, 1, 2), "gear")
+        A.part("bar", block(3.5, -0.5, -1.2, 5.5, 0.5, -0.2), "pointer")
+        A.place("post", "fixed")
+        A.place("disc", "arbor")
+        A.place("bar", "other arbor")
+        patch, calls = counted("min_gap")
+        with patch:
+            spots = A.tight_spots([0.0, 0.25])
+        self.assertEqual([(round(gap, 5), t, first, second) for gap, t, first, second in spots], [(0.2, 0.0, "bar", "post")])
+        self.assertEqual(len(calls), 1)
 
     def test_piece_between_two_that_are_close(self):
         # Along x a third piece lies between the two that are close, but well to one side or above: it does not end the search

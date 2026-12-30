@@ -81,7 +81,9 @@ layout and requires that the checks find nothing wrong:
 - every pair always has a tooth in mesh, and its axles stand the distance apart its teeth need;
 - every axle turns at the rate in the gear table;
 - the assembled machine, moved to 120 positions over 76 years, never has two pieces in the same
-  place;
+  place (a piece that only turns in place, or rides on one that does, stays within rings about
+  its axis; a pair of pieces that those rings keep apart can never collide, and every other pair
+  is tested in all 120 positions);
 - the two spiral dials do not run into each other, and each small dial fits inside its spiral.
 
 Then it plants faults in a copy of the design (an axle moved, teeth too fat or too thin, a hole

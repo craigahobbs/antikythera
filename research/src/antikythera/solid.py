@@ -17,7 +17,7 @@ import zlib
 
 import numpy as np
 import trimesh
-from manifold3d import Manifold, Mesh, OpType
+from manifold3d import Manifold, ManifoldError, Mesh, OpType
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -264,12 +264,62 @@ def write_png(path, pixels):
 # ---------------------------------------------------------------------------
 # Assembly
 # ---------------------------------------------------------------------------
+CLEAR = 1e-3        # mm: pieces whose envelopes keep this far apart need no closer test (more than rounding a mesh to 32 bits moves it)
+
+
+def rings(points, faces, centre=(0.0, 0.0), slabs=64):
+    """A solid (its vertices and triangles) as a stack of rings about the vertical line through `centre` (x, y): rows of
+    (bottom, top, inner radius, outer radius), every point of the solid between those heights lying between those radii.
+    The heights are the solid's own, or `slabs` even steps if it has more. Each ring takes the reach of every triangle that
+    touches its slab, so it holds the solid with room to spare; if the line comes within CLEAR of the solid, every ring reaches
+    in to the line, since the solid might enclose it at any height."""
+    flat = (points[:, :2] - centre)[faces]
+    low, high = points[faces, 2].min(axis=1), points[faces, 2].max(axis=1)
+    outer = np.hypot(flat[..., 0], flat[..., 1]).max(axis=1)
+    a, b, c = flat[:, 0], flat[:, 1], flat[:, 2]
+    sides = np.array([p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0] for p, q in ((a, b), (b, c), (c, a))])
+    over = np.all(sides >= 0, axis=0) | np.all(sides <= 0, axis=0)          # seen from above, the triangle covers the line
+
+    def to_edge(p, q):
+        t = np.clip(-np.einsum("ij,ij->i", p, q - p) / np.maximum(np.einsum("ij,ij->i", q - p, q - p), 1e-300), 0.0, 1.0)
+        return np.hypot(*(p + t[:, None] * (q - p)).T)
+    inner = np.where(over, 0.0, np.minimum(np.minimum(to_edge(a, b), to_edge(b, c)), to_edge(c, a)))
+    if inner.min() < CLEAR:
+        inner[:] = 0.0
+    levels = np.unique(points[:, 2])
+    if len(levels) > slabs + 1:
+        levels = np.linspace(levels[0], levels[-1], slabs + 1)
+    stack = []
+    for z0, z1 in zip(levels[:-1], levels[1:]):
+        touching = (low <= z1) & (high >= z0)
+        stack.append((z0, z1, np.min(inner, where=touching, initial=np.inf), np.max(outer, where=touching, initial=-np.inf)))
+    return np.array(stack)
+
+
+def widen(stack, d):
+    """A stack of rings seen from a parallel axis `d` away: the least and greatest distance from it of any point of each ring."""
+    out = stack.copy()
+    out[:, 2] = np.maximum(np.maximum(stack[:, 2] - d, d - stack[:, 3]), 0.0)
+    out[:, 3] = stack[:, 3] + d
+    return out
+
+
+def rings_apart(first, second, margin):
+    """Whether two stacks of rings about one axis keep `margin` apart: any two rings closer than that in height are that far
+    apart across."""
+    a, b = first[:, None, :], second[None, :, :]
+    meet = (a[..., 0] <= b[..., 1] + margin) & (b[..., 0] <= a[..., 1] + margin)
+    apart = (a[..., 2] >= b[..., 3] + margin) | (b[..., 2] >= a[..., 3] + margin)
+    return bool(np.all(apart | ~meet))
+
+
 class Assembly:
     """Parts to print, hardware to buy, and where each piece sits.
 
     A frame is a moving body: a function of time (years) gives its placement. Each frame also names the axis
-    it turns about and the frame that axis is fixed in. The checks do not use those two: every pair of pieces
-    in different frames is tested at every step."""
+    it turns about and the frame that axis is fixed in. The checks take neither on trust: a pair of pieces in
+    different frames is tested at every step, unless the frames' placements show that the pair can never meet
+    (see motions)."""
 
     def __init__(self):
         self.frames = {"fixed": (lambda t: np.eye(4), None, None)}
@@ -309,29 +359,92 @@ class Assembly:
     def mate(self, a, b):
         self.mates.add(frozenset((a, b)))
 
+    def motions(self, placements):
+        """How each frame moves, from its placements (one dict of frame -> matrix per time): ("still", matrix) if it never
+        moves; ("turning", centre, height, reach) if it turns about an upright axis that stays put in the world, or in a
+        host frame that does the same: its pieces then stay within rings about the upright line through `centre` (x, y),
+        raised by `height`, once rings about the frame's own axis are widened by each distance in `reach` (from each axis
+        to the next one out); None if it moves in any other way. Without placements, no motions."""
+        found = {}
+
+        def steady(mats):                                # upright, and turning about the origin's place, which stays put
+            return all(np.allclose(m[:3, 2], (0, 0, 1), rtol=0, atol=1e-9) and
+                       np.allclose(m[:3, 3], mats[0][:3, 3], rtol=0, atol=1e-9) for m in mats)
+
+        def motion(f):
+            if f not in found:
+                mats = [p[f] for p in placements]
+                host = self.frames[f][2]
+                if all(np.array_equal(m, mats[0]) for m in mats):
+                    found[f] = ("still", mats[0])
+                elif steady(mats):
+                    found[f] = ("turning", mats[0][:2, 3], mats[0][2, 3], [])
+                elif host is None or motion(host) is None or motion(host)[0] == "still":
+                    found[f] = None
+                else:
+                    rel = [np.linalg.solve(p[host], p[f]) for p in placements]
+                    _, centre, height, reach = motion(host)
+                    found[f] = ("turning", centre, height + rel[0][2, 3], reach + [math.hypot(*rel[0][:2, 3])]) if steady(rel) else None
+            return found[f]
+        return {f: motion(f) for f in self.frames} if placements else {}
+
+    def _never_close(self, placements, shapes, margin):
+        """A test of whether two pieces (by index) can never come within `margin` mm of each other, whatever their frames'
+        positions: both must turn (see motions), or one turn and the other stand still, and their envelopes keep that far
+        apart. `shapes` gives each piece's solid in its frame, as (vertices, faces)."""
+        motions, own, known = self.motions(placements), {}, {}
+
+        def envelope(q, centre):                         # the piece's envelope about an upright line through `centre`
+            motion, (points, faces) = motions[self.items[q]["frame"]], shapes[q]
+            if motion[0] == "still":
+                return rings(points @ motion[1][:3, :3].T + motion[1][:3, 3], faces, centre)
+            _, axis, height, reach = motion
+            if q not in own:
+                own[q] = rings(points, faces)
+            stack = own[q]
+            for d in reach + [math.dist(axis, centre)]:
+                stack = widen(stack, d)
+            return stack + (height, height, 0.0, 0.0)
+
+        def never(i, j):
+            key = (min(i, j), max(i, j))
+            if key not in known:
+                first, second = motions[self.items[i]["frame"]], motions[self.items[j]["frame"]]
+                if first is None or second is None or first[0] == second[0] == "still":
+                    known[key] = False
+                else:
+                    centre = (second if second[0] == "turning" else first)[1]
+                    known[key] = rings_apart(envelope(i, centre), envelope(j, centre), margin)
+            return known[key]
+        return never
+
     def collisions(self, times, tolerance=0.05, shrink=0.03, progress=None):
         """Step the machine through `times` and report pairs of pieces whose solids overlap by more than
         `tolerance` mm3. Hardware is shrunk by `shrink` mm so a pin in a hole of its own size is not reported."""
-        mans = []
+        mans, shapes = [], []
         for item in self.items:
             mesh = item["mesh"]
             if item["hardware"]:
                 mesh = mesh.copy()
                 centre = mesh.bounds.mean(axis=0)
                 mesh.vertices = centre + (mesh.vertices - centre) * (1 - 2 * shrink / np.maximum(mesh.extents, 1e-6))
-            man = to_manifold(mesh)
-            if man.status().name != "NoError":
-                raise ValueError(f"{item['name']}: not a valid solid ({man.status().name})")
+            try:
+                man = to_manifold(mesh)
+            except ManifoldError as error:
+                raise ValueError(f"{item['name']}: not a valid solid ({error})") from error
             if man.volume() <= 0:                        # an inside-out solid overlaps nothing, so it would never be reported
                 raise ValueError(f"{item['name']}: not a valid solid (inside out or empty)")
             mans.append(man.transform(item["at"][:3, :]))
+            shapes.append((mesh.vertices @ item["at"][:3, :3].T + item["at"][:3, 3], mesh.faces))
         corners = []
         for man in mans:
             b = np.array(man.bounding_box()).reshape(2, 3)
             corners.append(np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]))
+        placements = [{f: self.world(f, t) for f in self.frames} for t in times]
+        never = self._never_close(placements, shapes, CLEAR)
         found, tested = {}, 0
         for step, t in enumerate(times):
-            mats = {f: self.world(f, t) for f in self.frames}
+            mats = placements[step]
             lo, hi = [], []
             for item, c in zip(self.items, corners):
                 w = (mats[item["frame"]] @ c.T).T[:, :3]
@@ -350,10 +463,12 @@ class Assembly:
                     # Mates are meant to touch. Pieces of one frame never move against each other: once is enough.
                     if frozenset((a["name"], b["name"])) in self.mates or (a["frame"] == b["frame"] and step > 0):
                         continue
+                    tested += 1
+                    if never(i, j):
+                        continue
                     for q in (i, j):
                         if q not in placed:
                             placed[q] = mans[q].transform(mats[self.items[q]["frame"]][:3, :])
-                    tested += 1
                     volume = (placed[i] ^ placed[j]).volume()
                     if volume > tolerance:
                         pair = tuple(sorted((a["name"], b["name"])))
@@ -371,9 +486,11 @@ class Assembly:
         for man in mans:
             b = np.array(man.bounding_box()).reshape(2, 3)
             corners.append(np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)]))
+        placements = [{f: self.world(f, t) for f in self.frames} for t in times]
+        never = self._never_close(placements, [(item["mesh"].vertices @ item["at"][:3, :3].T + item["at"][:3, 3], item["mesh"].faces)
+                                               for item in self.items], limit + CLEAR)
         best = {}
-        for t in times:
-            mats = {f: self.world(f, t) for f in self.frames}
+        for t, mats in zip(times, placements):
             lo, hi = [], []
             for item, c in zip(self.items, corners):
                 w = (mats[item["frame"]] @ c.T).T[:, :3]
@@ -390,7 +507,7 @@ class Assembly:
                         continue
                     a, b = self.items[i], self.items[j]
                     pair = frozenset((a["name"], b["name"]))
-                    if pair in self.mates or pair in skip or a["frame"] == b["frame"]:
+                    if pair in self.mates or pair in skip or a["frame"] == b["frame"] or never(i, j):
                         continue
                     for q in (i, j):
                         if q not in placed:
